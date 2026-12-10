@@ -44,7 +44,7 @@ The default login host is `surety.hexly.ai`; the data API is `surety-api.hexly.a
 
 ## Development
 
-Install Bun and Node.js 22.12+. Bun manages workspace dependencies; Vite, Vitest, and Wrangler use Node.js.
+Install Bun and Node.js 22.12+. Bun manages workspace dependencies; Vite, Vitest, and Cloudflare CLI (`cf`) use Node.js.
 
 ```bash
 git clone https://github.com/nocoo/surety.git
@@ -77,7 +77,7 @@ bun run test:e2e:browser
 
 Vitest covers unit tests. The in-process Hono suite is route-unit evidence only. HTTP/browser runners allocate fresh native D1/R2, identities and dynamic ports; browser runs require Playwright Chromium. `bun run test:environments` verifies switching and saves disposable rich-catalog captures.
 
-Keep both ports free. HTTP and browser tests rebuild `apps/worker/.wrangler/state-l2-http` and `state-l3`, respectively, using synthetic data without production credentials. Reserve these directories for tests.
+Keep both ports free. HTTP and browser tests create isolated local D1/R2 state under `.surety-local/runs/<uuid>` using synthetic data without production credentials. Reserve these directories for tests.
 
 ## Stack
 

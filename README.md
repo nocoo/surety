@@ -44,7 +44,7 @@ CLI 默认登录域名为 `surety.hexly.ai`，数据 API 为 `surety-api.hexly.a
 
 ## 开发
 
-需要 Bun 和 Node.js 22.12+。Bun 安装 workspace 依赖，Vite、Vitest 与 Wrangler 使用 Node.js。
+需要 Bun 和 Node.js 22.12+。Bun 安装 workspace 依赖，Vite、Vitest 与 Cloudflare CLI（`cf`）使用 Node.js。
 
 ```bash
 git clone https://github.com/nocoo/surety.git
@@ -77,7 +77,7 @@ bun run test:e2e:browser
 
 Vitest covers unit tests. The in-process Hono suite is route-unit evidence only. HTTP/browser runners allocate fresh native D1/R2, identities and dynamic ports; browser runs require Playwright Chromium. `bun run test:environments` verifies switching and saves disposable rich-catalog captures.
 
-保持这两个端口空闲。HTTP / 浏览器测试分别重建 `apps/worker/.wrangler/state-l2-http` 和 `state-l3`，只写入合成测试数据，无需生产凭据。不要将这些目录用于日常数据。
+保持这两个端口空闲。HTTP / 浏览器测试在 `.surety-local/runs/<uuid>` 中创建隔离的本地 D1/R2 状态，只写入合成测试数据，无需生产凭据。不要将这些目录用于日常数据。
 
 ## 技术栈
 

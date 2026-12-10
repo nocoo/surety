@@ -1,9 +1,9 @@
 /**
  * L2 HTTP — policy status transitions over the local D1 binding via
- * the wrangler dev emulator. Scoped to what `scripts/run-l2-http.ts`
- * actually drives: `wrangler dev --local` boots miniflare's D1 emulator
- * (a sqlite file under `.wrangler/state-l2-http`) and the schema is
- * applied with `wrangler d1 execute --local`. This is **not** the
+ * the `cf dev` emulator. Scoped to what `scripts/run-local-tests.ts`
+ * actually drives: `cf dev --mode test` boots Miniflare's D1 emulator
+ * (a sqlite file under `.surety-local/runs/<uuid>`) and the schema is
+ * applied with `cf d1 migrations apply --local`. This is **not** the
  * remote dev D1 — coverage of that environment still depends on
  * `bun run db:push` plus manual smoke / Playwright spec.
  *

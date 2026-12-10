@@ -64,8 +64,8 @@ e2e/playwright-report/
 # source logo files (large, in root only)
 /logo-*.png
 
-# wrangler local emulator state + temp files
-**/.wrangler/
+# cloudflare cli build output & local state + temp files
+**/.cloudflare/
 apps/worker/.l2-http-schema.sql
 apps/worker/.l3-schema.sql
 apps/web/test-results/

@@ -1,12 +1,15 @@
+import { Database } from "bun:sqlite";
 import { createHash, randomUUID } from "node:crypto";
-import { mkdir, readFile, realpath, rm, stat, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, realpath, rm, stat, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { exportJWK, generateKeyPair, SignJWT } from "jose";
+import { WORKER_COMPATIBILITY_DATE, WORKER_COMPATIBILITY_FLAGS } from "../cloudflare.config";
 
 export const ROOT = resolve(import.meta.dirname, "../../..");
 const STORE = resolve(ROOT, ".surety-local");
 const WORKER = resolve(ROOT, "apps/worker");
-const WRANGLER = resolve(WORKER, "node_modules/wrangler/bin/wrangler.js");
+const CF = resolve(ROOT, "node_modules/.bin/cf");
+const LOCAL_DB_ID = "00000000-0000-4000-8000-000000000001";
 export const fixtureVersion = "2026-09-28.2";
 export type Mode = "demo" | "e2e" | "prod";
 
@@ -18,7 +21,6 @@ export function cleanEnvironment(): Record<string, string> {
 	return {
 		...env,
 		NODE_ENV: "test",
-		WRANGLER_SEND_METRICS: "false",
 		CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV: "false",
 	};
 }
@@ -47,10 +49,10 @@ export async function resetDemo(store = STORE) {
 	await rm(path, { recursive: true });
 }
 
-async function command(args: string[], cwd: string) {
-	const proc = Bun.spawn(["node", WRANGLER, ...args], {
+async function command(args: string[], cwd: string, env: Record<string, string>) {
+	const proc = Bun.spawn([CF, ...args], {
 		cwd,
-		env: cleanEnvironment(),
+		env,
 		stdout: "pipe",
 		stderr: "pipe",
 	});
@@ -59,27 +61,11 @@ async function command(args: string[], cwd: string) {
 		new Response(proc.stderr).text(),
 		proc.exited,
 	]);
-	if (code) throw new Error(`Wrangler failed: ${out}\n${err}`);
+	if (code) throw new Error(`Cloudflare CLI failed: ${out}\n${err}`);
 }
 
 export async function startNative(mode: "demo" | "e2e", store = STORE) {
 	if (store !== STORE && !store.startsWith(`${STORE}/`)) throw new Error("Foreign storage root");
-	const source = Bun.TOML.parse(await readFile(resolve(WORKER, "wrangler.toml"), "utf8")) as {
-		compatibility_date: string;
-		compatibility_flags: string[];
-		main: string;
-		alias: Record<string, string>;
-		assets: {
-			directory: string;
-			binding: string;
-			run_worker_first: string[];
-			not_found_handling: string;
-		};
-		limits?: unknown;
-		ratelimits?: unknown;
-	};
-	if (source.limits || source.ratelimits)
-		throw new Error("Configure native parity for new Worker limits before starting");
 	const id = randomUUID();
 	const path = resolve(store, mode === "demo" ? "demo" : `runs/${id}`);
 	await mkdir(resolve(store, "runs"), { recursive: true });
@@ -133,35 +119,18 @@ export async function startNative(mode: "demo" | "e2e", store = STORE) {
 
 	const config = {
 		name: "surety-local",
-		main: resolve(WORKER, source.main),
-		compatibility_date: source.compatibility_date,
-		compatibility_flags: source.compatibility_flags,
-		alias: Object.fromEntries(
-			Object.entries(source.alias).map(([key, path]) => [key, resolve(WORKER, path)]),
-		),
-		assets: {
-			...source.assets,
-			directory: resolve(WORKER, source.assets.directory),
-		},
-		d1_databases: [
-			{
-				binding: "DB",
-				database_name: "surety-local",
-				database_id: "00000000-0000-0000-0000-000000000001",
-				migrations_dir: resolve(WORKER, "migrations"),
-			},
-		],
-		r2_buckets: [{ binding: "ATTACHMENTS", bucket_name: "surety-local" }],
-		vars: {
-			ENVIRONMENT: "local",
-			LOCAL_MODE: mode,
-			LOCAL_EXTERNAL_ORIGIN: `http://127.0.0.1:${boundary.port}`,
-			LOCAL_ACCESS_JWKS: JSON.stringify({ keys: [jwk] }),
-			CF_ACCESS_TEAM_DOMAIN: "surety-fixture.invalid",
-			CF_ACCESS_AUD: id,
-		},
+		compatibilityDate: WORKER_COMPATIBILITY_DATE,
+		compatibilityFlags: [...WORKER_COMPATIBILITY_FLAGS],
 	};
-	const configPath = resolve(configDir, "wrangler.json");
+	const localEnv = {
+		...cleanEnvironment(),
+		SURETY_PERSIST_TO: path,
+		SURETY_LOCAL_MODE: mode,
+		SURETY_LOCAL_EXTERNAL_ORIGIN: `http://127.0.0.1:${boundary.port}`,
+		SURETY_LOCAL_ACCESS_JWKS: JSON.stringify({ keys: [jwk] }),
+		SURETY_CF_ACCESS_TEAM_DOMAIN: "surety-fixture.invalid",
+		SURETY_CF_ACCESS_AUD: id,
+	};
 	let proc: ReturnType<typeof Bun.spawn> | undefined;
 	let stopped = false;
 	async function stop() {
@@ -179,20 +148,22 @@ export async function startNative(mode: "demo" | "e2e", store = STORE) {
 		await rm(configDir, { recursive: true });
 	}
 	try {
-		await writeFile(configPath, JSON.stringify(config), { mode: 0o600 });
 		await command(
 			[
 				"d1",
 				"migrations",
 				"apply",
-				"surety-local",
+				LOCAL_DB_ID,
 				"--local",
+				"--mode",
+				"test",
 				"--persist-to",
 				path,
-				"--config",
-				configPath,
+				"--dir",
+				resolve(WORKER, "migrations"),
 			],
-			configDir,
+			WORKER,
+			localEnv,
 		);
 		const probe = Bun.serve({ port: 0, hostname: "127.0.0.1", fetch: () => new Response() });
 		const port = probe.port;
@@ -200,22 +171,19 @@ export async function startNative(mode: "demo" | "e2e", store = STORE) {
 		const log = Bun.file(resolve(configDir, "worker.log"));
 		proc = Bun.spawn(
 			[
-				"node",
-				WRANGLER,
+				CF,
 				"dev",
-				"--local",
-				"--config",
-				configPath,
-				"--persist-to",
-				path,
+				"--mode",
+				"test",
+				"--",
+				"--host",
+				"127.0.0.1",
 				"--port",
 				String(port),
-				"--ip",
-				"127.0.0.1",
-				"--inspector-port",
-				"0",
+				"--strictPort",
+				"--bypass-lock",
 			],
-			{ cwd: configDir, env: cleanEnvironment(), stdout: log, stderr: log },
+			{ cwd: WORKER, env: localEnv, stdout: log, stderr: log },
 		);
 		const target = `http://127.0.0.1:${port}`;
 		let ready = false;
@@ -249,23 +217,16 @@ export async function startNative(mode: "demo" | "e2e", store = STORE) {
 		}
 		async function seedSql(sql: string) {
 			await own(path, false);
-			const file = resolve(configDir, "fixture.sql");
-			await writeFile(file, sql);
-			await command(
-				[
-					"d1",
-					"execute",
-					"surety-local",
-					"--local",
-					"--persist-to",
-					path,
-					"--config",
-					configPath,
-					"--file",
-					file,
-				],
-				configDir,
-			);
+			const d1Dir = resolve(path, "v3/d1/miniflare-D1DatabaseObject");
+			const entries = await readdir(d1Dir);
+			const dbFile = entries.find((name) => name.endsWith(".sqlite") && name !== "metadata.sqlite");
+			if (!dbFile) throw new Error(`Local D1 SQLite file not found in ${d1Dir}`);
+			const sqlite = new Database(resolve(d1Dir, dbFile));
+			try {
+				sqlite.exec(sql);
+			} finally {
+				sqlite.close();
+			}
 		}
 		return {
 			seedSql,

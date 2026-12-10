@@ -5,11 +5,12 @@ Docs: [README](README.md) · [Design](docs/01-design-overview.md) · [Dev](docs/
 
 ## Commands & Pitfalls
 
-- Local launcher: `bun run dev --mode demo` (default Demo) or `--mode e2e`; workspace dev/preview delegate here. Env names in `.env.example`.
+- Local launcher: `bun run dev --mode demo` (default Demo) or `--mode e2e`; workspace dev/preview delegate here (boots `apps/worker` via `cf dev --mode test` with `cloudflare.config.ts`). Env names in `.env.example`.
+- Cloudflare CLI (`cf@1.0.0`): Worker config lives in `apps/worker/cloudflare.config.ts` (Build Output v1 in `apps/worker/.cloudflare/output`). Run `bun run build` (`apps/web` → `apps/worker/static`, then `cf build`), `cd apps/worker && bun run cf:typegen` (`cf workers types` → `.cloudflare/types/index.d.ts`), and `cd apps/worker && bun run deploy:check` (`cf deploy --prebuilt --dry-run`).
 - Reset Demo: stop launcher before `bun run demo:reset` (owned Demo only).
 - Route units: `bun test apps/worker/__tests__/e2e --path-ignore-patterns __none__` runs in-process Hono route units (not HTTP proof).
 - Test lanes: `bun run test:l2:http` (`L3`), `bun run test:e2e:browser` (`L4`, `SURETY_SKIP_BUILD=true` after `bun run build`), `bun run test:environments`.
-- Remote migrations: `bun run db:migrate` targets remote `surety-db`—never a startup/test step; inspect remote schema/history with authorization first.
+- Remote migrations: `bun run db:migrate` runs `cf d1 migrations apply 9e57f832-0c6f-4456-8706-612f2965a66c --dir ./migrations` against remote `surety-db` (UUID required)—never a startup/test step; inspect remote schema/history with authorization first.
 
 ## Invariants
 
@@ -22,7 +23,7 @@ Docs: [README](README.md) · [Design](docs/01-design-overview.md) · [Dev](docs/
 - **DB & drivers**: Name columns explicitly in cross-DB imports (never trust `.dump`). Verify Drizzle contracts (D1 vs `bun-sqlite`; `sqlite-proxy` `get`=row).
 - **CLI auth quirks**: `logout` output does not prove token revocation; `SURETY_CLI_DEV` switches only the config file (`config.dev.json`), not the API URL.
 - **Infra & build safety**: Add safety test guards before removing old infra; finish preview consumers before another lane rebuilds `apps/worker/static`.
-- **Releases & deploy**: `main` CI deploys Worker (`D1`–`D5`, [pipeline.yml](.github/workflows/pipeline.yml), reusing `worker-static`; dispatch `deploy=true`).
+- **Releases & deploy**: `main` CI deploys Worker via `cf@1.0.0` (`D1`–`D5`, [pipeline.yml](.github/workflows/pipeline.yml), reusing `cf-output` at `apps/worker/.cloudflare/output`; dispatch `deploy=true`).
 - **Manual ops**: `bun run release`, manual deploys, `@nocoo/surety` publish need authorization; ensure schema is ready ([Ops](docs/21-agent-operations.md)).
 
 ## Quality Exceptions

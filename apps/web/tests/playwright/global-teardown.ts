@@ -1,5 +1,5 @@
 /**
- * L3 global teardown — best-effort cleanup of seeded rows. The wrangler
+ * L3 global teardown — best-effort cleanup of seeded rows. The `cf dev`
  * persist directory is also wiped at the start of every run, so failure
  * here is not fatal.
  */
@@ -21,7 +21,7 @@ async function deleteAll(path: string): Promise<void> {
 			});
 		}
 	} catch {
-		// wrangler may already be tearing down — silent
+		// local Worker runtime may already be tearing down — silent
 	}
 }
 

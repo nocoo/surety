@@ -10,10 +10,10 @@
 		"dev": "bun apps/web/local/main.ts",
 		"dev:built": "bun apps/web/local/main.ts --built",
 		"demo:reset": "bun --no-env-file apps/web/local/main.ts --reset-demo",
-		"build": "cd apps/web && bun run build",
+		"build": "cd apps/web && bun run build && cd ../worker && bun run build",
 		"lint": "biome check --error-on-warnings .",
 		"lint:fix": "biome check --write .",
-		"typecheck": "tsc --noEmit && cd apps/web && tsc --noEmit && cd ../cli && tsc --noEmit && cd ../worker && tsc --noEmit",
+		"typecheck": "tsc --noEmit && cd apps/web && tsc --noEmit && cd ../cli && tsc --noEmit && cd ../worker && bun run cf:typegen && tsc --noEmit",
 		"db:studio": "drizzle-kit studio",
 		"test:web": "vitest run apps/web/src/__tests__/",
 		"test:worker": "vitest run apps/worker/__tests__/",
@@ -27,7 +27,7 @@
 		"prepare": "husky",
 		"test:environments": "bun run build && bun --no-env-file apps/web/local/verify.ts",
 		"fixtures:media": "bun --no-env-file apps/web/local/generate-media.ts",
-		"db:migrate": "cd apps/worker && wrangler d1 migrations apply surety-db --remote"
+		"db:migrate": "cd apps/worker && cf d1 migrations apply 9e57f832-0c6f-4456-8706-612f2965a66c --dir ./migrations"
 	},
 	"dependencies": {
 		"@nocoo/basalt": "^3.6.3",
@@ -48,6 +48,7 @@
 		"@types/react": "19.3.3",
 		"@types/react-dom": "19.3.0",
 		"@vitest/coverage-v8": "5.1.2",
+		"cf": "1.0.0",
 		"drizzle-kit": "^0.31.11",
 		"husky": "^9.1.7",
 		"tailwindcss": "4.3.5",
@@ -73,7 +74,6 @@
 		"tailwind-merge": "3.7.3",
 		"undici": "^7.30.0",
 		"ws": "8.23.0",
-		"wrangler": "4.171.0",
 		"source-map-js": "1.2.2"
 	}
 }

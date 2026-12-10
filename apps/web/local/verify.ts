@@ -7,6 +7,10 @@ import { preview } from "vite";
 import { APP_VERSION } from "../../../packages/api/src/lib/version";
 import { INIT_SQL } from "../../../packages/db/src";
 import {
+	WORKER_COMPATIBILITY_DATE,
+	WORKER_COMPATIBILITY_FLAGS,
+} from "../../worker/cloudflare.config";
+import {
 	cleanEnvironment,
 	fixtureVersion,
 	ROOT,
@@ -182,11 +186,8 @@ try {
 		(await readFile(resolve(ROOT, "apps/worker/migrations/0001_initial.sql"), "utf8")).trim(),
 		INIT_SQL.trim(),
 	);
-	const source = Bun.TOML.parse(
-		await readFile(resolve(ROOT, "apps/worker/wrangler.toml"), "utf8"),
-	) as { compatibility_date: string; compatibility_flags: string[] };
-	assert.equal(native.config.compatibility_date, source.compatibility_date);
-	assert.deepEqual(native.config.compatibility_flags, source.compatibility_flags);
+	assert.equal(native.config.compatibilityDate, WORKER_COMPATIBILITY_DATE);
+	assert.deepEqual(native.config.compatibilityFlags, [...WORKER_COMPATIBILITY_FLAGS]);
 	pass("migration and runtime parity");
 } finally {
 	await native.stop();

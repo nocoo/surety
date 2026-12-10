@@ -120,7 +120,7 @@
 			"!**/node_modules",
 			"!**/dist",
 			"!**/coverage",
-			"!**/.wrangler",
+			"!**/.cloudflare",
 			"!.surety-local",
 			"!**/build",
 			"!apps/worker/static",

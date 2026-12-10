@@ -1,3 +1,4 @@
+import { drizzle as drizzleD1 } from "drizzle-orm/d1";
 import * as schema from "./schema";
 
 /**
@@ -19,9 +20,7 @@ export type DbInstance = any;
  */
 // biome-ignore lint/suspicious/noExplicitAny: D1 binding typed loosely to avoid @cloudflare/workers-types dep
 export function createDbFromD1(d1: any): DbInstance {
-	// Dynamic require keeps workers-types optional for non-Worker consumers.
-	const { drizzle } = require("drizzle-orm/d1") as typeof import("drizzle-orm/d1");
-	return drizzle(d1, { schema });
+	return drizzleD1(d1, { schema });
 }
 
 // ---------- Environment helpers ----------
@@ -94,7 +93,7 @@ export function resetTestDb(): void {
 /**
  * Canonical schema DDL — the single source of truth for environments
  * provisioned outside of drizzle-kit (in-memory unit tests, the L2-HTTP
- * wrangler-local D1 runner, ad-hoc seed scripts).
+ * local D1 runner, ad-hoc seed scripts).
  *
  * Native D1 uses apps/worker/migrations. The environment verification
  * asserts parity with this unit-test DDL before exercising native resources.

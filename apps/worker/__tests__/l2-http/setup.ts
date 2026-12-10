@@ -1,6 +1,6 @@
 /**
  * L2-HTTP shared setup — every test in this directory hits a real
- * `wrangler dev` server over the loopback. The runner script
+ * `cf dev --mode test` server over the loopback. The runner script
  * (`scripts/run-local-tests.ts`) starts/stops the server and exposes its
  * base URL via `L2_HTTP_BASE_URL`.
  */

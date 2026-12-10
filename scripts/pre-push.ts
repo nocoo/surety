@@ -37,7 +37,7 @@ const STEPS: Step[] = [
 		cmd: ["bun", "test", "apps/worker/__tests__/e2e", "--path-ignore-patterns", "__none__"],
 		live: true,
 	},
-	// L2 HTTP — boots `wrangler dev --local` on a dynamic port and drives
+	// L2 HTTP — boots `cf dev --mode test` on a dynamic port and drives
 	// the worker through real fetch() over the loopback. Catches D1/R2
 	// binding regressions that the in-memory harness cannot.
 	{
