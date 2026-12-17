@@ -14,12 +14,12 @@
 		"@surety/api": "workspace:*",
 		"@surety/db": "workspace:*",
 		"hono": "4.13.23",
-		"jose": "6.2.19"
+		"jose": "6.3.1"
 	},
 	"devDependencies": {
 		"@cloudflare/vite-plugin": "2.0.0",
 		"@cloudflare/workers-types": "5.20261129.1",
-		"cf": "1.0.0",
-		"vite": "8.4.1"
+		"cf": "1.1.0",
+		"vite": "8.4.4"
 	}
 }

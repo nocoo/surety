@@ -12,12 +12,7 @@ export const statusConfig: Record<
 };
 
 export type StatusBadgeVariant =
-	| "success"
-	| "outline"
-	| "warning"
-	| "purple"
-	| "destructive"
-	| "red";
+	"success" | "outline" | "warning" | "purple" | "destructive" | "red";
 
 export type LegacyBadgeVariant =
 	| "default"
