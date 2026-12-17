@@ -1,13 +1,7 @@
 import { parseLocalDate } from "./lib/date-utils";
 
 export type PolicyCategory =
-	| "Life"
-	| "WholeLife"
-	| "CriticalIllness"
-	| "Medical"
-	| "Accident"
-	| "Annuity"
-	| "Property";
+	"Life" | "WholeLife" | "CriticalIllness" | "Medical" | "Accident" | "Annuity" | "Property";
 export type PolicyDbStatus = "Active" | "Lapsed" | "Surrendered" | "Claimed";
 export type PolicyStatus = PolicyDbStatus | "Expired";
 
