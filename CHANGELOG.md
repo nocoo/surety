@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## v2.3.16
+
+### Changed
+
+- Bump pinned `nocoo/base-ci` workflows and actions to `v2026.27` (`a8a318475855`) and Node.js in CI to `26.15.1` (addresses CVE-2026-143945).
+
 ## v2.3.15
 
 ### Changed
