@@ -5,8 +5,10 @@
  * deterministic.
  */
 
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
+
 import { deriveDisplayStatus } from "@surety/db/types";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
 import { buildTimeline } from "../components/policy-detail/timeline-column";
 import type { PolicyDetail } from "../lib/types/policy";
 

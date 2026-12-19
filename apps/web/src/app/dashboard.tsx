@@ -1,10 +1,12 @@
 import { Button } from "@nocoo/basalt";
 import { AlertCircle } from "@nocoo/basalt/icons";
 import useSWR from "swr";
+
 import { fetchAPI } from "@/api";
 import { EmptyState } from "@/components/empty-state";
 import { DashboardSkeleton } from "@/components/skeletons";
 import type { DashboardData } from "@/lib/dashboard-vm";
+
 import { DashboardContent } from "./dashboard-content";
 
 export default function Dashboard() {

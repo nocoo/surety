@@ -6,9 +6,11 @@
  * to mimic what the real middleware chain produces.
  */
 
+import { beforeEach, describe, expect, test, vi } from "bun:test";
+
 import type { AllRepos } from "@surety/db/repositories";
 import { Hono } from "hono";
-import { beforeEach, describe, expect, test, vi } from "vitest";
+
 import type { AppEnv } from "../src/lib/types";
 import authCliRoutes, { isLocalhostUrl } from "../src/routes/auth-cli";
 

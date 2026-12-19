@@ -1,5 +1,7 @@
+import { describe, expect, it } from "bun:test";
+
 import type { CategoryGroup, PolicyCoverageCard } from "@surety/api/coverage-lookup";
-import { describe, expect, it } from "vitest";
+
 import {
 	buildCoverageClipboardText,
 	buildEmergencyContacts,

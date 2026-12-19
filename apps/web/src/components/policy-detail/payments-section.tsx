@@ -37,6 +37,7 @@ import { formatCurrencyFull } from "@surety/api/lib/format";
 import { todayStr } from "@surety/db/lib/date-utils";
 import { isObsoletedByTermination } from "@surety/db/types";
 import { useState } from "react";
+
 import { apiFetch as fetch } from "@/hooks/local-environment";
 import type { Payment, PolicyStatus } from "@/lib/types/policy";
 import { cn } from "@/lib/utils";

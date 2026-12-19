@@ -1,5 +1,6 @@
 import { mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
+
 import { cleanEnvironment, ROOT } from "../apps/worker/local/native";
 
 const lane = process.argv[2];
@@ -58,7 +59,9 @@ try {
 				ready = true;
 				break;
 			}
-		} catch {}
+		} catch {
+			// Retry until the local runtime starts serving /api/live.
+		}
 		await Bun.sleep(200);
 	}
 	if (!ready) throw new Error("Local runtime readiness timed out");

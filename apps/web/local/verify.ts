@@ -2,8 +2,10 @@ import assert from "node:assert/strict";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { request as httpRequest } from "node:http";
 import { resolve } from "node:path";
+
 import { chromium, expect } from "@playwright/test";
 import { preview } from "vite";
+
 import { APP_VERSION } from "../../../packages/api/src/lib/version";
 import { INIT_SQL } from "../../../packages/db/src";
 import {
@@ -13,8 +15,8 @@ import {
 import {
 	cleanEnvironment,
 	fixtureVersion,
-	ROOT,
 	resetDemo,
+	ROOT,
 	startNative,
 } from "../../worker/local/native";
 import { type LaunchOptions, localGateway } from "./gateway";
@@ -84,7 +86,9 @@ for (const built of [false, true]) {
 			if (proc.exitCode !== null) throw new Error("Lifecycle launcher failed");
 			try {
 				if ((await fetch(`${base}/api/live`)).ok) break;
-			} catch {}
+			} catch {
+				// Retry until the local runtime starts serving /api/live.
+			}
 			await Bun.sleep(200);
 		}
 		const response = await fetch(`${base}/__local/start`, {

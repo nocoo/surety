@@ -71,8 +71,14 @@
 	body {
 		@apply bg-basalt-background text-basalt-foreground antialiased;
 		font-family:
-			var(--basalt-font-sans), "Inter", -apple-system, "PingFang SC", "Microsoft YaHei",
-			"Noto Sans SC", system-ui, sans-serif;
+			var(--basalt-font-sans),
+			"Inter",
+			-apple-system,
+			"PingFang SC",
+			"Microsoft YaHei",
+			"Noto Sans SC",
+			system-ui,
+			sans-serif;
 	}
 }
 

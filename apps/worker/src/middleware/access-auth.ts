@@ -1,5 +1,6 @@
 import type { Context, Next } from "hono";
 import { createLocalJWKSet, createRemoteJWKSet, jwtVerify } from "jose";
+
 import type { AppEnv } from "../lib/types";
 import { isLocalhost } from "./is-localhost";
 

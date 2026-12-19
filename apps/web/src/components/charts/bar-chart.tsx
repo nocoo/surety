@@ -1,5 +1,6 @@
 import type { LucideIcon } from "@nocoo/basalt/icons";
 import { Bar, BarChart, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+
 import {
 	AXIS_CONFIG,
 	BAR_RADIUS,
@@ -10,6 +11,7 @@ import {
 	RESPONSIVE_CONTAINER_PROPS,
 	TOOLTIP_STYLES,
 } from "@/lib/chart-config";
+
 import { ChartCard } from "./chart-card";
 
 export interface HorizontalBarItem {

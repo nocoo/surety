@@ -1,20 +1,30 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>surety - 家庭保单管理工具</title>
-    <meta name="description" content="极简、本地化、隐私安全的家庭保障工具" />
-    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <meta property="og:image" content="https://surety.hexly.ai/og-image.png" />
-    <script>
-      (()=>{let s=null;try{s=localStorage.getItem("theme")}catch(_e){}const d=window.matchMedia("(prefers-color-scheme:dark)").matches;const dark=s==="dark"||(s!=="light"&&d);document.documentElement.classList.toggle("dark",dark);document.documentElement.classList.toggle("light",!dark);document.documentElement.dataset.mode=dark?"dark":"light"})()
-    </script>
-  </head>
-  <body class="antialiased">
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>surety - 家庭保单管理工具</title>
+		<meta name="description" content="极简、本地化、隐私安全的家庭保障工具" />
+		<link rel="icon" type="image/x-icon" href="/favicon.ico" />
+		<link rel="icon" type="image/png" sizes="32x32" href="/favicon.png" />
+		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+		<meta property="og:image" content="https://surety.hexly.ai/og-image.png" />
+		<script>
+			(() => {
+				let s = null;
+				try {
+					s = localStorage.getItem("theme");
+				} catch (_e) {}
+				const d = window.matchMedia("(prefers-color-scheme:dark)").matches;
+				const dark = s === "dark" || (s !== "light" && d);
+				document.documentElement.classList.toggle("dark", dark);
+				document.documentElement.classList.toggle("light", !dark);
+				document.documentElement.dataset.mode = dark ? "dark" : "light";
+			})();
+		</script>
+	</head>
+	<body class="antialiased">
+		<div id="root"></div>
+		<script type="module" src="/src/main.tsx"></script>
+	</body>
 </html>

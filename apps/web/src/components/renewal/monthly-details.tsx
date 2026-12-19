@@ -4,6 +4,7 @@ import { getCategoryConfig, getNameInitial } from "@surety/api/lib/category-conf
 import type { MonthlyRenewal, RenewalItem } from "@surety/api/renewal-calendar";
 import { useState } from "react";
 import { useNavigate } from "react-router";
+
 import { formatCurrency } from "@/lib/chart-config";
 import { BADGE_PROPS_MAP } from "@/lib/constants/policy";
 import { cn, getAvatarColor } from "@/lib/utils";

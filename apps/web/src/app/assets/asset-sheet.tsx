@@ -18,6 +18,7 @@ import {
 } from "@nocoo/basalt/components/select";
 import { Textarea } from "@nocoo/basalt/components/textarea";
 import { useEffect, useState } from "react";
+
 import { apiFetch as fetch } from "@/hooks/local-environment";
 
 type AssetType = "RealEstate" | "Vehicle";

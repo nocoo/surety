@@ -5,6 +5,7 @@ import { getCategoryConfig } from "@surety/api/lib/category-config";
 import { formatCurrency } from "@surety/api/lib/format";
 import { useState } from "react";
 import { useNavigate } from "react-router";
+
 import { BADGE_PROPS_MAP } from "@/lib/constants/policy";
 
 interface PolicyCardProps {

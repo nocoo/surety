@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
+
 import { __test__ } from "@/components/renewal/monthly-calendar";
 
 const { buildMonthGrid, bucketEventsByDay, monthAccentClasses } = __test__;

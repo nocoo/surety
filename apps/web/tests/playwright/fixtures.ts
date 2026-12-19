@@ -1,4 +1,4 @@
-import { test as base, expect } from "@playwright/test";
+import { expect, test as base } from "@playwright/test";
 
 /**
  * Shared L3 fixtures. For now this is just a re-export — placeholder for

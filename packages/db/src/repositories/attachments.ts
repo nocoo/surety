@@ -1,5 +1,6 @@
 import { and, count as drizzleCount, eq, inArray } from "drizzle-orm";
-import { type DbInstance, db } from "../index";
+
+import { db, type DbInstance } from "../index";
 import { type Attachment, attachments, type NewAttachment } from "../schema";
 
 export function createAttachmentsRepo(dbInstance: DbInstance) {

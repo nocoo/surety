@@ -9,14 +9,16 @@ import {
 } from "@nocoo/basalt";
 import { AppHeader, AppHeaderMenuButton, ProjectLinks } from "@nocoo/basalt/components/app-header";
 import {
-	AppSkipLink,
 	AppMain as BasaltAppMain,
 	AppShell as BasaltAppShell,
+	AppSkipLink,
 } from "@nocoo/basalt/components/app-shell";
 import { ThemeToggle } from "@nocoo/basalt/components/theme-toggle";
 import { useEffect, useId, useRef } from "react";
 import { useLocation } from "react-router";
+
 import { useIsMobile } from "@/hooks/use-mobile";
+
 import { CommandPaletteProvider } from "./command-palette";
 import { EnvironmentSelector } from "./environment-selector";
 import { MobileNavProvider, useMobileNav } from "./mobile-nav-context";

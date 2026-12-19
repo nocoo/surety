@@ -1,7 +1,9 @@
 import { Buffer } from "node:buffer";
 import { createHash, randomBytes } from "node:crypto";
+
 import { and, eq, gt, isNull, or, sql } from "drizzle-orm";
-import { type DbInstance, db } from "../index";
+
+import { db, type DbInstance } from "../index";
 import { type ApiToken, apiTokens } from "../schema";
 
 /**

@@ -2,6 +2,7 @@
 	"name": "surety",
 	"version": "2.3.16",
 	"private": true,
+	"packageManager": "bun@1.5.0",
 	"workspaces": [
 		"apps/*",
 		"packages/*"
@@ -11,20 +12,22 @@
 		"dev:built": "bun apps/web/local/main.ts --built",
 		"demo:reset": "bun --no-env-file apps/web/local/main.ts --reset-demo",
 		"build": "cd apps/web && bun run build && cd ../worker && bun run build",
-		"lint": "biome check --error-on-warnings .",
-		"lint:fix": "biome check --write .",
-		"typecheck": "tsc --noEmit && cd apps/web && tsc --noEmit && cd ../cli && tsc --noEmit && cd ../worker && bun run cf:typegen && tsc --noEmit",
+		"lint": "bun lint --no-script --max-warnings=0",
+		"lint:fix": "bun lint --no-script --fix",
+		"format": "bun fmt --check --no-script",
+		"format:write": "bun fmt --no-script",
+		"check": "bun fmt --check --no-script && bun lint --no-script --max-warnings=0 && bun run typecheck",
+		"typecheck": "bun check --no-script && cd apps/web && bun check --no-script && cd ../cli && bun check --no-script && cd ../worker && bun run cf:typegen && bun check --no-script",
 		"db:studio": "drizzle-kit studio",
-		"test:web": "vitest run apps/web/src/__tests__/",
-		"test:worker": "vitest run apps/worker/__tests__/",
-		"test:cli": "vitest run apps/cli/__tests__/",
-		"test": "vitest run",
+		"test:web": "bun test apps/web/src/__tests__/",
+		"test:worker": "bun test apps/worker/__tests__/",
+		"test:cli": "bun test apps/cli/__tests__/",
+		"test": "bun test",
 		"test:l2:http": "bun --no-env-file scripts/run-local-tests.ts http",
 		"test:e2e:browser": "bun --no-env-file scripts/run-local-tests.ts browser",
-		"test:coverage": "vitest run --coverage",
+		"test:coverage": "bun test --coverage --coverage-reporter=text --coverage-reporter=lcov --coverage-dir=coverage",
 		"test:l1:gate": "python3 -B scripts/l1-gate-self-test.py",
 		"release": "bun run scripts/release.ts",
-		"prepare": "husky",
 		"test:environments": "bun run build && bun --no-env-file apps/web/local/verify.ts",
 		"fixtures:media": "bun --no-env-file apps/web/local/generate-media.ts",
 		"db:migrate": "cd apps/worker && cf d1 migrations apply 9e57f832-0c6f-4456-8706-612f2965a66c --dir ./migrations"
@@ -42,25 +45,19 @@
 		"tailwind-merge": "3.7.3"
 	},
 	"devDependencies": {
-		"@biomejs/biome": "2.6.11",
-		"@types/bun": "1.4.5",
+		"@types/bun": "1.5.0",
 		"@types/node": "26.6.12",
 		"@types/react": "19.3.4",
 		"@types/react-dom": "19.3.0",
-		"@vitest/coverage-v8": "5.1.2",
 		"cf": "1.1.0",
 		"drizzle-kit": "^0.31.11",
-		"husky": "^9.1.7",
-		"tailwindcss": "4.3.5",
-		"typescript": "7.0.2",
-		"vitest": "5.1.2"
+		"tailwindcss": "4.3.5"
 	},
 	"ignoreScripts": [
 		"sharp",
 		"unrs-resolver"
 	],
 	"trustedDependencies": [
-		"@biomejs/biome",
 		"esbuild",
 		"sharp",
 		"unrs-resolver"

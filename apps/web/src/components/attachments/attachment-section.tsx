@@ -10,7 +10,9 @@ import {
 } from "@nocoo/basalt";
 import type { Attachment } from "@surety/db/schema";
 import { useCallback, useEffect, useState } from "react";
+
 import { apiFetch as fetch } from "@/hooks/local-environment";
+
 import { AttachmentDropZone } from "./attachment-drop-zone";
 import { AttachmentList } from "./attachment-list";
 import { AttachmentPreviewDialog } from "./attachment-preview-dialog";

@@ -40,7 +40,9 @@ export async function initializeEnvironment() {
 	if (localEnvironment && !localEnvironment.locked) {
 		try {
 			sessionStorage.setItem(sessionKey, localEnvironment.id);
-		} catch {}
+		} catch {
+			// Ignore unavailable sessionStorage.
+		}
 	}
 }
 export function apiUrl(url: string) {
@@ -71,7 +73,9 @@ export async function switchEnvironment(mode: LocalMode) {
 	try {
 		localStorage.setItem(preferenceKey, accepted.mode);
 		sessionStorage.setItem(sessionKey, accepted.id);
-	} catch {}
+	} catch {
+		// Ignore unavailable Web Storage.
+	}
 	window.dispatchEvent(new Event("surety:accepted-discard"));
 	window.location.replace(`/?__surety_instance=${accepted.id}`);
 }

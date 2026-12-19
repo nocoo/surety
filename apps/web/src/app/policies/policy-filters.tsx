@@ -19,6 +19,7 @@ import {
 import { ListFilter, X } from "@nocoo/basalt/icons";
 import { getCategoryConfig } from "@surety/api/lib/category-config";
 import { useState } from "react";
+
 import { statusConfig } from "@/lib/constants/policy";
 import type { PolicyStatus } from "@/lib/types/policy";
 

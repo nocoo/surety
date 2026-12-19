@@ -1,5 +1,6 @@
 import { eq } from "drizzle-orm";
-import { type DbInstance, db } from "../index";
+
+import { db, type DbInstance } from "../index";
 import { type Setting, settings } from "../schema";
 
 export function createSettingsRepo(dbInstance: DbInstance) {

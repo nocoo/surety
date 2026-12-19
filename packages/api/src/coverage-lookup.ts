@@ -5,6 +5,7 @@
  */
 
 import type { PolicyCategory } from "@surety/db/types";
+
 import { CATEGORY_CONFIG, getCategoryConfig } from "./lib/category-config";
 import { formatCurrency } from "./lib/format";
 

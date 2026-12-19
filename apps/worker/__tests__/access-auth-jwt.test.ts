@@ -7,25 +7,32 @@
  * (`surety.hexly.ai`), every failure mode short-circuits with an error
  * response rather than falling through to apiKeyAuth.
  */
-import { afterAll, describe, expect, test, vi } from "vitest";
+import { afterAll, beforeAll, describe, expect, spyOn, test } from "bun:test";
+
+import * as jose from "jose";
 
 let jwtResult: { ok: true; payload: Record<string, unknown> } | { ok: false };
+let jwksSpy: ReturnType<typeof spyOn<typeof jose, "createRemoteJWKSet">>;
+let verifySpy: ReturnType<typeof spyOn<typeof jose, "jwtVerify">>;
 
-vi.mock("jose", () => ({
-	createRemoteJWKSet: () => () => ({}),
-	jwtVerify: async () => {
+beforeAll(() => {
+	jwksSpy = spyOn(jose, "createRemoteJWKSet").mockImplementation((() =>
+		async () => ({})) as unknown as typeof jose.createRemoteJWKSet);
+	verifySpy = spyOn(jose, "jwtVerify").mockImplementation((async () => {
 		if (jwtResult.ok) {
 			return { payload: jwtResult.payload, protectedHeader: {} };
 		}
 		throw new Error("invalid jwt");
-	},
-}));
+	}) as unknown as typeof jose.jwtVerify);
+});
 
 afterAll(() => {
-	vi.restoreAllMocks();
+	jwksSpy.mockRestore();
+	verifySpy.mockRestore();
 });
 
 import { Hono } from "hono";
+
 import type { AppEnv } from "../src/lib/types";
 import { accessAuth } from "../src/middleware/access-auth";
 

@@ -1,5 +1,7 @@
+import { afterEach, beforeEach, describe, expect, test } from "bun:test";
+
 import type { CommandDef } from "@nocoo/base-cli";
-import { afterEach, beforeEach, describe, expect, test } from "vitest";
+
 import { ApiClient } from "../src/api";
 import { defineCrudCommand } from "../src/lib/crud";
 

@@ -1,4 +1,5 @@
 import type { Context, Next } from "hono";
+
 import type { AppEnv } from "../lib/types";
 
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);

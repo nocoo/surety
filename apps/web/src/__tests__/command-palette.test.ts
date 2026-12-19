@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
+
 import { __test__, filterCommands } from "@/components/layout/command-palette";
 
 const { NAV_COMMANDS, NEW_ACTIONS } = __test__;

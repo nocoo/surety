@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Exercise the real Husky pre-commit gate against isolated git index mutations."""
+"""Exercise the pre-commit gate against isolated git index mutations."""
 
 from __future__ import annotations
 
-import json
 import os
 import queue
 import shutil
@@ -38,7 +37,7 @@ HOOK_SNIPPET = (
 class Scenario:
     name: str
     expect_failure: bool
-    setup: str  # key into SCENARIO_SETUPS
+    setup: str
 
 
 @dataclass
@@ -61,15 +60,29 @@ def run_git(args: list[str], cwd: Path, *, check: bool = True) -> subprocess.Com
 
 
 def link_dependencies(source_repo: Path, worktree: Path) -> None:
+    root = source_repo.resolve()
+    target_root = worktree.resolve()
+
+    def link_dir(source: Path, target: Path) -> None:
+        target.mkdir(parents=True, exist_ok=True)
+        for entry in source.iterdir():
+            if entry.name.startswith(".") and entry.name not in (".bin", ".bun"):
+                continue
+            destination = target / entry.name
+            if entry.name.startswith("@") and entry.is_dir():
+                link_dir(entry, destination)
+                continue
+            resolved = entry.resolve()
+            if resolved.is_relative_to(root) and "node_modules" not in resolved.relative_to(root).parts:
+                resolved = target_root / resolved.relative_to(root)
+            destination.symlink_to(resolved, target_is_directory=entry.is_dir())
+
     for relative in DEPENDENCY_DIRS:
         src = source_repo / relative
         dst = worktree / relative
         if not src.is_dir():
             continue
-        dst.parent.mkdir(parents=True, exist_ok=True)
-        if dst.exists() or dst.is_symlink():
-            continue
-        dst.symlink_to(src, target_is_directory=True)
+        link_dir(src, dst)
 
 
 def reset_worktree(worktree: Path) -> None:
@@ -92,11 +105,6 @@ def stage_file(worktree: Path, relative: str, content: str) -> Path:
     path.write_text(content, encoding="utf-8")
     run_git(["add", relative], worktree)
     return path
-
-
-def stage_index_only(worktree: Path, relative: str, staged: str, working: str) -> None:
-    path = stage_file(worktree, relative, staged)
-    path.write_text(working, encoding="utf-8")
 
 
 def run_hook(worktree: Path, env: dict[str, str] | None = None) -> tuple[int, str]:
@@ -157,7 +165,7 @@ def setup_ut_fail(wt: Path) -> None:
     stage_file(
         wt,
         "apps/web/src/__tests__/l1-gate-ut-fail.test.ts",
-        'import { describe, expect, it } from "vitest";\n\n'
+        'import { describe, expect, it } from "bun:test";\n\n'
         'describe("l1 gate ut fail", () => {\n'
         '\tit("fails", () => {\n'
         "\t\texpect(true).toBe(false);\n"
@@ -167,27 +175,45 @@ def setup_ut_fail(wt: Path) -> None:
 
 
 def setup_coverage_low(wt: Path, metric: str) -> None:
-    branches = (
-        "export function l1ProbeBranches(n: number): number {\n"
-        "\tif (n < 0) return -1;\n"
-        "\tif (n === 0) return 0;\n"
-        "\tif (n === 1) return 1;\n"
-        "\tif (n === 2) return 2;\n"
-        "\tif (n === 3) return 3;\n"
-        "\tif (n % 2 === 0) return n;\n"
-        "\treturn n + 1;\n"
-        "}\n"
-    )
-    body = "\n".join(f"export const l1Stmt{i} = {i};" for i in range(80))
-    if metric == "branches":
-        body = branches
-    elif metric == "functions":
+    if metric == "functions":
         body = "\n".join(
-            f"export function l1Fn{i}(): number {{\n\treturn {i};\n}}" for i in range(30)
+            f"export function l1Fn{i}(): number {{\n\treturn {i};\n}}\n" for i in range(30)
         )
-    elif metric == "lines":
-        body = "\n".join(f"export const l1Line{i} = `line-{i}`;" for i in range(80))
+        export_ref = "l1Fn0"
+    else:
+        body = "\n".join(
+            f"export function l1LineFn{i}(x: number): number {{\n"
+            "\tif (x > 0) {\n"
+            f"\t\treturn x + {i};\n"
+            "\t}\n"
+            f"\treturn x - {i};\n"
+            "}\n"
+            for i in range(30)
+        )
+        export_ref = "l1LineFn0"
     stage_file(wt, "apps/web/src/lib/l1-gate-coverage-probe.ts", body)
+    stage_file(
+        wt,
+        "apps/web/src/__tests__/l1-gate-coverage-probe.test.ts",
+        'import { expect, test } from "bun:test";\n'
+        f'import {{ {export_ref} }} from "../lib/l1-gate-coverage-probe";\n\n'
+        'test("imports coverage probe", () => {\n'
+        f'\texpect(typeof {export_ref}).toBe("function");\n'
+        "});\n",
+    )
+    subprocess.run(["bun", "fmt", "--no-script", "apps/web/src/__tests__/l1-gate-coverage-probe.test.ts", "apps/web/src/lib/l1-gate-coverage-probe.ts"], cwd=wt, check=True)
+    run_git(
+        [
+            "add",
+            "apps/web/src/__tests__/l1-gate-coverage-probe.test.ts",
+            "apps/web/src/lib/l1-gate-coverage-probe.ts",
+        ],
+        wt,
+    )
+
+
+def setup_fmt_error(wt: Path) -> None:
+    stage_file(wt, "apps/web/src/lib/l1-gate-fmt-error.ts", "export const x=1\n")
 
 
 def setup_lint_error(wt: Path) -> None:
@@ -195,11 +221,9 @@ def setup_lint_error(wt: Path) -> None:
 
 
 def setup_lint_warning(wt: Path) -> None:
-    biome = json.loads((wt / "biome.json").read_text(encoding="utf-8"))
-    biome.setdefault("linter", {}).setdefault("rules", {}).setdefault("suspicious", {})[
-        "noConsole"
-    ] = "warn"
-    stage_file(wt, "biome.json", json.dumps(biome, indent="\t") + "\n")
+    config = (wt / "bunfig.toml").read_text(encoding="utf-8")
+    updated = config.replace('[lint.rules]\n', '[lint.rules]\n"no-console" = "warn"\n', 1)
+    stage_file(wt, "bunfig.toml", updated)
     stage_file(wt, "apps/web/src/lib/l1-gate-lint-warn.ts", 'console.log("l1 probe");\n')
 
 
@@ -215,9 +239,11 @@ def setup_focused_test(wt: Path) -> None:
     stage_file(
         wt,
         "apps/web/src/__tests__/l1-gate-focused.test.ts",
-        'import { describe, expect, it } from "vitest";\n'
+        'import { describe, expect, it } from "bun:test";\n\n'
         'describe("l1 gate focused", () => {\n'
-        "  it.only('focused', () => { expect(1).toBe(1); });\n"
+        '\tit.only("focused", () => {\n'
+        "\t\texpect(1).toBe(1);\n"
+        "\t});\n"
         "});\n",
     )
 
@@ -226,10 +252,14 @@ def setup_skipped_test(wt: Path) -> None:
     stage_file(
         wt,
         "apps/web/src/__tests__/l1-gate-skipped.test.ts",
-        'import { describe, expect, it } from "vitest";\n'
+        'import { describe, expect, it } from "bun:test";\n\n'
         'describe("l1 gate skipped", () => {\n'
-        "  it.skip('skipped', () => { expect(1).toBe(2); });\n"
-        "  it('passes', () => { expect(1).toBe(1); });\n"
+        '\tit.skip("skipped", () => {\n'
+        "\t\texpect(1).toBe(2);\n"
+        "\t});\n"
+        '\tit("passes", () => {\n'
+        "\t\texpect(1).toBe(1);\n"
+        "\t});\n"
         "});\n",
     )
 
@@ -243,7 +273,7 @@ def setup_index_mismatch(wt: Path) -> None:
 
 
 def setup_missing_tool(wt: Path) -> None:
-    del wt  # hook env overrides PATH
+    del wt
 
 
 def setup_timeout(wt: Path) -> None:
@@ -252,10 +282,9 @@ def setup_timeout(wt: Path) -> None:
 
 SCENARIO_SETUPS = {
     "ut_fail": setup_ut_fail,
-    "coverage_statements": lambda wt: setup_coverage_low(wt, "statements"),
-    "coverage_branches": lambda wt: setup_coverage_low(wt, "branches"),
     "coverage_functions": lambda wt: setup_coverage_low(wt, "functions"),
     "coverage_lines": lambda wt: setup_coverage_low(wt, "lines"),
+    "fmt_error": setup_fmt_error,
     "lint_error": setup_lint_error,
     "lint_warning": setup_lint_warning,
     "type_error": setup_type_error,
@@ -268,10 +297,9 @@ SCENARIO_SETUPS = {
 
 SCENARIOS = [
     Scenario("ut_fail", True, "ut_fail"),
-    Scenario("coverage_statements", True, "coverage_statements"),
-    Scenario("coverage_branches", True, "coverage_branches"),
     Scenario("coverage_functions", True, "coverage_functions"),
     Scenario("coverage_lines", True, "coverage_lines"),
+    Scenario("fmt_error", True, "fmt_error"),
     Scenario("lint_error", True, "lint_error"),
     Scenario("lint_warning", True, "lint_warning"),
     Scenario("type_error", True, "type_error"),

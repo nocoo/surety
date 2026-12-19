@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+
 import { emitError } from "../output.js";
 
 /**

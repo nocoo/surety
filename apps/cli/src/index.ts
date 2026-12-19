@@ -1,5 +1,6 @@
 #!/usr/bin/env bun
 import { defineCommand, runMain } from "@nocoo/base-cli";
+
 import { assetsCommand } from "./commands/assets.js";
 import { authCommand } from "./commands/auth.js";
 import { doctorsCommand } from "./commands/doctors.js";

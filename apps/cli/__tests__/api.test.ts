@@ -1,4 +1,5 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
+
 import { ApiClient, ApiError } from "../src/api";
 
 function mockFetch(

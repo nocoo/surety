@@ -27,6 +27,7 @@ import {
 } from "react";
 import { useNavigate } from "react-router";
 import useSWR from "swr";
+
 import { fetchAPI } from "@/api";
 import { cn } from "@/lib/utils";
 
@@ -153,46 +154,38 @@ function PaletteContent({ onClose, active }: { onClose: () => void; active: bool
 		return [
 			...NAV_COMMANDS,
 			...NEW_ACTIONS,
-			...(policies ?? []).map(
-				(p): PaletteCommand => ({
-					id: `policy-${p.id}`,
-					label: p.productName,
-					hint: `保单 · ${p.insuredName} · ${p.insurerName}`,
-					group: "保单",
-					icon: FileText,
-					perform: (nav) => nav(`/policies/${p.id}`),
-				}),
-			),
-			...(members ?? []).map(
-				(m): PaletteCommand => ({
-					id: `member-${m.id}`,
-					label: m.name,
-					hint: m.relation ? `家庭成员 · ${m.relation}` : "家庭成员",
-					group: "家庭成员",
-					icon: UserRound,
-					perform: (nav) => nav(`/coverage-lookup?member=${m.id}`),
-				}),
-			),
-			...(hospitals ?? []).map(
-				(h): PaletteCommand => ({
-					id: `hospital-${h.id}`,
-					label: h.name,
-					hint: "医院",
-					group: "医院",
-					icon: Hospital,
-					perform: (nav) => nav(`/hospitals`),
-				}),
-			),
-			...(doctors ?? []).map(
-				(d): PaletteCommand => ({
-					id: `doctor-${d.id}`,
-					label: d.name,
-					hint: d.hospitalName ? `医生 · ${d.hospitalName}` : "医生",
-					group: "医生",
-					icon: Stethoscope,
-					perform: (nav) => nav(`/doctors`),
-				}),
-			),
+			...(policies ?? []).map((p): PaletteCommand => ({
+				id: `policy-${p.id}`,
+				label: p.productName,
+				hint: `保单 · ${p.insuredName} · ${p.insurerName}`,
+				group: "保单",
+				icon: FileText,
+				perform: (nav) => nav(`/policies/${p.id}`),
+			})),
+			...(members ?? []).map((m): PaletteCommand => ({
+				id: `member-${m.id}`,
+				label: m.name,
+				hint: m.relation ? `家庭成员 · ${m.relation}` : "家庭成员",
+				group: "家庭成员",
+				icon: UserRound,
+				perform: (nav) => nav(`/coverage-lookup?member=${m.id}`),
+			})),
+			...(hospitals ?? []).map((h): PaletteCommand => ({
+				id: `hospital-${h.id}`,
+				label: h.name,
+				hint: "医院",
+				group: "医院",
+				icon: Hospital,
+				perform: (nav) => nav(`/hospitals`),
+			})),
+			...(doctors ?? []).map((d): PaletteCommand => ({
+				id: `doctor-${d.id}`,
+				label: d.name,
+				hint: d.hospitalName ? `医生 · ${d.hospitalName}` : "医生",
+				group: "医生",
+				icon: Stethoscope,
+				perform: (nav) => nav(`/doctors`),
+			})),
 		];
 	}, [policies, members, hospitals, doctors]);
 

@@ -1,4 +1,5 @@
 import type { Context } from "hono";
+
 import type { AppEnv } from "../lib/types";
 
 export function isLocalhost(c: Context<AppEnv>): boolean {

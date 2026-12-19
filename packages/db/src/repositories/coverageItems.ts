@@ -1,5 +1,6 @@
 import { eq } from "drizzle-orm";
-import { type DbInstance, db } from "../index";
+
+import { db, type DbInstance } from "../index";
 import { type CoverageItem, coverageItems, type NewCoverageItem } from "../schema";
 
 export function createCoverageItemsRepo(dbInstance: DbInstance) {

@@ -31,7 +31,7 @@ export interface TestEnv {
   app: Hono<AppEnv>;
     db: unknown;
     repos: unknown;
-    bindings: Record<string, any>;
+    bindings: Record<string, unknown>;
 }
 
 /**

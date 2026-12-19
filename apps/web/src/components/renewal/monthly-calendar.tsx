@@ -11,6 +11,7 @@ import { getCategoryConfig } from "@surety/api/lib/category-config";
 import type { MonthlyRenewal, RenewalItem } from "@surety/api/renewal-calendar";
 import { useMemo } from "react";
 import { useNavigate, useSearchParams } from "react-router";
+
 import { formatCurrency } from "@/lib/chart-config";
 import { BADGE_PROPS_MAP } from "@/lib/constants/policy";
 import { cn } from "@/lib/utils";

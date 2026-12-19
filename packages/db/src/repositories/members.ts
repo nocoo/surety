@@ -1,5 +1,6 @@
 import { eq } from "drizzle-orm";
-import { type DbInstance, db } from "../index";
+
+import { db, type DbInstance } from "../index";
 import { type Member, members, type NewMember } from "../schema";
 
 export function createMembersRepo(dbInstance: DbInstance) {

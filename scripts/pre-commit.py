@@ -1,5 +1,3 @@
-import json
-import math
 import os
 from pathlib import Path
 import shutil
@@ -9,13 +7,13 @@ import sys
 import tempfile
 import time
 
-METRICS = ("statements", "branches", "functions", "lines")
-
 
 def gate_timeout():
     if os.environ.get("SURETY_L1_GATE_SELF_TEST") == "1":
         return float(os.environ.get("SURETY_L1_TIMEOUT", "170"))
     return 170
+
+
 DEPENDENCIES = (
     "node_modules",
     "apps/cli/node_modules",
@@ -24,11 +22,15 @@ DEPENDENCIES = (
     "packages/api/node_modules",
     "packages/db/node_modules",
 )
-FLOORS = {metric: 80 for metric in METRICS}
+FLOORS = {"lines": 90.0, "functions": 90.0}
 
 
 def environment(temporary):
-    env = {key: os.environ[key] for key in ("PATH", "HOME", "LANG", "LC_ALL", "DEVELOPER_DIR", "SDKROOT") if key in os.environ}
+    env = {
+        key: os.environ[key]
+        for key in ("PATH", "HOME", "LANG", "LC_ALL", "DEVELOPER_DIR", "SDKROOT")
+        if key in os.environ
+    }
     env.update({key: value for key, value in os.environ.items() if key.startswith("GIT_")})
     env.update(
         CI="1",
@@ -36,7 +38,6 @@ def environment(temporary):
         TMPDIR=str(temporary / "tmp"),
         XDG_CACHE_HOME=str(temporary / "cache"),
         BUN_INSTALL_CACHE_DIR=str(temporary / "bun-cache"),
-        NEXT_TELEMETRY_DISABLED="1",
     )
     for name in ("tmp", "cache", "bun-cache"):
         (temporary / name).mkdir()
@@ -102,43 +103,54 @@ def link_dependencies(source, target, root, snapshot):
         destination.symlink_to(resolved, target_is_directory=entry.is_dir())
 
 
-def check_tests(path):
+def check_coverage_lcov(path):
     if not path.is_file() or path.stat().st_size == 0:
-        raise RuntimeError(f"Missing Vitest JSON report: {path}")
-    report = json.loads(path.read_text())
-    total = report.get("numTotalTests")
-    passed = report.get("numPassedTests")
-    if report.get("success") is not True or type(total) is not int or total <= 0:
-        raise RuntimeError(f"Missing, empty, or unsuccessful test report: {path}")
-    if (passed != total or report.get("numFailedTests") != 0 or
-            report.get("numPendingTests") != 0 or report.get("numTodoTests") != 0):
-        raise RuntimeError(f"Failed, skipped, or malformed required test report: {path}")
-    print(f"{path.name}: {passed}/{total} tests passed, 0 skipped", flush=True)
-
-
-def check_coverage(path):
-    if not path.is_file() or path.stat().st_size == 0:
-        raise RuntimeError(f"Missing Vitest coverage summary: {path}")
-    report = json.loads(path.read_text())
-    total = report.get("total")
-    if not isinstance(total, dict):
-        raise RuntimeError(f"Missing total coverage summary: {path}")
-    values = {}
-    for metric in METRICS:
-        result = total.get(metric)
-        if not isinstance(result, dict):
-            raise RuntimeError(f"Missing {metric} coverage in {path}")
-        value = result.get("pct")
-        count = result.get("total")
-        covered = result.get("covered")
-        if (not isinstance(value, (int, float)) or not math.isfinite(value) or not 0 <= value <= 100 or
-                type(count) is not int or count <= 0 or type(covered) is not int or
-                not 0 <= covered <= count or value < FLOORS[metric]):
-            raise RuntimeError(f"Missing, malformed, or below-floor {metric} coverage in {path}: {value}")
-        values[metric] = value
-    print(path.parent.name + " coverage: " + ", ".join(
-        f"{metric}={values[metric]:.2f}%" for metric in METRICS
-    ), flush=True)
+        raise RuntimeError(f"Missing LCOV report: {path}")
+    records = 0
+    lf = lh = fnf = fnh = 0
+    cur_lf = cur_lh = cur_fnf = cur_fnh = 0
+    in_record = False
+    for raw_line in path.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if line.startswith("SF:"):
+            in_record = True
+            cur_lf = cur_lh = cur_fnf = cur_fnh = 0
+        elif in_record and line.startswith("LF:"):
+            cur_lf = int(line[3:])
+        elif in_record and line.startswith("LH:"):
+            cur_lh = int(line[3:])
+        elif in_record and line.startswith("FNF:"):
+            cur_fnf = int(line[4:])
+        elif in_record and line.startswith("FNH:"):
+            cur_fnh = int(line[4:])
+        elif in_record and line == "end_of_record":
+            if cur_lf < 0 or cur_lh < 0 or cur_lh > cur_lf:
+                raise RuntimeError(f"Malformed line coverage counts in {path}")
+            if cur_fnf < 0 or cur_fnh < 0 or cur_fnh > cur_fnf:
+                raise RuntimeError(f"Malformed function coverage counts in {path}")
+            records += 1
+            lf += cur_lf
+            lh += cur_lh
+            fnf += cur_fnf
+            fnh += cur_fnh
+            in_record = False
+    if records == 0 or lf == 0 or fnf == 0:
+        raise RuntimeError(f"Empty LCOV coverage report: {path}")
+    lines_pct = (lh / lf) * 100
+    funcs_pct = (fnh / fnf) * 100
+    if lines_pct < FLOORS["lines"]:
+        raise RuntimeError(
+            f"Aggregate line coverage {lines_pct:.2f}% ({lh}/{lf}) is below {FLOORS['lines']}%"
+        )
+    if funcs_pct < FLOORS["functions"]:
+        raise RuntimeError(
+            f"Aggregate function coverage {funcs_pct:.2f}% ({fnh}/{fnf}) is below {FLOORS['functions']}%"
+        )
+    print(
+        f"lcov coverage: lines={lines_pct:.2f}% ({lh}/{lf}), "
+        f"functions={funcs_pct:.2f}% ({fnh}/{fnf}), files={records}",
+        flush=True,
+    )
 
 
 def self_test():
@@ -163,47 +175,24 @@ def self_test():
         assert (snapshot / "node_modules" / "package").is_symlink()
         assert (snapshot / "node_modules" / "local-package").resolve() == (snapshot / "workspace").resolve()
 
-        report = base / "tests.json"
-        report.write_text(json.dumps({"success": True, "numTotalTests": 1, "numPassedTests": 1,
-                                      "numFailedTests": 0, "numPendingTests": 0, "numTodoTests": 0}))
-        check_tests(report)
+        lcov = base / "lcov.info"
+        lcov.write_text("SF:a.ts\nFNF:10\nFNH:9\nLF:100\nLH:90\nend_of_record\n", encoding="utf-8")
+        check_coverage_lcov(lcov)
         for bad in (
-            {"success": True, "numTotalTests": 0, "numPassedTests": 0},
-            {"success": True, "numTotalTests": True, "numPassedTests": 1},
-            {"success": True, "numTotalTests": 1, "numPassedTests": 0,
-             "numFailedTests": 0, "numPendingTests": 1, "numTodoTests": 0},
+            "",
+            "SF:a.ts\nFNF:0\nFNH:0\nLF:10\nLH:10\nend_of_record\n",
+            "SF:a.ts\nFNF:10\nFNH:9\nLF:100\nLH:89\nend_of_record\n",
+            "SF:a.ts\nFNF:10\nFNH:8\nLF:100\nLH:95\nend_of_record\n",
+            "SF:a.ts\nFNF:10\nFNH:11\nLF:10\nLH:10\nend_of_record\n",
+            "SF:a.ts\nFNF:10\nFNH:10\nLF:10\nLH:11\nend_of_record\n",
         ):
-            report.write_text(json.dumps(bad))
+            lcov.write_text(bad, encoding="utf-8")
             try:
-                check_tests(report)
+                check_coverage_lcov(lcov)
             except RuntimeError:
                 pass
             else:
-                raise AssertionError("Invalid test report was accepted")
-
-        report.write_text(json.dumps({"total": {metric: {"total": 2, "covered": 2, "pct": 100} for metric in METRICS}}))
-        check_coverage(report)
-        invalid_reports = []
-        for value in (79.9, float("nan"), 101):
-            invalid_reports.append({"total": {metric: {"total": 2, "covered": 2, "pct": 100} for metric in METRICS}})
-            invalid_reports[-1]["total"]["branches"]["pct"] = value
-        missing_covered = {"total": {metric: {"total": 2, "covered": 2, "pct": 100} for metric in METRICS}}
-        del missing_covered["total"]["branches"]["covered"]
-        invalid_reports.append(missing_covered)
-        excessive_covered = {"total": {metric: {"total": 2, "covered": 2, "pct": 100} for metric in METRICS}}
-        excessive_covered["total"]["branches"]["covered"] = 3
-        invalid_reports.append(excessive_covered)
-        empty = {"total": {metric: {"total": 2, "covered": 2, "pct": 100} for metric in METRICS}}
-        empty["total"]["branches"]["total"] = 0
-        invalid_reports.append(empty)
-        for bad in invalid_reports:
-            report.write_text(json.dumps(bad))
-            try:
-                check_coverage(report)
-            except RuntimeError:
-                pass
-            else:
-                raise AssertionError("Invalid coverage was accepted")
+                raise AssertionError(f"Invalid LCOV report was accepted: {bad!r}")
     print("pre-commit helper checks passed", flush=True)
 
 
@@ -214,7 +203,7 @@ def main():
             time.sleep(delay)
     started = time.monotonic()
     deadline = started + gate_timeout()
-    for tool in ("git", "bun", "node", "python3", "gitleaks"):
+    for tool in ("git", "bun", "python3", "gitleaks"):
         if shutil.which(tool) is None:
             raise RuntimeError(f"Missing required tool: {tool}")
 
@@ -229,23 +218,41 @@ def main():
             link_dependencies(root / relative, snapshot / relative, root, snapshot)
 
         run([sys.executable, "-B", "scripts/pre-commit.py", "--self-test"], snapshot, env, deadline)
-        for path in ("node_modules/.bin/vitest", "node_modules/.bin/biome", "node_modules/.bin/tsc"):
-            if not (snapshot / path).exists():
-                raise RuntimeError(f"Missing staged-snapshot tool: {path}")
-
-        run(["gitleaks", "protect", "--staged", "--no-banner",
-             "--config", str(snapshot / ".gitleaks.toml")], root, env, deadline)
-        run(["bun", "run", "lint"], snapshot, env, deadline)
+        run(
+            [
+                "gitleaks",
+                "git",
+                "--staged",
+                "--no-banner",
+                "--redact",
+                "--config",
+                str(snapshot / ".gitleaks.toml"),
+            ],
+            root,
+            env,
+            deadline,
+        )
+        run(["bun", "fmt", "--check", "--no-script"], snapshot, env, deadline)
+        run(["bun", "lint", "--no-script", "--max-warnings=0"], snapshot, env, deadline)
         run(["bun", "run", "typecheck"], snapshot, env, deadline)
 
-        tests = temporary / "tests.json"
-        coverage = temporary / "coverage"
-        run(["bun", "run", "test:coverage", "--allowOnly=false", "--reporter=default",
-             "--reporter=json", f"--outputFile={tests}", "--coverage.reporter=text",
-             "--coverage.reporter=json-summary", f"--coverage.reportsDirectory={coverage}"],
-            snapshot, env, deadline)
-        check_tests(tests)
-        check_coverage(coverage / "coverage-summary.json")
+        coverage = snapshot / "coverage"
+        if coverage.exists():
+            shutil.rmtree(coverage)
+        run(
+            [
+                "bun",
+                "test",
+                "--coverage",
+                "--coverage-reporter=text",
+                "--coverage-reporter=lcov",
+                "--coverage-dir=coverage",
+            ],
+            snapshot,
+            env,
+            deadline,
+        )
+        check_coverage_lcov(coverage / "lcov.info")
     print(f"L1 pre-commit passed in {time.monotonic() - started:.2f}s", flush=True)
 
 
@@ -261,7 +268,14 @@ if __name__ == "__main__":
             self_test()
         else:
             main()
-    except (OSError, ValueError, KeyError, RuntimeError, subprocess.SubprocessError,
-            TimeoutError, SystemExit) as error:
+    except (
+        OSError,
+        ValueError,
+        KeyError,
+        RuntimeError,
+        subprocess.SubprocessError,
+        TimeoutError,
+        SystemExit,
+    ) as error:
         print(f"pre-commit failed: {error}", file=sys.stderr)
         sys.exit(1)

@@ -1,4 +1,5 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "bun:test";
+
 import type {
 	CategoryData,
 	CoverageData,
@@ -165,7 +166,7 @@ describe("fetchDashboardData", () => {
 			new Response(JSON.stringify(payload), { status: 200 }),
 		);
 		const data = await fetchDashboardData();
-		expect(data).toEqual(payload);
+		expect<unknown>(data).toEqual(payload);
 	});
 
 	it("throws including the HTTP status on a non-2xx response", async () => {

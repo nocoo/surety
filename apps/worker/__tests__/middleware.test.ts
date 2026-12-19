@@ -6,9 +6,11 @@
  * response they emit.
  */
 
+import { afterEach, beforeEach, describe, expect, test, vi } from "bun:test";
+
 import type { AllRepos } from "@surety/db/repositories";
 import { Hono } from "hono";
-import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+
 import type { AppEnv } from "../src/lib/types";
 import { accessAuth } from "../src/middleware/access-auth";
 import { apiKeyAuth } from "../src/middleware/api-key-auth";

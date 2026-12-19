@@ -2,6 +2,7 @@ import { Button } from "@nocoo/basalt";
 import { ArrowLeft } from "@nocoo/basalt/icons";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router";
+
 import { CoverageSection } from "@/components/policy-detail/coverage-section";
 import { MetaColumn } from "@/components/policy-detail/meta-column";
 import { PaymentsSection } from "@/components/policy-detail/payments-section";

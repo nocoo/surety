@@ -1,5 +1,6 @@
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+
 import { readVersion } from "@nocoo/base-cli";
 
 /** Root of the `@nocoo/surety` package (contains package.json next to `src/`). */

@@ -20,6 +20,7 @@ import {
 import { Textarea } from "@nocoo/basalt/components/textarea";
 import { X } from "@nocoo/basalt/icons";
 import { type KeyboardEvent, useCallback, useMemo, useState } from "react";
+
 import { apiFetch as fetch } from "@/hooks/local-environment";
 
 const VISIT_TYPES = ["门诊", "急诊", "体检", "疫苗", "复查", "预约", "儿保"];

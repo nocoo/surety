@@ -11,6 +11,7 @@ import {
 import { Textarea } from "@nocoo/basalt/components/textarea";
 import { formatLocalDate, parseLocalDate, todayInTimeZone } from "@surety/db/lib/date-utils";
 import { useEffect, useState } from "react";
+
 import { apiFetch as fetch } from "@/hooks/local-environment";
 import type { PolicyDetail } from "@/lib/types/policy";
 

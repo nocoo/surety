@@ -4,7 +4,8 @@
  * pin the boundary checks that drive both inline error display and the
  * server-side rejection contract.
  */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
+
 import {
 	buildTerminationPayload,
 	getInitialTerminationForm,

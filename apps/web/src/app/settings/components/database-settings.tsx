@@ -12,8 +12,9 @@ import {
 } from "@nocoo/basalt";
 import { AlertTriangle, Database, Download, Loader2, Upload } from "@nocoo/basalt/icons";
 import { useRef, useState } from "react";
+
 import { Notice } from "@/components/notice";
-import { apiUrl, apiFetch as fetch } from "@/hooks/local-environment";
+import { apiFetch as fetch, apiUrl } from "@/hooks/local-environment";
 
 // Table display names for import preview
 const TABLE_LABELS: Record<string, string> = {

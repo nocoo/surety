@@ -1,5 +1,6 @@
 import { APP_VERSION } from "@surety/api/lib/version";
 import { Hono } from "hono";
+
 import type { AppEnv } from "../lib/types";
 
 const app = new Hono<AppEnv>();
@@ -9,7 +10,7 @@ const bootedAt = Date.now();
 app.get("/api/live", async (c) => {
 	const timestamp = new Date().toISOString();
 	const uptime = Math.round((Date.now() - bootedAt) / 1000);
-	let database: { connected: boolean; error?: string } = { connected: false };
+	let database: { connected: boolean; error?: string };
 
 	try {
 		await c.env.DB.prepare("SELECT 1 AS probe").first();

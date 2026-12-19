@@ -13,8 +13,10 @@
  *  - production host with E2E_SKIP_AUTH=true is NOT exempt
  */
 
+import { describe, expect, test } from "bun:test";
+
 import { Hono } from "hono";
-import { describe, expect, test } from "vitest";
+
 import type { AppEnv } from "../src/lib/types";
 import { originGuard } from "../src/middleware/origin-guard";
 

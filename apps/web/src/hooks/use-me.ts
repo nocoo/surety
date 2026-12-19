@@ -1,4 +1,5 @@
 import useSWR from "swr";
+
 import { fetchAPI } from "../api";
 import type { UserInfo } from "../lib/user";
 

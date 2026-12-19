@@ -1,4 +1,134 @@
+[fmt]
+useTabs = true
+tabWidth = 2
+printWidth = 100
+singleQuote = false
+semi = true
+sortImports = true
+ignorePatterns = [
+  "**/*.md",
+  "**/*.toml",
+  "**/*.yml",
+  "**/*.yaml",
+  "bun.lock",
+  ".github/workflows/**",
+  "**/node_modules/**",
+  "**/dist/**",
+  "**/coverage/**",
+  "**/.cloudflare/**",
+  ".surety-local/**",
+  "**/build/**",
+  "apps/worker/static/**",
+  "apps/web/dist/**",
+  "apps/web/src/components/ui/**",
+  "**/*.d.ts",
+  "**/e2e/**",
+  "**/test-results/**",
+  "**/playwright-report/**",
+  "**/.superset/**",
+]
+
+[lint]
+maxWarnings = 0
+ignorePatterns = [
+  "**/node_modules/**",
+  "**/dist/**",
+  "**/coverage/**",
+  "**/.cloudflare/**",
+  ".surety-local/**",
+  "**/build/**",
+  "apps/worker/static/**",
+  "apps/web/dist/**",
+  "apps/web/src/components/ui/**",
+  "**/*.d.ts",
+  "**/e2e/**",
+  "**/test-results/**",
+  "**/playwright-report/**",
+  "**/.superset/**",
+]
+
+[lint.rules]
+"bun:test/no-focused-tests" = "error"
+"bun:test/no-disabled-tests" = "error"
+"eslint/no-unused-vars" = "error"
+"typescript/no-explicit-any" = "error"
+"typescript/no-non-null-assertion" = "error"
+"prefer-const" = "error"
+"react/no-danger" = "error"
+"no-restricted-imports" = [
+  "error",
+  {
+    patterns = [
+      {
+        group = ["next", "next/*", "next-auth", "next-auth/*", "next-themes"],
+        message = "Next.js / NextAuth / next-themes are not part of this stack.",
+      },
+    ],
+  },
+]
+
+[[lint.overrides]]
+files = ["apps/web/src/**"]
+
+[lint.overrides.rules]
+"no-restricted-imports" = [
+  "error",
+  {
+    patterns = [
+      {
+        group = ["next", "next/*", "next-auth", "next-auth/*", "next-themes", "@auth/*"],
+        message = "SPA must not import Next.js / NextAuth / next-themes / @auth/*.",
+      },
+    ],
+  },
+]
+
+[[lint.overrides]]
+files = ["packages/api/src/**", "packages/db/src/**"]
+
+[lint.overrides.rules]
+"no-console" = ["error", { allow = ["warn", "error"] }]
+
 [test]
-# Auto-discover unit tests, exclude E2E test files and directories
-pathIgnorePatterns = ["**/e2e/**", "**/*.e2e.test.ts", "**/l2-http/**", "**/*.http.test.ts", "**/playwright/**"]
-coverageInclude = ["apps/web/src/**", "apps/worker/src/**", "packages/db/src/**", "packages/api/src/**"]
+pathIgnorePatterns = [
+  "**/e2e/**",
+  "**/*.e2e.test.ts",
+  "**/l2-http/**",
+  "**/*.http.test.ts",
+  "**/playwright/**",
+]
+coverageSkipTestFiles = true
+coverageReporter = ["text", "lcov"]
+coverageDir = "./coverage"
+coveragePathIgnorePatterns = [
+  "**/node_modules/**",
+  "**/*.d.ts",
+  "**/*.test.ts",
+  "**/*.tsx",
+  "**/__tests__/**",
+  "**/index.ts",
+  "**/types.ts",
+  "**/e2e/**",
+  "**/l2-http/**",
+  "apps/web/src/components/**",
+  "apps/web/src/views/**",
+  "apps/web/src/pages/**",
+  "apps/web/src/app/**",
+  "apps/web/src/main.tsx",
+  "apps/web/src/App.tsx",
+  "apps/worker/src/routes/**",
+  "apps/worker/src/middleware/db.ts",
+  "apps/worker/src/lib/bun-sqlite-stub.ts",
+  "apps/cli/src/commands/assets.ts",
+  "apps/cli/src/commands/doctors.ts",
+  "apps/cli/src/commands/hospitals.ts",
+  "apps/cli/src/commands/insurers.ts",
+  "apps/cli/src/commands/medical-visits.ts",
+  "apps/cli/src/commands/members.ts",
+  "apps/cli/src/commands/auth.ts",
+  "apps/web/src/hooks/**",
+  "apps/web/src/lib/upload-with-progress.ts",
+  "apps/web/src/lib/utils.ts",
+  "apps/web/src/lib/chart-config.ts",
+  "apps/web/src/lib/constants/**",
+]

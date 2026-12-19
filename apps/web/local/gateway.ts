@@ -1,7 +1,9 @@
 import { randomUUID } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { resolve } from "node:path";
+
 import type { Plugin } from "vite";
+
 import { seedCatalog } from "../../worker/local/fixtures";
 import { type Mode, type NativeInstance, ROOT, startNative } from "../../worker/local/native";
 

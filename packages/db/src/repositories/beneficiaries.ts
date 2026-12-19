@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
-import { type DbInstance, db } from "../index";
-import { type Beneficiary, beneficiaries, type NewBeneficiary } from "../schema";
+
+import { db, type DbInstance } from "../index";
+import { beneficiaries, type Beneficiary, type NewBeneficiary } from "../schema";
 
 export function createBeneficiariesRepo(dbInstance: DbInstance) {
 	return {

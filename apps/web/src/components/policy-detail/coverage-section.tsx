@@ -16,6 +16,7 @@ import {
 import { Pencil, Plus, Save, Shield, Trash2, X } from "@nocoo/basalt/icons";
 import { formatCurrency } from "@surety/api/lib/format";
 import { useState } from "react";
+
 import { apiFetch as fetch } from "@/hooks/local-environment";
 import type { CoverageItem } from "@/lib/types/policy";
 import { cn } from "@/lib/utils";

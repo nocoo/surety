@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
+
 import { readCoverageDeepLink, selectorKindForDeepLink } from "@/app/coverage-lookup/deep-link";
 
 function p(qs: string): URLSearchParams {

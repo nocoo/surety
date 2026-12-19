@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
+
 import { getAvatarColor, hashString } from "../lib/utils";
 
 // HSL values mirrored from globals.css. If those tokens change, this
@@ -52,9 +53,9 @@ function hslToRgb(h: number, s: number, l: number): [number, number, number] {
 	const c = (1 - Math.abs(2 * lFrac - 1)) * sFrac;
 	const hh = h / 60;
 	const x = c * (1 - Math.abs((hh % 2) - 1));
-	let r = 0;
-	let g = 0;
-	let b = 0;
+	let r: number;
+	let g: number;
+	let b: number;
 	if (hh >= 0 && hh < 1) [r, g, b] = [c, x, 0];
 	else if (hh < 2) [r, g, b] = [x, c, 0];
 	else if (hh < 3) [r, g, b] = [0, c, x];

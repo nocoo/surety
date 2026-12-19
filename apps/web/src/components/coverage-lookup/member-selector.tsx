@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight } from "@nocoo/basalt/icons";
 import { formatSumAssured, type MemberCoverageCard } from "@surety/api/coverage-lookup";
 import { getNameInitial } from "@surety/api/lib/category-config";
 import { useCallback, useEffect, useRef, useState } from "react";
+
 import { cn, getAvatarColor } from "@/lib/utils";
 
 interface MemberSelectorProps {

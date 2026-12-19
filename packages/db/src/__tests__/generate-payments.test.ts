@@ -1,4 +1,5 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
+
 import { generatePaymentRecords } from "../lib/generate-payments";
 
 const POLICY = { policyId: 42, premium: 5000 } as const;

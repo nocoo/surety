@@ -2,7 +2,9 @@ import { Database } from "bun:sqlite";
 import { createHash, randomUUID } from "node:crypto";
 import { mkdir, readdir, readFile, realpath, rm, stat, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
+
 import { exportJWK, generateKeyPair, SignJWT } from "jose";
+
 import { WORKER_COMPATIBILITY_DATE, WORKER_COMPATIBILITY_FLAGS } from "../cloudflare.config";
 
 export const ROOT = resolve(import.meta.dirname, "../../..");
@@ -194,7 +196,9 @@ export async function startNative(mode: "demo" | "e2e", store = STORE) {
 					ready = true;
 					break;
 				}
-			} catch {}
+			} catch {
+				// Retry until the local worker starts serving /api/live.
+			}
 			await Bun.sleep(200);
 		}
 		if (!ready) throw new Error(`Worker startup timed out: ${await log.text()}`);

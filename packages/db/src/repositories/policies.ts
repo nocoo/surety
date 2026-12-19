@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
-import { type DbInstance, db } from "../index";
-import { type NewPolicy, type Policy, policies } from "../schema";
+
+import { db, type DbInstance } from "../index";
+import { type NewPolicy, policies, type Policy } from "../schema";
 
 export function createPoliciesRepo(dbInstance: DbInstance) {
 	return {

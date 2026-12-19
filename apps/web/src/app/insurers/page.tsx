@@ -25,8 +25,10 @@ import {
 } from "@nocoo/basalt/components/table";
 import { FileText, Globe, Pencil, Phone, Plus, Trash2 } from "@nocoo/basalt/icons";
 import { useEffect, useState } from "react";
+
 import { InsurersPageSkeleton } from "@/components/skeletons";
 import { apiFetch as fetch } from "@/hooks/local-environment";
+
 import { InsurerSheet } from "./insurer-sheet";
 
 interface Insurer {

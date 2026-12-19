@@ -1,4 +1,5 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
+
 import { emit, emitList, emitRecord } from "../src/output";
 
 interface StreamCapture {

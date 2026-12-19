@@ -3,6 +3,7 @@ import { AccentProvider } from "@nocoo/basalt/providers/accent";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { createBrowserRouter, Link as RouterLink, RouterProvider } from "react-router";
+
 import { App } from "./App";
 import { initializeEnvironment } from "./hooks/local-environment";
 import "./globals.css";
@@ -30,7 +31,9 @@ try {
 	if (localStorage.getItem("basalt-accent") === "vermilion") {
 		localStorage.setItem("basalt-accent", "primary");
 	}
-} catch {}
+} catch {
+	// Ignore unavailable localStorage.
+}
 
 function BasaltLinkAdapter({
 	href,

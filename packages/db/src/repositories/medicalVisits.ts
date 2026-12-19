@@ -1,5 +1,6 @@
 import { desc, eq } from "drizzle-orm";
-import { type DbInstance, db } from "../index";
+
+import { db, type DbInstance } from "../index";
 import { type MedicalVisit, medicalVisits, type NewMedicalVisit } from "../schema";
 
 export function createMedicalVisitsRepo(dbInstance: DbInstance) {

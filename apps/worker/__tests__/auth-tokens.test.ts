@@ -3,9 +3,11 @@
  * A bearer/CLI token must NOT be able to enumerate or revoke tokens.
  */
 
+import { describe, expect, test } from "bun:test";
+
 import type { AllRepos } from "@surety/db/repositories";
 import { Hono } from "hono";
-import { describe, expect, test } from "vitest";
+
 import type { AppEnv } from "../src/lib/types";
 import { accessAuth } from "../src/middleware/access-auth";
 import { apiKeyAuth } from "../src/middleware/api-key-auth";

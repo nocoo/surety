@@ -1,6 +1,7 @@
 import { SegmentControl } from "@nocoo/basalt/components/segment-control";
 import { useState } from "react";
-import { type LocalMode, localEnvironment, switchEnvironment } from "@/hooks/local-environment";
+
+import { localEnvironment, type LocalMode, switchEnvironment } from "@/hooks/local-environment";
 
 export function EnvironmentSelector() {
 	const [pending, setPending] = useState(false);

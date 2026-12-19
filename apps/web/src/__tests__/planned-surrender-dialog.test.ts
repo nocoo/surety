@@ -3,7 +3,8 @@
  * the payload builder, and the clear-payload builder (which the ghost
  * "清除拟退保标记" button submits).
  */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
+
 import {
 	buildClearPlannedSurrenderPayload,
 	buildPlannedSurrenderPayload,

@@ -55,6 +55,7 @@ import { formatDaysFromToday, getDaysFromToday } from "@surety/db/lib/date-utils
 import type { Attachment } from "@surety/db/schema";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
+
 import { AttachmentPreviewDialog } from "@/components/attachments/attachment-preview-dialog";
 import { EmptyState } from "@/components/empty-state";
 import { TablePageSkeleton } from "@/components/skeletons";
@@ -64,7 +65,8 @@ import { usePersistedState } from "@/hooks/use-persisted-state";
 import { BADGE_PROPS_MAP, statusConfig } from "@/lib/constants/policy";
 import type { PolicyStatus } from "@/lib/types/policy";
 import { cn, getAvatarColor } from "@/lib/utils";
-import { countActiveFilters, type PolicyFilterState, PolicyFilters } from "./policy-filters";
+
+import { countActiveFilters, PolicyFilters, type PolicyFilterState } from "./policy-filters";
 import { PolicySheet } from "./policy-sheet";
 
 interface Policy {

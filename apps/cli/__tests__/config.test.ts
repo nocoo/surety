@@ -1,5 +1,7 @@
+import { describe, expect, test } from "bun:test";
+
 import type { ConfigManager } from "@nocoo/base-cli";
-import { describe, expect, test } from "vitest";
+
 import type { SuretyConfig } from "../src/config";
 import {
 	DEFAULT_API_URL,

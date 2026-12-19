@@ -6,6 +6,7 @@ import {
 	parseLocalDate,
 } from "@surety/db/lib/date-utils";
 import { useMemo } from "react";
+
 import type { PolicyDetail } from "@/lib/types/policy";
 
 interface TimelineEvent {
@@ -150,7 +151,6 @@ export function buildTimeline(policy: PolicyDetail): TimelineEvent[] {
 				dueDate = new Date(targetYear, targetMonth, dueDay);
 			} else if (freq === "Yearly") {
 				const targetYear = startY + i - 1;
-				dueDate = addYears(effectiveDate, i - 1);
 				// Clamp to month end for yearly edge case (leap day → Feb 28)
 				const lastDayOfTargetMonth = new Date(targetYear, startM + 1, 0).getDate();
 				const dueDay = Math.min(startDay ?? 1, lastDayOfTargetMonth);

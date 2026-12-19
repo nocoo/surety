@@ -42,6 +42,7 @@ import {
 	UserRound,
 } from "@nocoo/basalt/icons";
 import { useEffect, useMemo, useState } from "react";
+
 import { TablePageSkeleton } from "@/components/skeletons";
 import { apiFetch as fetch } from "@/hooks/local-environment";
 import { useLocalDateKey } from "@/hooks/use-local-date-key";
@@ -63,6 +64,7 @@ import {
 	type TemporalFilter,
 	type VisitTemporal,
 } from "@/lib/visit-grouping";
+
 import { VisitSheet } from "./visit-sheet";
 import { VisitTimeline } from "./visit-timeline";
 

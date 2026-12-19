@@ -1,6 +1,7 @@
 import { createDbFromD1 } from "@surety/db";
 import { createAllRepos } from "@surety/db/repositories";
 import type { Context, Next } from "hono";
+
 import type { AppEnv } from "../lib/types";
 
 export async function dbMiddleware(c: Context<AppEnv>, next: Next) {

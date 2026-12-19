@@ -30,6 +30,7 @@ import {
 import { formatCurrency } from "@surety/api/lib/format";
 import { formatDateWithDays } from "@surety/db/lib/date-utils";
 import { useState } from "react";
+
 import { AttachmentSection } from "@/components/attachments/attachment-section";
 import { apiFetch as fetch } from "@/hooks/local-environment";
 import {
@@ -41,6 +42,7 @@ import {
 } from "@/lib/constants/policy";
 import type { Beneficiary, PolicyDetail, PolicyStatus } from "@/lib/types/policy";
 import { cn, getAvatarColor } from "@/lib/utils";
+
 import { EditableInfoRow } from "./editable-info-row";
 import { PlannedSurrenderDialog } from "./planned-surrender-dialog";
 import { TerminationDialog, type TerminationTarget } from "./termination-dialog";

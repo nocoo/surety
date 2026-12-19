@@ -10,7 +10,7 @@
  * completion; e2e output is streamed live since it dwarfs everything else.
  */
 
-import { type Subprocess, spawn } from "bun";
+import { spawn, type Subprocess } from "bun";
 
 interface Step {
 	name: string;
@@ -21,12 +21,10 @@ interface Step {
 
 const STEPS: Step[] = [
 	{ name: "osv-scanner", cmd: ["osv-scanner", "--lockfile=bun.lock"] },
-	{ name: "gitleaks", cmd: ["gitleaks", "protect", "--staged", "--no-banner"] },
-	// Worker + CLI unit suites via vitest (test files migrated to vitest).
-	// vitest.config.mts includes/excludes are authoritative; no path args needed.
+	{ name: "gitleaks", cmd: ["gitleaks", "git", "--staged", "--no-banner", "--redact"] },
 	{
-		name: "vitest unit",
-		cmd: ["bunx", "vitest", "run"],
+		name: "bun unit",
+		cmd: ["bun", "test"],
 		live: true,
 	},
 	// In-process route unit checks use the SQLite harness in

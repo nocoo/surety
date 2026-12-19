@@ -1,4 +1,5 @@
 import { drizzle as drizzleD1 } from "drizzle-orm/d1";
+
 import * as schema from "./schema";
 
 /**
@@ -6,7 +7,7 @@ import * as schema from "./schema";
  * union over Drizzle's generics is impractical to spell without dragging
  * heavy generics into every repo signature — same escape hatch as lyre.
  */
-// biome-ignore lint/suspicious/noExplicitAny: dual-driver Drizzle escape hatch — see doc above
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- dual-driver Drizzle escape hatch
 export type DbInstance = any;
 
 // ---------- D1 binding driver (Cloudflare Worker) ----------
@@ -18,7 +19,7 @@ export type DbInstance = any;
  * Accepts any object conforming to the D1Database interface
  * (typed loosely to avoid requiring @cloudflare/workers-types here).
  */
-// biome-ignore lint/suspicious/noExplicitAny: D1 binding typed loosely to avoid @cloudflare/workers-types dep
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- D1 binding typed loosely to avoid @cloudflare/workers-types dep
 export function createDbFromD1(d1: any): DbInstance {
 	return drizzleD1(d1, { schema });
 }
@@ -31,7 +32,7 @@ function isTestEnv(): boolean {
 
 // ---------- Test database (bun:sqlite :memory:) ----------
 
-// biome-ignore lint/suspicious/noExplicitAny: bun:sqlite Database type via require only in tests
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- bun:sqlite Database type via require only in tests
 let testSqlite: any = null;
 let testDbInstance: DbInstance = null;
 
@@ -318,7 +319,7 @@ export function initSchema(): void {
  * Get the raw test SQLite driver instance.
  * Used by backup/restore tests to run raw SQL.
  */
-// biome-ignore lint/suspicious/noExplicitAny: returns bun:sqlite Database; typed any to avoid test-only dep leak
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- returns bun:sqlite Database; typed any to avoid test-only dep leak
 export function getRawSqlite(): any {
 	if (!testSqlite) {
 		throw new Error("No test database connection. Call createTestDb() first.");

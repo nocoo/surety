@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+
 import { externalFetch } from "../lib/external-fetch";
 import type { AppEnv, Bindings } from "../lib/types";
 

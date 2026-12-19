@@ -1,19 +1,14 @@
+import { afterEach, beforeEach, describe, expect, spyOn, test } from "bun:test";
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import * as os from "node:os";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+
 import { getConfigDir } from "../src/config";
 import { buildClient } from "../src/lib/client";
 
-const fixture = vi.hoisted(() => ({ home: "" }));
-
-vi.mock("node:os", async (importOriginal) => ({
-	...(await importOriginal<typeof import("node:os")>()),
-	homedir: () => {
-		if (!fixture.home) throw new Error("Missing owned CLI test fixture");
-		return fixture.home;
-	},
-}));
+const fixture = { home: "" };
+let homedirSpy: ReturnType<typeof spyOn<typeof os, "homedir">> | undefined;
 
 const origExit = process.exit;
 const origStderr = process.stderr.write;
@@ -28,6 +23,10 @@ let stderrOut = "";
 
 beforeEach(() => {
 	fixture.home = realpathSync(mkdtempSync(join(tmpdir(), "surety-client-")));
+	homedirSpy = spyOn(os, "homedir").mockImplementation(() => {
+		if (!fixture.home) throw new Error("Missing owned CLI test fixture");
+		return fixture.home;
+	});
 	stderrOut = "";
 	process.stderr.write = ((chunk: string | Uint8Array) => {
 		stderrOut += typeof chunk === "string" ? chunk : Buffer.from(chunk).toString();
@@ -39,6 +38,8 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+	homedirSpy?.mockRestore();
+	homedirSpy = undefined;
 	process.stderr.write = origStderr;
 	process.exit = origExit;
 	const owned = fixture.home;

@@ -1,5 +1,7 @@
+import { describe, expect, it } from "bun:test";
+
 import type { PolicyStatus } from "@surety/db/types";
-import { describe, expect, it } from "vitest";
+
 import { renderPolicyStatusBadges, statusConfig, statusStripeClass } from "@/lib/constants/policy";
 
 describe("statusStripeClass", () => {

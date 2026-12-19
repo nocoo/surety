@@ -1,4 +1,5 @@
 import { defineCommand, openBrowser, performLogin } from "@nocoo/base-cli";
+
 import { ApiClient } from "../api.js";
 import { createConfig, resolveApiUrl, resolveLoginUrl, resolveToken } from "../config.js";
 import { emit, emitError } from "../output.js";

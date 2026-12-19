@@ -31,7 +31,8 @@ Docs: [README](README.md) · [Design](docs/01-design-overview.md) · [Dev](docs/
 Follows `system1-quality` ([quality-slots.yml](.github/workflows/quality-slots.yml)); `quality / Z1: Gate` required on `main` ([Quality](docs/23-quality-gates.md)).
 
 - `L2 Runtime`: `N/A` (Worker covered by `L3`/`L4`; in-process route tests are unit-only). `bun run test:l1:gate` runs pre-commit rejection probes.
-- `L1 Unit`: `vitest.config.mts` enforces 80% 4-metric floors (0 skipped/focused), excluding Worker routes, Views/TSX/hooks, CLI CRUD wrappers, and `auth.ts`.
+- `L1 Unit`: `bun test --coverage` + `lcov_gate.ts` enforce aggregate >=90% lines/functions (0 skipped/focused via `bun lint`), excluding Worker routes, Views/TSX/hooks, CLI CRUD wrappers, `auth.ts`, `skill.ts`, `access.ts`, and `types/policy.ts`. Branch coverage (`BRF/BRH`) and `/* v8 ignore */` are not emitted/honored by Bun 1.5 LCOV.
+- `S2 Lint` gaps vs Biome: no `css/*`, `html/*`, or `performance/noDelete` rules; secret scanning runs via `gitleaks` (`G1` + `.githooks/pre-commit`).
 - `planned`: CLI tarball (`P1`), full endpoint/CLI proof (`L3`/`L4`), pre-push ref/build checks. `manual`: Access login/revocation, real D1 restore.
 
 ## Resources & Isolation

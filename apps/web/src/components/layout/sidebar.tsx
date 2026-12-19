@@ -39,6 +39,7 @@ import { APP_VERSION } from "@surety/api/lib/version";
 import type { ReactNode } from "react";
 import { useCallback } from "react";
 import { Link, useLocation } from "react-router";
+
 import { useMe } from "@/hooks/use-me";
 import { usePersistedState } from "@/hooks/use-persisted-state";
 import { ACCESS_LOGOUT_URL } from "@/lib/access";
@@ -52,6 +53,7 @@ import {
 } from "@/lib/navigation";
 import { getDisplayName } from "@/lib/user";
 import { cn, getAvatarColor } from "@/lib/utils";
+
 import { useOpenCommandPalette } from "./command-palette";
 
 const ICON_MAP: Record<string, LucideIcon> = {

@@ -1,4 +1,5 @@
 import { defineCommand } from "@nocoo/base-cli";
+
 import type { ApiClient } from "../api.js";
 import { buildClient } from "../lib/client.js";
 import { emit } from "../output.js";

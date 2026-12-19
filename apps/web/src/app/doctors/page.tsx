@@ -42,9 +42,11 @@ import {
 	Trash2,
 } from "@nocoo/basalt/icons";
 import { useEffect, useMemo, useState } from "react";
+
 import { TablePageSkeleton } from "@/components/skeletons";
 import { apiFetch as fetch } from "@/hooks/local-environment";
 import { cn, getAvatarColor } from "@/lib/utils";
+
 import { DoctorSheet } from "./doctor-sheet";
 
 interface Hospital {

@@ -1,5 +1,7 @@
+import { afterEach, beforeEach, describe, expect, test } from "bun:test";
+
 import type { CommandDef } from "@nocoo/base-cli";
-import { afterEach, beforeEach, describe, expect, test } from "vitest";
+
 import { ApiClient } from "../src/api";
 import { definePoliciesCommand } from "../src/commands/policies";
 
@@ -529,7 +531,7 @@ describe("policies command", () => {
 					return { status, body: response === null ? "" : JSON.stringify(response) };
 				}),
 			});
-			await runPath(buildCmd(client), path, args);
+			await runPath(buildCmd(client), [...path], args);
 			expect(method).toBe(expectedMethod);
 			expect(lastJson()).toEqual(expected);
 		},

@@ -4,8 +4,10 @@
  * stashed earlier, or (fallback) base64-decode the JWT payload.
  */
 
+import { afterEach, beforeEach, describe, expect, test, vi } from "bun:test";
+
 import { Hono } from "hono";
-import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+
 import type { AppEnv } from "../src/lib/types";
 import meRoutes, { decodeJwtPayload } from "../src/routes/me";
 

@@ -1,5 +1,7 @@
+import { describe, expect, it } from "bun:test";
+
 import { getCategoryConfig } from "@surety/api/lib/category-config";
-import { describe, expect, it } from "vitest";
+
 import { categoryLabels } from "@/lib/constants/policy";
 
 describe("category label invariant", () => {

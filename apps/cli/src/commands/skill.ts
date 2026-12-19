@@ -1,4 +1,5 @@
 import { defineCommand } from "@nocoo/base-cli";
+
 import { buildAgentSkillDocument } from "../skill/document.js";
 
 export const skillCommand = defineCommand({

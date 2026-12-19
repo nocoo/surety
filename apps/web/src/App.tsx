@@ -1,5 +1,6 @@
 import { lazy, Suspense } from "react";
 import { Route, Routes } from "react-router";
+
 import { AppFrame } from "@/components/layout";
 import LoadingScreen from "@/components/loading-screen";
 

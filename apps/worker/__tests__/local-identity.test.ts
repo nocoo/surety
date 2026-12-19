@@ -1,6 +1,8 @@
+import { expect, test } from "bun:test";
+
 import { Hono } from "hono";
 import { exportJWK, generateKeyPair, SignJWT } from "jose";
-import { expect, test } from "vitest";
+
 import type { AppEnv } from "../src/lib/types";
 import { accessAuth } from "../src/middleware/access-auth";
 

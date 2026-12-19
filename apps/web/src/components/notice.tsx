@@ -28,8 +28,7 @@ const noticeVariants = cva("rounded-basalt-md border p-3 text-sm", {
 });
 
 export interface NoticeProps
-	extends React.HTMLAttributes<HTMLDivElement>,
-		VariantProps<typeof noticeVariants> {}
+	extends React.HTMLAttributes<HTMLDivElement>, VariantProps<typeof noticeVariants> {}
 
 function Notice({ className, variant, ...props }: NoticeProps) {
 	return (

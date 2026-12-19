@@ -14,6 +14,7 @@
  */
 
 import { sql } from "drizzle-orm";
+
 import type { DbInstance } from "./index";
 import * as schema from "./schema";
 
@@ -102,7 +103,7 @@ const TABLE_NAME_MAP: Record<TableKey, string> = {
  * Map of Drizzle schema table objects, keyed by backup table key.
  * Used to extract column mapping from the schema definition.
  */
-// biome-ignore lint/suspicious/noExplicitAny: Drizzle table objects vary by schema definition
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- Drizzle table objects vary by schema definition
 const SCHEMA_TABLE_MAP: Record<TableKey, any> = {
 	members: schema.members,
 	insurers: schema.insurers,
@@ -124,7 +125,7 @@ const SCHEMA_TABLE_MAP: Record<TableKey, any> = {
  * Reads the column definitions from the schema to get the SQL column name.
  */
 function getColumnMapping(
-	// biome-ignore lint/suspicious/noExplicitAny: Drizzle table column metadata is untyped
+	// eslint-disable-next-line @typescript-eslint/no-explicit-any -- Drizzle table column metadata is untyped
 	table: any,
 ): { camelToSnake: Record<string, string>; snakeToCamel: Record<string, string> } {
 	const camelToSnake: Record<string, string> = {};

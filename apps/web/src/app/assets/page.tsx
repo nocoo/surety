@@ -25,9 +25,11 @@ import {
 } from "@nocoo/basalt/components/table";
 import { Car, FileText, Home, Pencil, Plus, Trash2 } from "@nocoo/basalt/icons";
 import { useEffect, useState } from "react";
+
 import { AssetsPageSkeleton } from "@/components/skeletons";
 import { apiFetch as fetch } from "@/hooks/local-environment";
 import { useOpenSheetOnNewParam } from "@/hooks/use-open-sheet-on-new-param";
+
 import { AssetSheet } from "./asset-sheet";
 
 type AssetType = "RealEstate" | "Vehicle";

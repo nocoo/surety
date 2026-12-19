@@ -10,37 +10,37 @@ Status vocabulary: `enforced`, `planned`, `manual`, `N/A`. Historical test runs 
 
 | Slot              | Status     | Implementation and current boundary / gap                                                                                                                                                                                                                                                  |
 | ----------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `S1 Types`        | `enforced` | `bun run typecheck` across root, `apps/web`, `apps/cli`, and `apps/worker` (CI + pre-commit).                                                                                                                                                                                              |
-| `S2 Lint`         | `enforced` | `bun run lint` (`biome check --error-on-warnings .`), check-only, 0 errors / 0 warnings, no autofix (CI + pre-commit).                                                                                                                                                                     |
+| `S1 Types`        | `enforced` | `bun run typecheck` (`bun check --no-script`) across root, `apps/web`, `apps/cli`, and `apps/worker` after `cf:typegen` (CI `bun-check` + pre-commit).                                                                                                                                   |
+| `S2 Lint`         | `enforced` | `bun fmt --check --no-script` and `bun lint --no-script --max-warnings=0`, check-only, 0 errors / 0 warnings, no autofix (CI `bun-lint-fmt` + pre-commit). No `css/*`, `html/*`, or `noDelete` rules; secrets covered by `G1` `gitleaks`.                                                    |
 | `S3 Workflow`     | `enforced` | CI verifies every external GitHub Action in `.github/workflows/*.yml` is pinned to a 40-char SHA.                                                                                                                                                                                          |
-| `G1 Secrets`      | `enforced` | `gitleaks detect` in CI; `gitleaks protect --staged` in pre-commit and pre-push (missing scanner fails the gate).                                                                                                                                                                          |
+| `G1 Secrets`      | `enforced` | `gitleaks detect` in CI; `gitleaks git --staged --no-banner --redact` in pre-commit and pre-push (missing scanner fails the gate).                                                                                                                                                         |
 | `G2 Dependencies` | `enforced` | `osv-scanner --config osv-scanner.toml --lockfile=bun.lock` in CI and pre-push; local pre-push reads worktree lockfile instead of per-ref OIDs (`planned` gap).                                                                                                                            |
 | `B1 Build`        | `enforced` | `bun run build` writes SPA to `apps/worker/static` in CI; adding `B1` to local pre-push is `planned`.                                                                                                                                                                                      |
-| `L1 Unit`         | `enforced` | `bun run test:coverage` enforces 80% floors across statements, branches, functions, and lines with 0 skipped/focused tests on the `vitest.config.mts` scope.                                                                                                                               |
+| `L1 Unit`         | `enforced` | `bun run test:coverage` + `lcov_gate.ts` enforce aggregate >=90% lines and functions (no `BRF/BRH` branch field or `/* v8 ignore */` in Bun 1.5 LCOV) with 0 skipped/focused tests via `bun lint`.                                                                                           |
 | `L2 Runtime`      | `N/A`      | Cloudflare Worker runtime bindings are exercised via `L3`/`L4`. In-process Hono route tests (`bun test apps/worker/__tests__/e2e --path-ignore-patterns __none__`) run in pre-push as unit-level evidence only, not HTTP proof.                                                            |
-| `L3 Integration`  | `enforced` | `bun run test:l2:http` runs real HTTP against local Wrangler with fresh native D1/R2 on dynamic ports (CI + pre-push). Expanding to 100% endpoint/auth/error permutations and real CLI command workflows remains `planned`.                                                                |
+| `L3 Integration`  | `enforced` | `bun run test:l2:http` runs real HTTP against local `cf dev --mode test` with fresh native D1/R2 on dynamic ports (CI + pre-push). Expanding to 100% endpoint/auth/error permutations and real CLI command workflows remains `planned`.                                                    |
 | `L4 E2E`          | `enforced` | `bun run test:e2e:browser` runs 6 parallelized core Desktop Chromium smoke specs against the `B1` built SPA + native local Worker on dynamic ports in CI. Full all-page/CLI system proof remains `planned`; interactive Access login/token revocation and real D1 restore remain `manual`. |
-| `P1 Package`      | `enforced` | `wrangler deploy --dry-run` in `apps/worker` using the `B1` static bundle artifact in CI; `@nocoo/surety` CLI npm tarball install and import check remains `planned`.                                                                                                                      |
+| `P1 Package`      | `enforced` | `cf deploy --prebuilt --dry-run` in `apps/worker` using the `B1` Build Output v1 artifact in CI; `@nocoo/surety` CLI npm tarball install and import check remains `planned`.                                                                                                               |
 | `Z1 Gate`         | `enforced` | `quality / Z1: Gate` requires `S1`, `S2`, `S3`, `G1`, `G2`, `B1`, `L1`, `L3`, `L4`, and `P1` on `main` (verifying `tested-sha` match with `L2` skipped).                                                                                                                                   |
 
-### L1 Coverage Scope (`vitest.config.mts`)
+### L1 Coverage Scope (`bunfig.toml` & `quality-slots.yml`)
 
-Vitest measures `apps/web/src/**`, `apps/worker/src/**`, and `apps/cli/src/**` with 80% floors on statements, branches, functions, and lines. By design, `vitest.config.mts` excludes:
+`bun test --coverage` emits `coverage/lcov.info` and `lcov_gate.ts` enforces aggregate >=90% lines and functions (with `source-globs` covering `apps/web/src/**`, `apps/worker/src/**`, and `apps/cli/src/**`). By design, `bunfig.toml` and `quality-slots.yml` exclude:
 
 - Worker HTTP routes (`apps/worker/src/routes/**`) and D1 Hono middleware (`apps/worker/src/middleware/db.ts`) — covered by `L3`.
 - Build-time `bun:sqlite` stub (`apps/worker/src/lib/bun-sqlite-stub.ts`).
-- Declarative CLI CRUD wrappers (`apps/cli/src/commands/{assets,doctors,hospitals,insurers,medical-visits,members}.ts`) and interactive browser login (`apps/cli/src/commands/auth.ts`).
-- TSX components/views (`**/*.tsx`), browser-API hooks/helpers (`apps/web/src/hooks/**`, `upload-with-progress.ts`, `utils.ts`), and pure config/constants (`chart-config.ts`, `constants/**`).
+- Declarative CLI CRUD wrappers (`apps/cli/src/commands/{assets,doctors,hospitals,insurers,medical-visits,members}.ts`), interactive browser login (`apps/cli/src/commands/auth.ts`), and subprocess-tested `skill.ts`.
+- TSX components/views (`**/*.tsx`), CSS (`**/*.css`), browser-API hooks/helpers (`apps/web/src/hooks/**`, `upload-with-progress.ts`, `utils.ts`), pure config/constants (`chart-config.ts`, `constants/**`, `access.ts`), and type-only modules (`types.ts`, `types/policy.ts`).
 
 ## Pre-commit Index-Snapshot Gate
 
-`.husky/pre-commit` executes `scripts/pre-commit.py` straight from the Git index (`git show :scripts/pre-commit.py`). Execution model:
+`.githooks/pre-commit` executes `scripts/pre-commit.py` straight from the Git index (`git show :scripts/pre-commit.py`). Execution model:
 
 1. Exports the staged index (`git checkout-index --all --force`) into an isolated temporary directory.
 2. Symlinks workspace `node_modules` into the snapshot, rewriting local workspace symlinks so imports resolve inside the snapshot rather than the working tree.
 3. Creates fresh isolated `TMPDIR`, `XDG_CACHE_HOME`, and `BUN_INSTALL_CACHE_DIR` per run; never short-circuits via a result cache and never runs autofix.
-4. Runs under a 170s total deadline in strict order: `scripts/pre-commit.py --self-test` -> `gitleaks protect --staged` -> `bun run lint` -> `bun run typecheck` -> `bun run test:coverage --allowOnly=false`.
-5. Validates Vitest JSON test output (non-empty, 0 failed/pending/todo) and `coverage-summary.json` (all 4 metrics finite and >= 80%).
+4. Runs under a 170s total deadline in strict order: `scripts/pre-commit.py --self-test` -> `gitleaks git --staged --no-banner --redact` -> `bun fmt --check --no-script` -> `bun lint --no-script --max-warnings=0` -> `bun run typecheck` -> `bun test --coverage`.
+5. Validates `lcov.info` (non-empty file records, aggregate lines >= 90% and functions >= 90%).
 
 ### Measured Pre-commit Baseline (2026-11-09)
 
@@ -56,23 +56,23 @@ Recorded reference run of `python3 -B scripts/pre-commit.py` on an index snapsho
 `scripts/l1-gate-self-test.py` (local probe runner) verifies that the pre-commit gate rejects failures in disposable Git worktrees:
 
 - Unit test failure
-- Each individual coverage metric falling below 80% (statements, branches, functions, lines)
-- Lint error and lint warning
+- Each LCOV coverage metric falling below 90% (functions, lines)
+- Format error, lint error, and lint warning
 - TypeScript type error
 - Focused (`.only`) and skipped (`.skip`) tests
 - Index-vs-worktree mismatch (unstaged fix cannot mask staged breakage)
 - Missing `gitleaks` binary
 - Timeout enforcement and `SIGINT` handling
 
-Malformed JSON test and coverage report validation is additionally checked by `python3 -B scripts/pre-commit.py --self-test`.
+Malformed LCOV report validation is additionally checked by `python3 -B scripts/pre-commit.py --self-test`.
 
 ## Pre-push Hook and Target Contract
 
-`.husky/pre-push` runs `scripts/pre-push.ts`, executing five read-only checks in parallel:
+`.githooks/pre-push` runs `scripts/pre-push.ts`, executing five read-only checks in parallel:
 
 1. `osv-scanner --lockfile=bun.lock`
-2. `gitleaks protect --staged --no-banner`
-3. `bunx vitest run`
+2. `gitleaks git --staged --no-banner --redact`
+3. `bun test`
 4. `bun test apps/worker/__tests__/e2e --path-ignore-patterns __none__` (in-process route units)
 5. `bun --no-env-file scripts/run-local-tests.ts http` (`test:l2:http`)
 

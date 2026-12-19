@@ -1,15 +1,13 @@
-import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-
-const { readFileSyncMock } = vi.hoisted(() => ({
-	readFileSyncMock: vi.fn(),
-}));
-
-vi.mock("node:fs", async (importOriginal) => {
-	const actual = await importOriginal<typeof import("node:fs")>();
-	return { ...actual, readFileSync: readFileSyncMock };
-});
+import { afterEach, beforeEach, describe, expect, spyOn, test } from "bun:test";
+import * as fs from "node:fs";
 
 import { jsonInputArgs, readJsonInput, requireJsonInput } from "../src/lib/json-input";
+
+let readFileSyncMock: ReturnType<typeof spyOn<typeof fs, "readFileSync">>;
+
+function mockReadFileSync(fn: (path: fs.PathOrFileDescriptor) => string): void {
+	readFileSyncMock.mockImplementation(fn as unknown as typeof fs.readFileSync);
+}
 
 const origExit = process.exit;
 const origStderr = process.stderr.write;
@@ -25,7 +23,7 @@ let stderrOut = "";
 
 beforeEach(() => {
 	stderrOut = "";
-	readFileSyncMock.mockReset();
+	readFileSyncMock = spyOn(fs, "readFileSync");
 	process.stderr.write = ((chunk: string | Uint8Array) => {
 		stderrOut += typeof chunk === "string" ? chunk : Buffer.from(chunk).toString();
 		return true;
@@ -36,6 +34,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+	readFileSyncMock.mockRestore();
 	process.stderr.write = origStderr;
 	process.exit = origExit;
 	Object.defineProperty(process.stdin, "isTTY", {
@@ -69,9 +68,9 @@ describe("readJsonInput", () => {
 	});
 
 	test("reads from --data-file when provided", () => {
-		readFileSyncMock.mockImplementation((p: string) => {
+		mockReadFileSync((p) => {
 			if (p === "/in-memory/payload.json") return '{"hello":"world"}';
-			throw new Error(`unexpected fs read: ${p}`);
+			throw new Error(`unexpected fs read: ${String(p)}`);
 		});
 		const out = readJsonInput({ "data-file": "/in-memory/payload.json" });
 		expect(out).toEqual({ hello: "world" });
@@ -90,9 +89,9 @@ describe("readJsonInput", () => {
 
 	test("invalid --data-file content emits source path in error", () => {
 		const SENTINEL = "/in-memory/bad.json";
-		readFileSyncMock.mockImplementation((p: string) => {
+		mockReadFileSync((p) => {
 			if (p === SENTINEL) return "not-json";
-			throw new Error(`unexpected fs read: ${p}`);
+			throw new Error(`unexpected fs read: ${String(p)}`);
 		});
 		expect(() => readJsonInput({ "data-file": SENTINEL })).toThrow(ExitCalled);
 		const parsed = JSON.parse(stderrOut) as { error: string };
@@ -102,7 +101,7 @@ describe("readJsonInput", () => {
 
 describe("stdin paths", () => {
 	test("--data-file - reads from stdin via fd 0", () => {
-		readFileSyncMock.mockImplementation((fd: number | string) => {
+		mockReadFileSync((fd) => {
 			if (fd === 0) return '{"piped":true}';
 			throw new Error("unexpected fs read");
 		});
@@ -115,7 +114,7 @@ describe("stdin paths", () => {
 			value: false,
 			configurable: true,
 		});
-		readFileSyncMock.mockImplementation((fd: number | string) => {
+		mockReadFileSync((fd) => {
 			if (fd === 0) return '{"via":"stdin"}';
 			throw new Error("unexpected fs read");
 		});
@@ -128,7 +127,7 @@ describe("stdin paths", () => {
 			value: false,
 			configurable: true,
 		});
-		readFileSyncMock.mockImplementation((fd: number | string) => {
+		mockReadFileSync((fd) => {
 			if (fd === 0) throw new Error("EBADF");
 			throw new Error("unexpected fs read");
 		});
