@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## v2.3.17
+
+### Changed
+
+- Migrate to Bun 1.5 native tooling (`bun fmt`, `bun lint`, `bun check`, and `bun test` with an LCOV coverage gate), replace Husky with `.githooks/`, remove Biome, Vitest, and standalone TypeScript dependencies, and bump pinned `nocoo/base-ci` workflows and actions to `v2026.28` (`75d55d94f2e5`).
+
 ## v2.3.16
 
 ### Changed
