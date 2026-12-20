@@ -28,7 +28,7 @@
     },
     "apps/cli": {
       "name": "@nocoo/surety",
-      "version": "2.3.17",
+      "version": "2.3.18",
       "bin": {
         "surety": "./src/index.ts",
       },

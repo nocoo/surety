@@ -1,6 +1,6 @@
 {
 	"name": "surety",
-	"version": "2.3.17",
+	"version": "2.3.18",
 	"private": true,
 	"packageManager": "bun@1.5.0",
 	"workspaces": [

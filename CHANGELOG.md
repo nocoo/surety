@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## v2.3.18
+
+### Changed
+
+- Upgrade `@nocoo/basalt` to `^3.7.0`, migrate mobile navigation from hand-rolled `Sheet` to `SidebarDrawer`, replace `PersistedSidebarProvider` with `<SidebarProvider storageKey="surety:sidebar-collapsed">`, and adopt structured `SidebarItem` rows.
+
 ## v2.3.17
 
 ### Changed
