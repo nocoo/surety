@@ -1,12 +1,4 @@
-import {
-	ContentIsland,
-	Sheet,
-	SheetContent,
-	SheetDescription,
-	SheetHeader,
-	SheetTitle,
-	SidebarProvider,
-} from "@nocoo/basalt";
+import { ContentIsland, SidebarDrawer, SidebarProvider } from "@nocoo/basalt";
 import { AppHeader, AppHeaderMenuButton, ProjectLinks } from "@nocoo/basalt/components/app-header";
 import {
 	AppMain as BasaltAppMain,
@@ -22,7 +14,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { CommandPaletteProvider } from "./command-palette";
 import { EnvironmentSelector } from "./environment-selector";
 import { MobileNavProvider, useMobileNav } from "./mobile-nav-context";
-import { PersistedSidebarProvider, Sidebar } from "./sidebar";
+import { Sidebar } from "./sidebar";
 
 interface AppFrameProps {
 	children: React.ReactNode;
@@ -70,42 +62,27 @@ function AppFrameInner({ children }: AppFrameProps) {
 				<AppSkipLink href="#main-content">跳至主要内容</AppSkipLink>
 
 				{!isMobile && (
-					<PersistedSidebarProvider>
+					<SidebarProvider storageKey="surety:sidebar-collapsed">
 						<Sidebar ariaLabel="主导航" />
-					</PersistedSidebarProvider>
+					</SidebarProvider>
 				)}
 
 				{isMobile && (
-					// Basalt 3.6.0's SidebarDrawer omits showCloseButton={false} on SheetContent,
-					// rendering a duplicate "Close" button over SidebarToggle(mode="dismiss").
-					<Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-						<SheetContent
-							id={drawerId}
-							data-slot="sidebar-drawer"
-							side="left"
-							showCloseButton={false}
-							className="basalt-sidebar-drawer max-h-dvh w-[var(--basalt-size-sidebar-width)] max-w-[var(--basalt-size-sidebar-width)] border-r-0 bg-basalt-background p-0 sm:p-0"
-							onCloseAutoFocus={(event) => {
-								if (menuButton.current) {
-									event.preventDefault();
-									menuButton.current.focus();
-								}
-							}}
-						>
-							<SheetHeader className="sr-only">
-								<SheetTitle>导航菜单</SheetTitle>
-								<SheetDescription>浏览 Surety 的主要页面</SheetDescription>
-							</SheetHeader>
-							<SidebarProvider collapsed={false}>
-								<Sidebar
-									ariaLabel="主导航抽屉"
-									variant="mobile"
-									onNavigate={() => setMobileOpen(false)}
-									onDismiss={() => setMobileOpen(false)}
-								/>
-							</SidebarProvider>
-						</SheetContent>
-					</Sheet>
+					<SidebarDrawer
+						id={drawerId}
+						open={mobileOpen}
+						onOpenChange={setMobileOpen}
+						returnFocusRef={menuButton}
+						title="导航菜单"
+						description="浏览 Surety 的主要页面"
+					>
+						<Sidebar
+							ariaLabel="主导航抽屉"
+							variant="mobile"
+							onNavigate={() => setMobileOpen(false)}
+							onDismiss={() => setMobileOpen(false)}
+						/>
+					</SidebarDrawer>
 				)}
 
 				<BasaltAppMain>

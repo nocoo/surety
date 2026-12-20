@@ -7,19 +7,12 @@ import {
 	SidebarFooter,
 	SidebarGroup,
 	SidebarHeader,
-	SidebarIconItem,
 	SidebarItem,
 	SidebarNav,
-	SidebarProvider,
 	SidebarSearch,
 	SidebarToggle,
 	SidebarUser,
-	Tooltip,
-	TooltipContent,
-	TooltipProvider,
-	TooltipTrigger,
 } from "@nocoo/basalt";
-import { useSidebar } from "@nocoo/basalt/components/sidebar";
 import {
 	Building2,
 	CalendarClock,
@@ -36,15 +29,11 @@ import {
 	Users,
 } from "@nocoo/basalt/icons";
 import { APP_VERSION } from "@surety/api/lib/version";
-import type { ReactNode } from "react";
-import { useCallback } from "react";
 import { Link, useLocation } from "react-router";
 
 import { useMe } from "@/hooks/use-me";
-import { usePersistedState } from "@/hooks/use-persisted-state";
 import { ACCESS_LOGOUT_URL } from "@/lib/access";
 import {
-	ALL_NAV_ITEMS as ALL_NAV_ITEMS_DEF,
 	isItemActive,
 	NAV_GROUPS as NAV_GROUPS_DEF,
 	type NavGroupDef,
@@ -91,31 +80,6 @@ const NAV_GROUPS = NAV_GROUPS_DEF.map((group: NavGroupDef) => ({
 	...(group.defaultOpen !== undefined ? { defaultOpen: group.defaultOpen } : {}),
 }));
 
-const ALL_NAV_ITEMS: NavItem[] = ALL_NAV_ITEMS_DEF.map(resolveNavItem);
-
-const SIDEBAR_COLLAPSED_KEY = "surety:sidebar-collapsed";
-type SidebarCollapsedPreference = "false" | "true";
-
-export function PersistedSidebarProvider({ children }: { children: ReactNode }) {
-	const [stored, setStored] = usePersistedState<SidebarCollapsedPreference>(
-		SIDEBAR_COLLAPSED_KEY,
-		"false",
-	);
-	const collapsed = stored === "true";
-	const onCollapsedChange = useCallback(
-		(next: boolean) => {
-			setStored(next ? "true" : "false");
-		},
-		[setStored],
-	);
-
-	return (
-		<SidebarProvider collapsed={collapsed} onCollapsedChange={onCollapsedChange}>
-			{children}
-		</SidebarProvider>
-	);
-}
-
 interface SidebarProps {
 	/** Accessible name for the complementary landmark. */
 	ariaLabel: string;
@@ -136,8 +100,6 @@ function SuretySidebarBody({
 	onDismiss?: () => void;
 }) {
 	const { pathname } = useLocation();
-	const { collapsed, peek, peeking } = useSidebar();
-	const railCollapsed = collapsed && !(peek && peeking);
 	const openCommandPalette = useOpenCommandPalette();
 
 	const { data: user } = useMe();
@@ -191,52 +153,28 @@ function SuretySidebarBody({
 				>
 					搜索
 				</SidebarSearch>
-				{railCollapsed
-					? ALL_NAV_ITEMS.map((item) => {
+				{NAV_GROUPS.map((group) => (
+					<SidebarGroup
+						key={group.label}
+						label={group.label}
+						defaultOpen={shouldGroupBeOpenOnMount(group, pathname)}
+					>
+						{group.items.map((item) => {
 							const Icon = item.icon;
 							const active = isItemActive(item.href, pathname);
 							return (
-								<Tooltip key={item.href} delayDuration={0}>
-									<TooltipTrigger asChild>
-										<SidebarIconItem
-											href={item.href}
-											active={active}
-											aria-label={item.label}
-											onClick={onNavigate}
-										>
-											<Icon className="h-4 w-4" strokeWidth={1.5} />
-											<span className="sr-only">{item.label}</span>
-										</SidebarIconItem>
-									</TooltipTrigger>
-									<TooltipContent side="right" sideOffset={8}>
-										{item.label}
-									</TooltipContent>
-								</Tooltip>
+								<SidebarItem
+									key={item.href}
+									href={item.href}
+									active={active}
+									icon={<Icon strokeWidth={1.5} aria-hidden="true" />}
+									label={item.label}
+									onClick={onNavigate}
+								/>
 							);
-						})
-					: NAV_GROUPS.map((group) => (
-							<SidebarGroup
-								key={group.label}
-								label={group.label}
-								defaultOpen={shouldGroupBeOpenOnMount(group, pathname)}
-							>
-								{group.items.map((item) => {
-									const Icon = item.icon;
-									const active = isItemActive(item.href, pathname);
-									return (
-										<SidebarItem
-											key={item.href}
-											href={item.href}
-											active={active}
-											onClick={onNavigate}
-										>
-											<Icon className="h-4 w-4 shrink-0" strokeWidth={1.5} />
-											<span className="flex-1 truncate text-left">{item.label}</span>
-										</SidebarItem>
-									);
-								})}
-							</SidebarGroup>
-						))}
+						})}
+					</SidebarGroup>
+				))}
 			</SidebarNav>
 			<SidebarFooter>
 				<SidebarUser
@@ -253,14 +191,12 @@ function SuretySidebarBody({
 
 export function Sidebar({ ariaLabel, variant = "desktop", onNavigate, onDismiss }: SidebarProps) {
 	return (
-		<TooltipProvider delayDuration={0}>
-			<BasaltSidebar aria-label={ariaLabel} resizable={false}>
-				<SuretySidebarBody
-					variant={variant}
-					{...(onNavigate ? { onNavigate } : {})}
-					{...(onDismiss ? { onDismiss } : {})}
-				/>
-			</BasaltSidebar>
-		</TooltipProvider>
+		<BasaltSidebar aria-label={ariaLabel} resizable={false}>
+			<SuretySidebarBody
+				variant={variant}
+				{...(onNavigate ? { onNavigate } : {})}
+				{...(onDismiss ? { onDismiss } : {})}
+			/>
+		</BasaltSidebar>
 	);
 }
