@@ -9,6 +9,7 @@ import {
 	SheetHeader,
 	SheetTitle,
 } from "@nocoo/basalt";
+import { FilterChip } from "@nocoo/basalt/components/filter-bar";
 import {
 	Select,
 	SelectContent,
@@ -16,7 +17,7 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@nocoo/basalt/components/select";
-import { ListFilter, X } from "@nocoo/basalt/icons";
+import { ListFilter } from "@nocoo/basalt/icons";
 import { getCategoryConfig } from "@surety/api/lib/category-config";
 import { useState } from "react";
 
@@ -118,18 +119,13 @@ export function PolicyFilters({ filters, onChange, options }: PolicyFiltersProps
 			</Button>
 
 			{chips.map((chip) => (
-				<Badge key={chip.key} variant="outline" className="gap-1.5 pl-2.5 pr-1 py-1 text-xs">
-					<span className="text-basalt-muted-foreground">{CHIP_LABELS[chip.key]}:</span>
-					<span>{chip.display(filters[chip.key])}</span>
-					<button
-						type="button"
-						onClick={() => clearOne(chip.key)}
-						aria-label={`清除${CHIP_LABELS[chip.key]}筛选`}
-						className="inline-flex items-center justify-center rounded-sm p-0.5 text-basalt-muted-foreground hover:bg-basalt-muted hover:text-basalt-foreground transition-colors"
-					>
-						<X className="h-3 w-3" />
-					</button>
-				</Badge>
+				<FilterChip
+					key={chip.key}
+					label={CHIP_LABELS[chip.key]}
+					value={chip.display(filters[chip.key])}
+					onRemove={() => clearOne(chip.key)}
+					removeLabel={`清除${CHIP_LABELS[chip.key]}筛选`}
+				/>
 			))}
 
 			{activeCount > 0 && (

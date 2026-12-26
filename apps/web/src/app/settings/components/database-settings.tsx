@@ -10,8 +10,9 @@ import {
 	Button,
 	Separator,
 } from "@nocoo/basalt";
-import { AlertTriangle, Database, Download, Loader2, Upload } from "@nocoo/basalt/icons";
-import { useRef, useState } from "react";
+import { FileDropzone } from "@nocoo/basalt/components/file-dropzone";
+import { AlertTriangle, Database, Download, Loader2 } from "@nocoo/basalt/icons";
+import { useState } from "react";
 
 import { Notice } from "@/components/notice";
 import { apiFetch as fetch, apiUrl } from "@/hooks/local-environment";
@@ -29,7 +30,6 @@ const TABLE_LABELS: Record<string, string> = {
 };
 
 export function DatabaseSettings() {
-	const fileInputRef = useRef<HTMLInputElement>(null);
 	const [importDialogOpen, setImportDialogOpen] = useState(false);
 	const [importFile, setImportFile] = useState<{
 		name: string;
@@ -40,11 +40,9 @@ export function DatabaseSettings() {
 	const [importResult, setImportResult] = useState<Record<string, number> | null>(null);
 
 	// Handle file selection for import
-	const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+	const handleFileSelect = (file: File) => {
 		setImportError(null);
 		setImportResult(null);
-		const file = e.target.files?.[0];
-		if (!file) return;
 
 		const reader = new FileReader();
 		reader.onload = (ev) => {
@@ -61,8 +59,6 @@ export function DatabaseSettings() {
 			}
 		};
 		reader.readAsText(file);
-		// Reset input so the same file can be re-selected
-		e.target.value = "";
 	};
 
 	// Execute the actual import
@@ -123,20 +119,21 @@ export function DatabaseSettings() {
 				<Separator />
 
 				<div className="space-y-2">
-					<p className="text-sm text-basalt-muted-foreground">
-						从 JSON 备份文件恢复数据。此操作将覆盖当前所有数据。
-					</p>
-					<input
-						ref={fileInputRef}
-						type="file"
-						accept=".json"
-						className="hidden"
-						onChange={handleFileSelect}
+					<FileDropzone
+						label="导入 JSON 备份"
+						description="从 JSON 备份文件恢复数据。此操作将覆盖当前所有数据。"
+						accept=".json,application/json"
+						multiple={false}
+						browseLabel="选择 JSON 文件"
+						dropLabel="松开鼠标导入备份"
+						onFilesAccepted={(files) => {
+							const file = files[0];
+							if (file) handleFileSelect(file);
+						}}
+						onFilesRejected={() => {
+							setImportError("仅支持 .json 格式的备份文件");
+						}}
 					/>
-					<Button variant="outline" size="sm" onClick={() => fileInputRef.current?.click()}>
-						<Upload className="mr-2 h-4 w-4" />
-						导入 JSON 备份
-					</Button>
 
 					{importError && (
 						<Notice variant="destructive" className="flex items-start gap-2">

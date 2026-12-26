@@ -1,4 +1,13 @@
-import { Dialog, DialogContent, DialogTitle } from "@nocoo/basalt";
+import {
+	CommandEmpty,
+	CommandGroup,
+	CommandInput,
+	CommandItem,
+	CommandItemMeta,
+	CommandList,
+	CommandPalette,
+} from "@nocoo/basalt/components/command-palette";
+import { Kbd } from "@nocoo/basalt/components/kbd";
 import {
 	Building2,
 	CalendarClock,
@@ -8,7 +17,6 @@ import {
 	LayoutDashboard,
 	type LucideIcon,
 	Plus,
-	Search,
 	Settings,
 	ShieldCheck,
 	Stethoscope,
@@ -22,20 +30,15 @@ import {
 	useContext,
 	useEffect,
 	useMemo,
-	useRef,
 	useState,
 } from "react";
 import { useNavigate } from "react-router";
 import useSWR from "swr";
 
 import { fetchAPI } from "@/api";
-import { cn } from "@/lib/utils";
 
 /**
- * Cmd+K / Ctrl+K command palette. Built locally instead of pulling
- * in `cmdk` because the project is otherwise dependency-lean and the
- * UX surface we need is small: fuzzy substring match + arrow-key
- * navigation + Enter to fire + Esc to close.
+ * Cmd+K / Ctrl+K command palette backed by Basalt's CommandPalette primitive.
  *
  * Command sources:
  * - Static navigation (every sidebar entry as a "Go to …" command).
@@ -74,12 +77,9 @@ export function CommandPaletteProvider({ children }: { children: ReactNode }) {
 	return (
 		<CommandPaletteOpenContext.Provider value={openPalette}>
 			{children}
-			<Dialog open={open} onOpenChange={setOpen}>
-				<DialogContent className="overflow-hidden p-0 sm:max-w-xl">
-					<DialogTitle className="sr-only">命令面板</DialogTitle>
-					<PaletteContent onClose={() => setOpen(false)} active={open} />
-				</DialogContent>
-			</Dialog>
+			<CommandPalette open={open} onOpenChange={setOpen} shouldFilter={false}>
+				<PaletteContent onClose={() => setOpen(false)} active={open} />
+			</CommandPalette>
 		</CommandPaletteOpenContext.Provider>
 	);
 }
@@ -120,16 +120,11 @@ interface DoctorLite {
 function PaletteContent({ onClose, active }: { onClose: () => void; active: boolean }) {
 	const navigate = useNavigate();
 	const [query, setQuery] = useState("");
-	const [selectedIndex, setSelectedIndex] = useState(0);
-	const inputRef = useRef<HTMLInputElement>(null);
 
-	// Reset query and focus the input every time the palette opens.
+	// Reset query every time the palette opens.
 	useEffect(() => {
 		if (active) {
 			setQuery("");
-			setSelectedIndex(0);
-			// Use a microtask so the Dialog has finished mounting the input.
-			queueMicrotask(() => inputRef.current?.focus());
 		}
 	}, [active]);
 
@@ -191,104 +186,54 @@ function PaletteContent({ onClose, active }: { onClose: () => void; active: bool
 
 	const filtered = useMemo(() => filterCommands(allCommands, query), [allCommands, query]);
 
-	// Clamp selection if the filtered list shortens.
-	useEffect(() => {
-		if (selectedIndex >= filtered.length) setSelectedIndex(0);
-	}, [filtered.length, selectedIndex]);
+	const grouped = useMemo(() => {
+		const groups: Array<{ name: string; items: PaletteCommand[] }> = [];
+		for (const cmd of filtered) {
+			const last = groups[groups.length - 1];
+			if (last && last.name === cmd.group) {
+				last.items.push(cmd);
+			} else {
+				groups.push({ name: cmd.group, items: [cmd] });
+			}
+		}
+		return groups;
+	}, [filtered]);
 
-	function fire(cmd: PaletteCommand | undefined) {
-		if (!cmd) return;
+	function fire(cmd: PaletteCommand) {
 		cmd.perform(navigate);
 		onClose();
 	}
 
-	function onKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
-		if (e.key === "ArrowDown") {
-			e.preventDefault();
-			setSelectedIndex((i) => Math.min(i + 1, filtered.length - 1));
-		} else if (e.key === "ArrowUp") {
-			e.preventDefault();
-			setSelectedIndex((i) => Math.max(i - 1, 0));
-		} else if (e.key === "Enter") {
-			e.preventDefault();
-			fire(filtered[selectedIndex]);
-		}
-	}
-
 	return (
-		<div className="flex flex-col">
-			<div className="flex items-center gap-2 border-b border-basalt-border px-4 py-3">
-				<Search className="h-4 w-4 text-basalt-muted-foreground" />
-				<input
-					ref={inputRef}
-					value={query}
-					onChange={(e) => {
-						setQuery(e.target.value);
-						setSelectedIndex(0);
-					}}
-					onKeyDown={onKeyDown}
-					placeholder="搜索保单 / 成员 / 医院 / 医生，或输入命令…"
-					className="flex-1 bg-transparent text-sm outline-none placeholder:text-basalt-muted-foreground"
-				/>
-				<kbd className="hidden sm:inline-flex h-5 select-none items-center rounded border border-basalt-border bg-basalt-muted px-1.5 font-mono text-[10px] text-basalt-muted-foreground">
-					esc
-				</kbd>
-			</div>
-
-			<div className="max-h-[60vh] overflow-y-auto py-1">
-				{filtered.length === 0 ? (
-					<div className="px-4 py-10 text-center text-sm text-basalt-muted-foreground">
-						没有匹配的结果
-					</div>
+		<>
+			<CommandInput
+				value={query}
+				onValueChange={setQuery}
+				placeholder="搜索保单 / 成员 / 医院 / 医生，或输入命令…"
+				trailing={<Kbd className="hidden sm:inline-flex">Esc</Kbd>}
+			/>
+			<CommandList label="命令列表">
+				{grouped.length === 0 ? (
+					<CommandEmpty>没有匹配的结果</CommandEmpty>
 				) : (
-					renderGroups(filtered, selectedIndex, fire, setSelectedIndex)
+					grouped.map((group) => (
+						<CommandGroup key={group.name} heading={group.name}>
+							{group.items.map((cmd) => (
+								<CommandItem key={cmd.id} value={cmd.id} onSelect={() => fire(cmd)}>
+									<cmd.icon
+										className="size-basalt-icon-lg shrink-0 text-basalt-muted-foreground"
+										strokeWidth={1.5}
+									/>
+									<span className="truncate">{cmd.label}</span>
+									{cmd.hint && <CommandItemMeta className="ml-auto">{cmd.hint}</CommandItemMeta>}
+								</CommandItem>
+							))}
+						</CommandGroup>
+					))
 				)}
-			</div>
-		</div>
+			</CommandList>
+		</>
 	);
-}
-
-function renderGroups(
-	filtered: PaletteCommand[],
-	selectedIndex: number,
-	fire: (cmd: PaletteCommand | undefined) => void,
-	setSelectedIndex: (i: number) => void,
-) {
-	let lastGroup: string | null = null;
-	return filtered.map((cmd, i) => {
-		const header = cmd.group !== lastGroup ? cmd.group : null;
-		lastGroup = cmd.group;
-		return (
-			<div key={cmd.id}>
-				{header && (
-					<div className="px-3 pt-2 pb-1 text-[11px] font-medium text-basalt-muted-foreground/70">
-						{header}
-					</div>
-				)}
-				<button
-					type="button"
-					role="option"
-					aria-selected={i === selectedIndex}
-					onMouseMove={() => setSelectedIndex(i)}
-					onClick={() => fire(cmd)}
-					className={cn(
-						"flex w-full items-center gap-3 px-3 py-2 text-left text-sm transition-colors",
-						i === selectedIndex
-							? "bg-basalt-accent text-basalt-foreground"
-							: "hover:bg-basalt-accent/50",
-					)}
-				>
-					<cmd.icon className="h-4 w-4 shrink-0 text-basalt-muted-foreground" strokeWidth={1.5} />
-					<div className="flex-1 min-w-0">
-						<p className="truncate">{cmd.label}</p>
-						{cmd.hint && (
-							<p className="truncate text-xs text-basalt-muted-foreground">{cmd.hint}</p>
-						)}
-					</div>
-				</button>
-			</div>
-		);
-	});
 }
 
 /**

@@ -1,4 +1,5 @@
 import { Button, Input, Label, Separator } from "@nocoo/basalt";
+import { Banner } from "@nocoo/basalt/components/banner";
 import { PageHeader } from "@nocoo/basalt/components/page-header";
 import {
 	Select,
@@ -192,22 +193,19 @@ export default function SettingsPage() {
 			<PageHeader title="设置" description="管理应用偏好和家庭财务参数" />
 
 			{dirty && (
-				<div
+				<Banner
+					tone="warning"
+					size="sm"
 					role="status"
-					className="flex items-center justify-between gap-3 rounded-basalt-md border border-basalt-warning/30 bg-basalt-warning/10 px-4 py-2.5 text-sm text-basalt-warning"
+					icon={<AlertCircle className="h-4 w-4" />}
+					action={
+						<Banner.Action variant="ghost" size="sm" onClick={handleDiscard}>
+							放弃修改
+						</Banner.Action>
+					}
 				>
-					<span className="flex items-center gap-2">
-						<AlertCircle className="h-4 w-4 shrink-0" />
-						有未保存的修改
-					</span>
-					<button
-						type="button"
-						onClick={handleDiscard}
-						className="text-xs underline hover:no-underline"
-					>
-						放弃修改
-					</button>
-				</div>
+					有未保存的修改
+				</Banner>
 			)}
 
 			<div className="grid gap-6 lg:grid-cols-2">

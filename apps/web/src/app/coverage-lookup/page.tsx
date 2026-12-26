@@ -1,5 +1,6 @@
 import { Button, Switch } from "@nocoo/basalt";
 import { PageHeader } from "@nocoo/basalt/components/page-header";
+import { SegmentControl } from "@nocoo/basalt/components/segment-control";
 import { Building2, Check, Copy, Phone, Users } from "@nocoo/basalt/icons";
 import {
 	type CategoryGroup,
@@ -13,7 +14,6 @@ import { useSearchParams } from "react-router";
 
 import { AssetSelector, CategorySection, MemberSelector } from "@/components/coverage-lookup";
 import { CoverageLookupSkeleton } from "@/components/skeletons";
-import { cn } from "@/lib/utils";
 
 import { readCoverageDeepLink } from "./deep-link";
 import { buildCoverageClipboardText, buildEmergencyContacts } from "./emergency";
@@ -191,46 +191,35 @@ export default function CoverageLookupPage() {
 				</p>
 			)}
 
-			{/* Type Switcher — larger segmented control: emergency UX should
-            offer fingers-not-thumbs hit targets. */}
-			<div
-				role="tablist"
+			{/* Type Switcher */}
+			<SegmentControl
 				aria-label="选择速查对象"
-				className="inline-flex rounded-basalt-card bg-basalt-secondary ring-1 ring-basalt-border/80 shadow-basalt-card p-1"
-			>
-				<button
-					type="button"
-					role="tab"
-					aria-selected={selectionType === "member"}
-					onClick={() => handleSwitchType("member")}
-					className={cn(
-						"inline-flex items-center gap-2 rounded-[10px] px-5 py-2.5 text-base font-medium transition-colors",
-						selectionType === "member"
-							? "bg-basalt-background text-basalt-foreground shadow-sm"
-							: "text-basalt-muted-foreground hover:text-basalt-foreground",
-					)}
-				>
-					<Users className="h-5 w-5" />
-					家庭成员
-					{hasMembers && <span className="text-sm opacity-70">({data.members.length})</span>}
-				</button>
-				<button
-					type="button"
-					role="tab"
-					aria-selected={selectionType === "asset"}
-					onClick={() => handleSwitchType("asset")}
-					className={cn(
-						"inline-flex items-center gap-2 rounded-[10px] px-5 py-2.5 text-base font-medium transition-colors",
-						selectionType === "asset"
-							? "bg-basalt-background text-basalt-foreground shadow-sm"
-							: "text-basalt-muted-foreground hover:text-basalt-foreground",
-					)}
-				>
-					<Building2 className="h-5 w-5" />
-					资产
-					{hasAssets && <span className="text-sm opacity-70">({data.assets.length})</span>}
-				</button>
-			</div>
+				appearance="surface"
+				value={selectionType}
+				onValueChange={(value) => handleSwitchType(value as SelectionType)}
+				options={[
+					{
+						value: "member",
+						label: (
+							<span className="inline-flex items-center gap-2">
+								<Users className="h-4 w-4" />
+								家庭成员
+								{hasMembers && <span className="text-xs opacity-70">({data.members.length})</span>}
+							</span>
+						),
+					},
+					{
+						value: "asset",
+						label: (
+							<span className="inline-flex items-center gap-2">
+								<Building2 className="h-4 w-4" />
+								资产
+								{hasAssets && <span className="text-xs opacity-70">({data.assets.length})</span>}
+							</span>
+						),
+					},
+				]}
+			/>
 
 			{/* Selector based on type */}
 			{selectionType === "member" ? (

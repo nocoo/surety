@@ -1,9 +1,9 @@
-import { Avatar, AvatarFallback, Badge } from "@nocoo/basalt";
+import { Avatar, AvatarFallback, Badge, Button } from "@nocoo/basalt";
+import { Link } from "@nocoo/basalt/components/link";
 import { ChevronDown, ChevronRight } from "@nocoo/basalt/icons";
 import { getCategoryConfig, getNameInitial } from "@surety/api/lib/category-config";
 import type { MonthlyRenewal, RenewalItem } from "@surety/api/renewal-calendar";
 import { useState } from "react";
-import { useNavigate } from "react-router";
 
 import { formatCurrency } from "@/lib/chart-config";
 import { BADGE_PROPS_MAP } from "@/lib/constants/policy";
@@ -14,7 +14,6 @@ interface MonthlyDetailsProps {
 }
 
 function RenewalRow({ item }: { item: RenewalItem }) {
-	const navigate = useNavigate();
 	// Web's verified-contrast avatar palette — every slot is white-on-color
 	// safe, so we don't get pale-name + light-bg combinations like the old
 	// packages/api MEMBER_AVATAR_COLORS could produce.
@@ -33,13 +32,9 @@ function RenewalRow({ item }: { item: RenewalItem }) {
 			{/* Main content */}
 			<div className="flex-1 min-w-0">
 				<div className="flex items-center gap-2">
-					<button
-						type="button"
-						onClick={() => navigate(`/policies/${item.id}`)}
-						className="text-sm font-medium truncate text-basalt-primary hover:underline text-left"
-					>
+					<Link href={`/policies/${item.id}`} className="text-sm font-medium truncate text-left">
 						{item.productName}
-					</button>
+					</Link>
 					<Badge {...BADGE_PROPS_MAP[categoryConfig.variant]} className="shrink-0">
 						{categoryConfig.label}
 					</Badge>
@@ -67,49 +62,50 @@ function MonthSection({ month }: { month: MonthlyRenewal }) {
 
 	return (
 		<div className="border-b border-basalt-border last:border-0">
-			<button
-				type="button"
-				onClick={() => !isEmpty && setExpanded(!expanded)}
-				className={`w-full flex items-center justify-between p-4 transition-colors ${
-					isEmpty ? "cursor-default" : "hover:bg-basalt-muted/50"
-				}`}
-				disabled={isEmpty}
-			>
-				<div className="flex items-center gap-2">
-					{isEmpty ? (
-						<div className="h-4 w-4" /> // Spacer for alignment
-					) : expanded ? (
-						<ChevronDown className="h-4 w-4 text-basalt-muted-foreground" />
-					) : (
-						<ChevronRight className="h-4 w-4 text-basalt-muted-foreground" />
-					)}
-					<span className={`font-medium ${isEmpty ? "text-basalt-muted-foreground" : ""}`}>
-						{month.monthLabel}
-					</span>
-					{!isEmpty && (
-						<span className="text-xs text-basalt-muted-foreground">({month.count} 次)</span>
-					)}
-				</div>
-				<div className="flex items-center gap-4 text-sm">
-					{isEmpty ? (
-						<span className="text-basalt-muted-foreground">无续保</span>
-					) : (
-						<>
-							{month.savingsPremium > 0 && (
-								<span className="text-basalt-warning">
-									储蓄 {formatCurrency(month.savingsPremium)}
-								</span>
-							)}
-							{month.protectionPremium > 0 && (
-								<span className="text-basalt-success">
-									保障 {formatCurrency(month.protectionPremium)}
-								</span>
-							)}
-							<span className="font-medium">{formatCurrency(month.totalPremium)}</span>
-						</>
-					)}
-				</div>
-			</button>
+			<div className="p-1">
+				<Button
+					variant="ghost"
+					onClick={() => !isEmpty && setExpanded(!expanded)}
+					aria-expanded={!isEmpty ? expanded : undefined}
+					className="h-auto w-full justify-between text-left font-normal"
+					disabled={isEmpty}
+				>
+					<div className="flex items-center gap-2">
+						{isEmpty ? (
+							<div className="h-4 w-4" /> // Spacer for alignment
+						) : expanded ? (
+							<ChevronDown className="h-4 w-4 text-basalt-muted-foreground" />
+						) : (
+							<ChevronRight className="h-4 w-4 text-basalt-muted-foreground" />
+						)}
+						<span className={`font-medium ${isEmpty ? "text-basalt-muted-foreground" : ""}`}>
+							{month.monthLabel}
+						</span>
+						{!isEmpty && (
+							<span className="text-xs text-basalt-muted-foreground">({month.count} 次)</span>
+						)}
+					</div>
+					<div className="flex items-center gap-4 text-sm">
+						{isEmpty ? (
+							<span className="text-basalt-muted-foreground">无续保</span>
+						) : (
+							<>
+								{month.savingsPremium > 0 && (
+									<span className="text-basalt-warning">
+										储蓄 {formatCurrency(month.savingsPremium)}
+									</span>
+								)}
+								{month.protectionPremium > 0 && (
+									<span className="text-basalt-success">
+										保障 {formatCurrency(month.protectionPremium)}
+									</span>
+								)}
+								<span className="font-medium">{formatCurrency(month.totalPremium)}</span>
+							</>
+						)}
+					</div>
+				</Button>
+			</div>
 			{expanded && !isEmpty && (
 				<div className="bg-basalt-muted/20 border-t border-basalt-border/50">
 					{month.items.map((item, idx) => (

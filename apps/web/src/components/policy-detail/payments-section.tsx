@@ -624,9 +624,11 @@ export function PaymentsSection({
 				<div className="mt-3">
 					<Collapsible open={obsoletedExpanded} onOpenChange={setObsoletedExpanded}>
 						<CollapsibleTrigger asChild>
-							<button
+							<Button
 								type="button"
-								className="flex w-full items-center gap-2 rounded-basalt-md bg-basalt-muted/30 px-3 py-2 text-sm text-basalt-muted-foreground hover:bg-basalt-muted/50"
+								variant="ghost"
+								size="sm"
+								className="w-full justify-start text-basalt-muted-foreground"
 							>
 								{obsoletedExpanded ? (
 									<ChevronDown className="size-3.5" />
@@ -634,7 +636,7 @@ export function PaymentsSection({
 									<ChevronRight className="size-3.5" />
 								)}
 								<span>{sortedObsoleted.length} 笔已随终止失效</span>
-							</button>
+							</Button>
 						</CollapsibleTrigger>
 						<CollapsibleContent className="mt-2 space-y-2">
 							{sortedObsoleted.map((p) => (

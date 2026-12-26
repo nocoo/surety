@@ -9,6 +9,7 @@ import {
 	SheetHeader,
 	SheetTitle,
 } from "@nocoo/basalt";
+import { SegmentControl } from "@nocoo/basalt/components/segment-control";
 import {
 	Select,
 	SelectContent,
@@ -69,7 +70,7 @@ function createFormData(asset: Asset | null | undefined): AssetFormData {
 		};
 	}
 	return {
-		type: "",
+		type: "RealEstate",
 		name: "",
 		identifier: "",
 		ownerId: "",
@@ -173,22 +174,15 @@ function AssetForm({
 				<div className="space-y-4">
 					<div className="space-y-2">
 						<Label>资产类型</Label>
-						<Select
+						<SegmentControl
+							aria-label="资产类型"
+							appearance="surface"
+							fullWidth
 							value={formData.type}
 							onValueChange={(value) => handleChange("type", value)}
 							disabled={isEditing}
-						>
-							<SelectTrigger>
-								<SelectValue placeholder="选择资产类型" />
-							</SelectTrigger>
-							<SelectContent>
-								{assetTypes.map((t) => (
-									<SelectItem key={t.value} value={t.value}>
-										{t.label}
-									</SelectItem>
-								))}
-							</SelectContent>
-						</Select>
+							options={assetTypes}
+						/>
 					</div>
 
 					<div className="space-y-2">

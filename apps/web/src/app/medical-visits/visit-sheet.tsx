@@ -1,5 +1,4 @@
 import {
-	Badge,
 	Button,
 	Input,
 	Label,
@@ -76,29 +75,31 @@ function TagInput({
 	}, [inputValue, addTag]);
 
 	return (
-		<div className="flex flex-wrap items-center gap-1.5 rounded-md border border-basalt-border hover:border-basalt-foreground/20 bg-basalt-secondary px-3 py-2 min-h-9 focus-within:ring-2 focus-within:ring-basalt-ring focus-within:ring-offset-2">
-			{value.map((tag, index) => (
-				<Badge key={index} className="h-6 gap-1 pl-2 pr-1 py-0">
-					{tag}
-					<button
-						type="button"
-						onClick={() => removeTag(index)}
-						className="inline-flex h-4 w-4 items-center justify-center rounded-sm hover:bg-basalt-muted-foreground/20"
-					>
-						<X className="h-3 w-3" />
-						<span className="sr-only">删除 {tag}</span>
-					</button>
-				</Badge>
-			))}
-			<input
+		<div className="space-y-2">
+			<Input
 				type="text"
 				value={inputValue}
 				onChange={(e) => setInputValue(e.target.value)}
 				onKeyDown={handleKeyDown}
 				onBlur={handleBlur}
 				placeholder={value.length === 0 ? placeholder : "继续输入..."}
-				className="flex-1 min-w-[120px] bg-transparent outline-none text-sm placeholder:text-basalt-muted-foreground"
 			/>
+			{value.length > 0 && (
+				<div className="flex flex-wrap items-center gap-2">
+					{value.map((tag, index) => (
+						<Button
+							key={`${tag}-${index}`}
+							variant="secondary"
+							size="sm"
+							onClick={() => removeTag(index)}
+							aria-label={`删除 ${tag}`}
+						>
+							<span>{tag}</span>
+							<X className="h-3 w-3 text-basalt-muted-foreground" />
+						</Button>
+					))}
+				</div>
+			)}
 		</div>
 	);
 }

@@ -1219,18 +1219,19 @@ export function MetaColumn({
 						</Badge>
 					))}
 					<span className="text-sm text-basalt-muted-foreground">{policy.policyNumber}</span>
-					<button
-						type="button"
+					<Button
+						variant="ghost"
+						size="icon-sm"
 						onClick={handleCopy}
-						className="text-basalt-muted-foreground hover:text-basalt-foreground transition-colors"
 						title="复制保单号"
+						aria-label={copied ? "已复制保单号" : "复制保单号"}
 					>
 						{copied ? (
 							<Check className="size-3.5 text-basalt-success" />
 						) : (
-							<Copy className="size-3.5" />
+							<Copy className="size-3.5 text-basalt-muted-foreground" />
 						)}
-					</button>
+					</Button>
 				</div>
 			</div>
 

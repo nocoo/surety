@@ -7,6 +7,7 @@ import {
 	AlertDialogFooter,
 	AlertDialogHeader,
 	AlertDialogTitle,
+	Button,
 } from "@nocoo/basalt";
 import type { Attachment } from "@surety/db/schema";
 import { useCallback, useEffect, useState } from "react";
@@ -90,16 +91,17 @@ export function AttachmentSection({ policyId }: AttachmentSectionProps) {
 			) : loadError ? (
 				<div className="rounded-basalt-md bg-basalt-danger/10 p-4 text-center">
 					<p className="text-sm text-basalt-danger">{loadError}</p>
-					<button
-						type="button"
+					<Button
+						variant="link"
+						size="sm"
 						onClick={() => {
 							setLoading(true);
 							fetchAttachments();
 						}}
-						className="mt-2 text-sm text-basalt-primary hover:underline"
+						className="mt-2"
 					>
 						点击重试
-					</button>
+					</Button>
 				</div>
 			) : (
 				<AttachmentList

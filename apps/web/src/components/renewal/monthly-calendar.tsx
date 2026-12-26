@@ -1,5 +1,6 @@
 import {
 	Badge,
+	Button,
 	Dialog,
 	DialogContent,
 	DialogDescription,
@@ -310,8 +311,8 @@ function DayEventsDialog({ active, onClose }: DayEventsDialogProps) {
 							const category = getCategoryConfig(event.category);
 							return (
 								<li key={`${event.id}-${event.nextDueDate}`}>
-									<button
-										type="button"
+									<Button
+										variant="ghost"
 										onClick={() => {
 											// Carry the current renewal-calendar URL (including
 											// ?day=...) so the policy detail page's back button
@@ -328,7 +329,7 @@ function DayEventsDialog({ active, onClose }: DayEventsDialogProps) {
 											});
 											onClose();
 										}}
-										className="flex w-full items-center justify-between gap-3 px-1 py-3 text-left hover:bg-basalt-muted/40 rounded transition-colors"
+										className="h-auto w-full justify-between gap-3 py-3 text-left font-normal"
 									>
 										<div className="min-w-0 space-y-1">
 											<div className="flex items-center gap-2 flex-wrap">
@@ -344,7 +345,7 @@ function DayEventsDialog({ active, onClose }: DayEventsDialogProps) {
 										<span className="text-sm font-semibold tabular-nums shrink-0">
 											{formatCurrency(event.premium)}
 										</span>
-									</button>
+									</Button>
 								</li>
 							);
 						})}

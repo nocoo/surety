@@ -20,6 +20,7 @@ import {
 	TooltipProvider,
 	TooltipTrigger,
 } from "@nocoo/basalt";
+import { Link } from "@nocoo/basalt/components/link";
 import { PageHeader } from "@nocoo/basalt/components/page-header";
 import {
 	Table,
@@ -131,13 +132,12 @@ function PolicyMobileCard({
 						<Badge {...BADGE_PROPS_MAP[status.variant]}>{status.label}</Badge>
 						<Badge {...BADGE_PROPS_MAP[categoryConfig.variant]}>{categoryConfig.label}</Badge>
 					</div>
-					<button
-						type="button"
-						onClick={() => onViewDetail(policy)}
-						className="text-left font-medium leading-6 hover:text-basalt-primary hover:underline"
+					<Link
+						href={`/policies/${policy.id}`}
+						className="inline-block text-left font-medium leading-6 text-basalt-foreground hover:text-basalt-primary"
 					>
 						{policy.productName}
-					</button>
+					</Link>
 					<div className="text-sm text-basalt-muted-foreground">{policy.insurerName}</div>
 				</div>
 				<Button
@@ -867,28 +867,30 @@ export default function PoliciesPage() {
 															</TableCell>
 															<TableCell>
 																<div className="flex items-center gap-1">
-																	<button
-																		type="button"
-																		onClick={() => handleViewDetail(policy)}
-																		className="font-medium hover:text-basalt-primary hover:underline transition-colors text-left"
+																	<Link
+																		href={`/policies/${policy.id}`}
+																		className="font-medium text-basalt-foreground hover:text-basalt-primary text-left"
 																	>
 																		{policy.productName}
-																	</button>
+																	</Link>
 																	{policy.policyNumber && (
 																		<TooltipProvider delayDuration={0}>
 																			<Tooltip>
 																				<TooltipTrigger asChild>
-																					<button
-																						type="button"
+																					<Button
+																						variant="ghost"
+																						size="icon-sm"
 																						onClick={() => handleCopyPolicyNumber(policy)}
-																						className="inline-flex items-center justify-center rounded p-1 text-basalt-muted-foreground hover:bg-basalt-muted hover:text-basalt-foreground transition-colors"
+																						aria-label={
+																							copiedId === policy.id ? "已复制保单号" : "复制保单号"
+																						}
 																					>
 																						{copiedId === policy.id ? (
 																							<Check className="h-3 w-3 text-basalt-success" />
 																						) : (
-																							<Info className="h-3 w-3" />
+																							<Info className="h-3 w-3 text-basalt-muted-foreground" />
 																						)}
-																					</button>
+																					</Button>
 																				</TooltipTrigger>
 																				<TooltipContent>
 																					<p className="text-xs">
@@ -994,13 +996,14 @@ export default function PoliciesPage() {
 																	<TooltipProvider delayDuration={0}>
 																		<Tooltip>
 																			<TooltipTrigger asChild>
-																				<button
-																					type="button"
+																				<Button
+																					variant="ghost"
+																					size="icon-sm"
 																					onClick={() => handlePreviewAttachment(policy)}
-																					className="inline-flex items-center justify-center rounded p-1 text-basalt-muted-foreground hover:bg-basalt-muted hover:text-basalt-foreground transition-colors"
+																					aria-label="预览附件"
 																				>
-																					<Paperclip className="h-4 w-4" />
-																				</button>
+																					<Paperclip className="h-4 w-4 text-basalt-muted-foreground" />
+																				</Button>
 																			</TooltipTrigger>
 																			<TooltipContent>
 																				<p className="text-xs">
@@ -1140,13 +1143,12 @@ export default function PoliciesPage() {
 																</div>
 															)}
 															<div>
-																<button
-																	type="button"
-																	onClick={() => handleViewDetail(policy)}
-																	className="font-medium hover:text-basalt-primary hover:underline transition-colors text-left"
+																<Link
+																	href={`/policies/${policy.id}`}
+																	className="font-medium text-basalt-foreground hover:text-basalt-primary text-left"
 																>
 																	{policy.productName}
-																</button>
+																</Link>
 																<div className="text-xs text-basalt-muted-foreground">
 																	{policy.insurerName}
 																</div>
@@ -1251,9 +1253,9 @@ export default function PoliciesPage() {
 					<ul className="divide-y divide-basalt-border/50 max-h-96 overflow-y-auto">
 						{pickerAttachments.map((att) => (
 							<li key={att.id}>
-								<button
-									type="button"
-									className="flex w-full items-center gap-3 px-2 py-3 hover:bg-basalt-background/50 rounded transition-colors text-left"
+								<Button
+									variant="ghost"
+									className="h-auto w-full justify-start gap-3 py-3 text-left font-normal"
 									onClick={() => {
 										setPreviewPolicyId(pickerPolicyId);
 										setPreviewAttachment(att);
@@ -1270,7 +1272,7 @@ export default function PoliciesPage() {
 										<p className="text-sm font-medium truncate">{att.filename}</p>
 										<p className="text-xs text-basalt-muted-foreground">{formatBytes(att.size)}</p>
 									</div>
-								</button>
+								</Button>
 							</li>
 						))}
 					</ul>

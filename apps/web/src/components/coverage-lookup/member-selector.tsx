@@ -75,16 +75,13 @@ export function MemberSelector({ members, selectedMemberId, onSelectMember }: Me
 					const bgClass = getAvatarColor(member.name);
 
 					return (
-						<button
-							type="button"
+						<Button
 							key={member.id}
+							variant="secondary"
+							size="tile"
+							aria-pressed={isSelected}
 							onClick={() => onSelectMember(member.id)}
-							className={cn(
-								"flex-shrink-0 flex flex-col items-center gap-2 p-4 rounded-basalt-card transition-all min-w-30",
-								isSelected
-									? "bg-basalt-primary/5 ring-2 ring-basalt-primary/20"
-									: "bg-basalt-secondary hover:bg-basalt-muted/50",
-							)}
+							className="h-auto shrink-0 min-w-30 font-normal"
 						>
 							<Avatar className="size-basalt-10">
 								<AvatarFallback className={cn(bgClass, "text-white")}>
@@ -105,7 +102,7 @@ export function MemberSelector({ members, selectedMemberId, onSelectMember }: Me
 									</p>
 								)}
 							</div>
-						</button>
+						</Button>
 					);
 				})}
 			</div>

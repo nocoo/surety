@@ -74,16 +74,13 @@ export function AssetSelector({ assets, selectedAssetId, onSelectAsset }: AssetS
 					const Icon = getAssetIcon(asset.type);
 
 					return (
-						<button
-							type="button"
+						<Button
 							key={asset.id}
+							variant="secondary"
+							size="tile"
+							aria-pressed={isSelected}
 							onClick={() => onSelectAsset(asset.id)}
-							className={cn(
-								"flex-shrink-0 flex flex-col items-center gap-2 p-4 rounded-basalt-card transition-all min-w-36",
-								isSelected
-									? "bg-basalt-primary/5 ring-2 ring-basalt-primary/20"
-									: "bg-basalt-secondary hover:bg-basalt-muted/50",
-							)}
+							className="h-auto shrink-0 min-w-36 font-normal"
 						>
 							<div
 								className={cn(
@@ -109,7 +106,7 @@ export function AssetSelector({ assets, selectedAssetId, onSelectAsset }: AssetS
 									</p>
 								)}
 							</div>
-						</button>
+						</Button>
 					);
 				})}
 			</div>

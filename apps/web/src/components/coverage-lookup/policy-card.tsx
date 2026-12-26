@@ -1,10 +1,10 @@
-import { Badge } from "@nocoo/basalt";
+import { Badge, Button } from "@nocoo/basalt";
+import { LinkButton } from "@nocoo/basalt/components/button";
 import { ChevronDown, ChevronRight, ExternalLink, FileText, Phone } from "@nocoo/basalt/icons";
 import type { PolicyCoverageCard } from "@surety/api/coverage-lookup";
 import { getCategoryConfig } from "@surety/api/lib/category-config";
 import { formatCurrency } from "@surety/api/lib/format";
 import { useState } from "react";
-import { useNavigate } from "react-router";
 
 import { BADGE_PROPS_MAP } from "@/lib/constants/policy";
 
@@ -14,44 +14,45 @@ interface PolicyCardProps {
 
 export function PolicyCard({ policy }: PolicyCardProps) {
 	const [expanded, setExpanded] = useState(false);
-	const navigate = useNavigate();
 	const detailsId = `policy-card-details-${policy.id}`;
 
 	return (
 		<div className="rounded-basalt-card bg-basalt-secondary ring-1 ring-basalt-border/80 shadow-basalt-card overflow-hidden">
 			{/* Header - always visible */}
-			<button
-				type="button"
-				onClick={() => setExpanded(!expanded)}
-				aria-expanded={expanded}
-				aria-controls={detailsId}
-				className="w-full flex items-center justify-between p-4 text-left hover:bg-basalt-muted/50 transition-colors"
-			>
-				<div className="flex items-center gap-3 min-w-0">
-					<div className="shrink-0">
-						{expanded ? (
-							<ChevronDown className="h-4 w-4 text-basalt-muted-foreground" />
-						) : (
-							<ChevronRight className="h-4 w-4 text-basalt-muted-foreground" />
-						)}
-					</div>
-					<div className="min-w-0">
-						<div className="flex items-center gap-2 flex-wrap">
-							<p className="text-base font-medium truncate">{policy.productName}</p>
-							{!policy.isActive && (
-								<Badge variant="outline" className="shrink-0">
-									{policy.statusLabel}
-								</Badge>
+			<div className="p-1">
+				<Button
+					variant="ghost"
+					onClick={() => setExpanded(!expanded)}
+					aria-expanded={expanded}
+					aria-controls={detailsId}
+					className="h-auto w-full justify-between text-left font-normal"
+				>
+					<div className="flex items-center gap-3 min-w-0">
+						<div className="shrink-0">
+							{expanded ? (
+								<ChevronDown className="h-4 w-4 text-basalt-muted-foreground" />
+							) : (
+								<ChevronRight className="h-4 w-4 text-basalt-muted-foreground" />
 							)}
 						</div>
-						<p className="text-sm text-basalt-muted-foreground mt-1">{policy.insurerName}</p>
+						<div className="min-w-0">
+							<div className="flex items-center gap-2 flex-wrap">
+								<p className="text-base font-medium truncate">{policy.productName}</p>
+								{!policy.isActive && (
+									<Badge variant="outline" className="shrink-0">
+										{policy.statusLabel}
+									</Badge>
+								)}
+							</div>
+							<p className="text-sm text-basalt-muted-foreground mt-1">{policy.insurerName}</p>
+						</div>
 					</div>
-				</div>
-				<div className="text-right shrink-0 ml-4">
-					<p className="text-xl font-semibold tabular-nums">{policy.sumAssuredFormatted}</p>
-					<p className="text-xs text-basalt-muted-foreground">保额</p>
-				</div>
-			</button>
+					<div className="text-right shrink-0 ml-4">
+						<p className="text-xl font-semibold tabular-nums">{policy.sumAssuredFormatted}</p>
+						<p className="text-xs text-basalt-muted-foreground">保额</p>
+					</div>
+				</Button>
+			</div>
 
 			{/* Expanded content */}
 			{expanded && (
@@ -109,14 +110,10 @@ export function PolicyCard({ policy }: PolicyCardProps) {
 					)}
 
 					{/* View detail link */}
-					<button
-						type="button"
-						onClick={() => navigate(`/policies/${policy.id}`)}
-						className="flex items-center gap-1.5 text-xs text-basalt-primary hover:underline pt-1"
-					>
+					<LinkButton variant="link" size="sm" href={`/policies/${policy.id}`}>
 						<FileText className="h-3.5 w-3.5" />
 						查看保单详情
-					</button>
+					</LinkButton>
 				</div>
 			)}
 		</div>
