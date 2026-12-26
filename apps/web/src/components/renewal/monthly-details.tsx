@@ -49,13 +49,13 @@ function RenewalRow({ item }: { item: RenewalItem }) {
 						</Badge>
 					)}
 				</div>
-				<p className="text-xs text-basalt-muted-foreground mt-0.5">{item.insuredMemberName}</p>
+				<p className="text-xs text-basalt-muted-foreground mt-1">{item.insuredMemberName}</p>
 			</div>
 
 			{/* Amount and date */}
 			<div className="text-right shrink-0">
 				<p className="text-sm font-semibold">{formatCurrency(item.premium)}</p>
-				<p className="text-xs text-basalt-muted-foreground mt-0.5">{item.nextDueDate}</p>
+				<p className="text-xs text-basalt-muted-foreground mt-1">{item.nextDueDate}</p>
 			</div>
 		</div>
 	);

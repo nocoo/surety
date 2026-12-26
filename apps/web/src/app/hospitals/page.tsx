@@ -172,7 +172,7 @@ export default function HospitalsPage() {
 							<div className="flex items-center gap-2">
 								<span className="text-sm text-basalt-muted-foreground">级别</span>
 								<Select value={filterLevel} onValueChange={setFilterLevel}>
-									<SelectTrigger className="w-[120px]">
+									<SelectTrigger className="w-30">
 										<SelectValue placeholder="全部级别" />
 									</SelectTrigger>
 									<SelectContent>
@@ -188,7 +188,7 @@ export default function HospitalsPage() {
 							<div className="flex items-center gap-2">
 								<span className="text-sm text-basalt-muted-foreground">性质</span>
 								<Select value={filterPublic} onValueChange={setFilterPublic}>
-									<SelectTrigger className="w-[120px]">
+									<SelectTrigger className="w-30">
 										<SelectValue placeholder="全部性质" />
 									</SelectTrigger>
 									<SelectContent>
@@ -204,7 +204,7 @@ export default function HospitalsPage() {
 
 				<div className="rounded-basalt-card bg-basalt-secondary ring-1 ring-basalt-border/80 shadow-basalt-card">
 					<div data-slot="table-container" className="overflow-x-auto">
-						<Table className="min-w-[660px]">
+						<Table className="min-w-165">
 							<TableHeader>
 								<TableRow>
 									<TableHead>名称</TableHead>
@@ -213,7 +213,7 @@ export default function HospitalsPage() {
 									<TableHead>地址</TableHead>
 									<TableHead>电话</TableHead>
 									<TableHead className="text-center">医生数</TableHead>
-									<TableHead className="w-[100px]">操作</TableHead>
+									<TableHead className="w-25">操作</TableHead>
 								</TableRow>
 							</TableHeader>
 							<TableBody>
@@ -256,7 +256,7 @@ export default function HospitalsPage() {
 											</TableCell>
 											<TableCell>
 												{hospital.address ? (
-													<div className="flex items-center gap-1.5">
+													<div className="flex items-center gap-2">
 														<MapPin className="h-3.5 w-3.5 text-basalt-muted-foreground" />
 														<span className="whitespace-normal">{hospital.address}</span>
 													</div>
@@ -268,7 +268,7 @@ export default function HospitalsPage() {
 												{hospital.phone ? (
 													<a
 														href={`tel:${hospital.phone}`}
-														className="inline-flex items-center gap-1.5 hover:underline"
+														className="inline-flex items-center gap-2 hover:underline"
 													>
 														<Phone className="h-3.5 w-3.5 text-basalt-primary" />
 														{hospital.phone}
@@ -291,8 +291,7 @@ export default function HospitalsPage() {
 												<div className="flex items-center gap-1">
 													<Button
 														variant="ghost"
-														size="icon"
-														className="h-8 w-8"
+														size="icon-sm"
 														onClick={() => handleEdit(hospital)}
 													>
 														<Pencil className="h-4 w-4" />
@@ -304,8 +303,8 @@ export default function HospitalsPage() {
 																<span>
 																	<Button
 																		variant="ghost"
-																		size="icon"
-																		className="h-8 w-8 text-basalt-danger hover:text-basalt-danger"
+																		size="icon-sm"
+																		className="text-basalt-danger hover:text-basalt-danger"
 																		disabled={(hospital.doctorCount ?? 0) > 0}
 																		onClick={() => handleDeleteClick(hospital)}
 																		aria-label={

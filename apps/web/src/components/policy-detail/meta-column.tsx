@@ -192,8 +192,8 @@ function BasicInfoSection({
 				{!isEditing ? (
 					<Button
 						variant="ghost"
-						size="sm"
-						className="h-6 px-2 opacity-0 group-hover:opacity-100 transition-opacity"
+						size="icon-sm"
+						className="opacity-0 group-hover:opacity-100 transition-opacity"
 						onClick={() => setIsEditing(true)}
 					>
 						<Pencil className="h-3 w-3" />
@@ -202,8 +202,8 @@ function BasicInfoSection({
 					<div className="flex items-center gap-1">
 						<Button
 							variant="ghost"
-							size="sm"
-							className="h-6 px-2 text-basalt-success hover:text-basalt-success"
+							size="icon-sm"
+							className="text-basalt-success hover:text-basalt-success"
 							onClick={handleSave}
 							disabled={isSaving}
 						>
@@ -215,8 +215,8 @@ function BasicInfoSection({
 						</Button>
 						<Button
 							variant="ghost"
-							size="sm"
-							className="h-6 px-2 text-basalt-danger hover:text-basalt-danger"
+							size="icon-sm"
+							className="text-basalt-danger hover:text-basalt-danger"
 							onClick={handleCancel}
 							disabled={isSaving}
 						>
@@ -267,7 +267,7 @@ function BasicInfoSection({
 				<EditableInfoRow
 					label="状态"
 					value={
-						<div className="flex flex-wrap items-center gap-1.5">
+						<div className="flex flex-wrap items-center gap-2">
 							{renderPolicyStatusBadges(policy).map((b) => (
 								<Badge key={b.label} {...BADGE_PROPS_MAP[b.variant]}>
 									{b.label}
@@ -359,8 +359,8 @@ function CoverageInfoSection({
 				{!isEditing ? (
 					<Button
 						variant="ghost"
-						size="sm"
-						className="h-6 px-2 opacity-0 group-hover:opacity-100 transition-opacity"
+						size="icon-sm"
+						className="opacity-0 group-hover:opacity-100 transition-opacity"
 						onClick={() => setIsEditing(true)}
 					>
 						<Pencil className="h-3 w-3" />
@@ -369,8 +369,8 @@ function CoverageInfoSection({
 					<div className="flex items-center gap-1">
 						<Button
 							variant="ghost"
-							size="sm"
-							className="h-6 px-2 text-basalt-success hover:text-basalt-success"
+							size="icon-sm"
+							className="text-basalt-success hover:text-basalt-success"
 							onClick={handleSave}
 							disabled={isSaving}
 						>
@@ -382,8 +382,8 @@ function CoverageInfoSection({
 						</Button>
 						<Button
 							variant="ghost"
-							size="sm"
-							className="h-6 px-2 text-basalt-danger hover:text-basalt-danger"
+							size="icon-sm"
+							className="text-basalt-danger hover:text-basalt-danger"
 							onClick={handleCancel}
 							disabled={isSaving}
 						>
@@ -506,8 +506,8 @@ function PaymentDetailsSection({
 				{!isEditing ? (
 					<Button
 						variant="ghost"
-						size="sm"
-						className="h-6 px-2 opacity-0 group-hover:opacity-100 transition-opacity"
+						size="icon-sm"
+						className="opacity-0 group-hover:opacity-100 transition-opacity"
 						onClick={() => setIsEditing(true)}
 					>
 						<Pencil className="h-3 w-3" />
@@ -516,8 +516,8 @@ function PaymentDetailsSection({
 					<div className="flex items-center gap-1">
 						<Button
 							variant="ghost"
-							size="sm"
-							className="h-6 px-2 text-basalt-success hover:text-basalt-success"
+							size="icon-sm"
+							className="text-basalt-success hover:text-basalt-success"
 							onClick={handleSave}
 							disabled={isSaving}
 						>
@@ -529,8 +529,8 @@ function PaymentDetailsSection({
 						</Button>
 						<Button
 							variant="ghost"
-							size="sm"
-							className="h-6 px-2 text-basalt-danger hover:text-basalt-danger"
+							size="icon-sm"
+							className="text-basalt-danger hover:text-basalt-danger"
 							onClick={handleCancel}
 							disabled={isSaving}
 						>
@@ -668,8 +668,8 @@ function DateInfoSection({
 				{!isEditing ? (
 					<Button
 						variant="ghost"
-						size="sm"
-						className="h-6 px-2 opacity-0 group-hover:opacity-100 transition-opacity"
+						size="icon-sm"
+						className="opacity-0 group-hover:opacity-100 transition-opacity"
 						onClick={() => setIsEditing(true)}
 					>
 						<Pencil className="h-3 w-3" />
@@ -678,8 +678,8 @@ function DateInfoSection({
 					<div className="flex items-center gap-1">
 						<Button
 							variant="ghost"
-							size="sm"
-							className="h-6 px-2 text-basalt-success hover:text-basalt-success"
+							size="icon-sm"
+							className="text-basalt-success hover:text-basalt-success"
 							onClick={handleSave}
 							disabled={isSaving}
 						>
@@ -691,8 +691,8 @@ function DateInfoSection({
 						</Button>
 						<Button
 							variant="ghost"
-							size="sm"
-							className="h-6 px-2 text-basalt-danger hover:text-basalt-danger"
+							size="icon-sm"
+							className="text-basalt-danger hover:text-basalt-danger"
 							onClick={handleCancel}
 							disabled={isSaving}
 						>
@@ -843,8 +843,8 @@ function PersonInfoSection({
 				{!isEditing ? (
 					<Button
 						variant="ghost"
-						size="sm"
-						className="h-6 px-2 opacity-0 group-hover:opacity-100 transition-opacity"
+						size="icon-sm"
+						className="opacity-0 group-hover:opacity-100 transition-opacity"
 						onClick={() => setIsEditing(true)}
 					>
 						<Pencil className="h-3 w-3" />
@@ -853,8 +853,8 @@ function PersonInfoSection({
 					<div className="flex items-center gap-1">
 						<Button
 							variant="ghost"
-							size="sm"
-							className="h-6 px-2 text-basalt-success hover:text-basalt-success"
+							size="icon-sm"
+							className="text-basalt-success hover:text-basalt-success"
 							onClick={handleSave}
 							disabled={isSaving}
 						>
@@ -866,8 +866,8 @@ function PersonInfoSection({
 						</Button>
 						<Button
 							variant="ghost"
-							size="sm"
-							className="h-6 px-2 text-basalt-danger hover:text-basalt-danger"
+							size="icon-sm"
+							className="text-basalt-danger hover:text-basalt-danger"
 							onClick={handleCancel}
 							disabled={isSaving}
 						>
@@ -991,8 +991,8 @@ function NotesSection({
 				{!isEditing ? (
 					<Button
 						variant="ghost"
-						size="sm"
-						className="h-6 px-2 opacity-0 group-hover:opacity-100 transition-opacity"
+						size="icon-sm"
+						className="opacity-0 group-hover:opacity-100 transition-opacity"
 						onClick={() => setIsEditing(true)}
 					>
 						<Pencil className="h-3 w-3" />
@@ -1001,8 +1001,8 @@ function NotesSection({
 					<div className="flex items-center gap-1">
 						<Button
 							variant="ghost"
-							size="sm"
-							className="h-6 px-2 text-basalt-success hover:text-basalt-success"
+							size="icon-sm"
+							className="text-basalt-success hover:text-basalt-success"
 							onClick={handleSave}
 							disabled={isSaving}
 						>
@@ -1014,8 +1014,8 @@ function NotesSection({
 						</Button>
 						<Button
 							variant="ghost"
-							size="sm"
-							className="h-6 px-2 text-basalt-danger hover:text-basalt-danger"
+							size="icon-sm"
+							className="text-basalt-danger hover:text-basalt-danger"
 							onClick={handleCancel}
 							disabled={isSaving}
 						>
@@ -1279,9 +1279,7 @@ export function MetaColumn({
 											</AvatarFallback>
 										</Avatar>
 										<span className="font-medium">{b.name}</span>
-										<Badge variant="outline" className="text-xs px-1.5 py-0">
-											{b.rankOrder}序
-										</Badge>
+										<Badge variant="outline">{b.rankOrder}序</Badge>
 									</div>
 									<span className="text-basalt-muted-foreground">{b.sharePercent}%</span>
 								</div>

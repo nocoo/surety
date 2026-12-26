@@ -44,7 +44,7 @@ export function PolicyCard({ policy }: PolicyCardProps) {
 								</Badge>
 							)}
 						</div>
-						<p className="text-sm text-basalt-muted-foreground mt-0.5">{policy.insurerName}</p>
+						<p className="text-sm text-basalt-muted-foreground mt-1">{policy.insurerName}</p>
 					</div>
 				</div>
 				<div className="text-right shrink-0 ml-4">

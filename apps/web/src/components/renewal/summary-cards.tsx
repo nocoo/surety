@@ -26,7 +26,7 @@ function StatCard({ label, value, subValue, icon: Icon, variant = "default" }: S
 		<div className="rounded-basalt-card bg-basalt-secondary ring-1 ring-basalt-border/80 shadow-basalt-card p-6">
 			<div className="flex items-center justify-between">
 				<span className="text-sm text-basalt-muted-foreground">{label}</span>
-				<div className="rounded-md bg-basalt-background p-2">
+				<div className="rounded-basalt-md bg-basalt-background p-2">
 					<Icon className={`h-4 w-4 ${iconColors[variant]}`} strokeWidth={1.5} />
 				</div>
 			</div>

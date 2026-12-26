@@ -142,8 +142,8 @@ function PolicyMobileCard({
 				</div>
 				<Button
 					variant="ghost"
-					size="icon"
-					className="h-8 w-8 shrink-0"
+					size="icon-sm"
+					className="shrink-0"
 					onClick={() => onCopyPolicyNumber(policy)}
 					aria-label={copied ? "已复制保单号" : "复制保单号"}
 				>
@@ -185,7 +185,7 @@ function PolicyMobileCard({
 				</div>
 				<div>
 					<div className="text-basalt-muted-foreground">下次缴费</div>
-					<div className="mt-1 space-y-0.5">
+					<div className="mt-1 space-y-1">
 						<div className="font-mono text-xs">{policy.nextDueDate ?? "-"}</div>
 						{policy.nextDueDate && (
 							<div
@@ -205,7 +205,7 @@ function PolicyMobileCard({
 
 			<div className="mt-4 flex flex-wrap gap-2">
 				<Button variant="outline" size="sm" onClick={() => onViewDetail(policy)}>
-					<Info className="mr-1.5 h-4 w-4" />
+					<Info className="h-4 w-4" />
 					详情
 				</Button>
 				<Button
@@ -214,7 +214,7 @@ function PolicyMobileCard({
 					className="text-basalt-danger hover:text-basalt-danger"
 					onClick={() => onDelete(policy)}
 				>
-					<Trash2 className="mr-1.5 h-4 w-4" />
+					<Trash2 className="h-4 w-4" />
 					删除
 				</Button>
 			</div>
@@ -690,11 +690,11 @@ export default function PoliciesPage() {
 									)}
 								>
 									<div data-slot="table-container" className="overflow-x-auto">
-										<Table className="min-w-[660px]">
+										<Table className="min-w-165">
 											<TableHeader>
 												<TableRow>
 													<TableHead
-														className="w-[110px]"
+														className="w-28"
 														aria-sort={
 															sortField === "category"
 																? sortDirection === "asc"
@@ -841,8 +841,8 @@ export default function PoliciesPage() {
 														</TableSortableHeader>
 													</TableHead>
 													<TableHead className="hidden xl:table-cell">备注</TableHead>
-													<TableHead className="w-[50px]">附件</TableHead>
-													<TableHead className="w-[100px]">操作</TableHead>
+													<TableHead className="w-14">附件</TableHead>
+													<TableHead className="w-25">操作</TableHead>
 												</TableRow>
 											</TableHeader>
 											<TableBody>
@@ -1018,8 +1018,7 @@ export default function PoliciesPage() {
 																			<TooltipTrigger asChild>
 																				<Button
 																					variant="ghost"
-																					size="icon"
-																					className="h-8 w-8"
+																					size="icon-sm"
 																					onClick={() => handleViewDetail(policy)}
 																				>
 																					<Info className="h-4 w-4" />
@@ -1036,8 +1035,8 @@ export default function PoliciesPage() {
 																			<TooltipTrigger asChild>
 																				<Button
 																					variant="ghost"
-																					size="icon"
-																					className="h-8 w-8 text-basalt-danger hover:text-basalt-danger"
+																					size="icon-sm"
+																					className="text-basalt-danger hover:text-basalt-danger"
 																					onClick={() => handleDeleteClick(policy)}
 																				>
 																					<Trash2 className="h-4 w-4" />
@@ -1165,8 +1164,8 @@ export default function PoliciesPage() {
 															<div className="flex items-center gap-1">
 																<Button
 																	variant="ghost"
-																	size="icon"
-																	className="h-8 w-8 text-basalt-danger hover:text-basalt-danger"
+																	size="icon-sm"
+																	className="text-basalt-danger hover:text-basalt-danger"
 																	onClick={() => handleDeleteClick(policy)}
 																>
 																	<Trash2 className="h-4 w-4" />
@@ -1249,7 +1248,7 @@ export default function PoliciesPage() {
 					<DialogHeader>
 						<DialogTitle>选择附件预览</DialogTitle>
 					</DialogHeader>
-					<ul className="divide-y divide-basalt-border/50 max-h-[60vh] overflow-y-auto">
+					<ul className="divide-y divide-basalt-border/50 max-h-96 overflow-y-auto">
 						{pickerAttachments.map((att) => (
 							<li key={att.id}>
 								<button

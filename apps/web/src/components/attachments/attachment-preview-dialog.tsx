@@ -23,7 +23,7 @@ export function AttachmentPreviewDialog({
 
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
-			<DialogContent className="max-w-[90vw] sm:max-w-[90vw] h-[90vh] flex flex-col">
+			<DialogContent className="max-w-[90vw] sm:max-w-[90vw] h-[90vh]">
 				<DialogHeader>
 					<DialogTitle className="truncate">{attachment.filename}</DialogTitle>
 				</DialogHeader>
@@ -33,13 +33,13 @@ export function AttachmentPreviewDialog({
 							<img
 								src={fileUrl}
 								alt={attachment.filename}
-								className="w-full h-full object-contain rounded"
+								className="w-full h-full object-contain rounded-basalt-sm"
 							/>
 						</div>
 					) : (
 						<iframe
 							src={fileUrl}
-							className="w-full h-full rounded border"
+							className="w-full h-full rounded-basalt-sm border border-basalt-border"
 							title={`Preview: ${attachment.filename}`}
 						/>
 					)}

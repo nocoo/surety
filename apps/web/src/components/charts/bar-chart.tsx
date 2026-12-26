@@ -107,7 +107,7 @@ function InsurerTooltip({
 
 export function InsurerChart({ data, title, icon }: InsurerChartProps) {
 	return (
-		<ChartCard title={title} icon={icon} height="h-[320px]">
+		<ChartCard title={title} icon={icon} height="h-80">
 			<ResponsiveContainer {...RESPONSIVE_CONTAINER_PROPS}>
 				<BarChart data={data} layout="vertical" margin={{ left: 60, right: 20 }}>
 					<XAxis type="number" {...AXIS_CONFIG} />

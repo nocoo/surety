@@ -214,7 +214,7 @@ export default function SettingsPage() {
 				{/* Family Finance Settings */}
 				<div className="rounded-basalt-card bg-basalt-secondary ring-1 ring-basalt-border/80 shadow-basalt-card p-6">
 					<div className="flex items-center gap-3 mb-4">
-						<div className="flex h-10 w-10 items-center justify-center rounded-lg bg-basalt-primary/10">
+						<div className="flex h-10 w-10 items-center justify-center rounded-basalt-md bg-basalt-primary/10">
 							<Shield className="h-5 w-5 text-basalt-primary" strokeWidth={1.5} />
 						</div>
 						<div>
@@ -244,7 +244,7 @@ export default function SettingsPage() {
 								value={settings.currency}
 								onValueChange={(value) => handleChange("currency", value)}
 							>
-								<SelectTrigger className="w-[200px]">
+								<SelectTrigger className="w-50">
 									<SelectValue />
 								</SelectTrigger>
 								<SelectContent>
@@ -260,7 +260,7 @@ export default function SettingsPage() {
 				{/* Reminder Settings */}
 				<div className="rounded-basalt-card bg-basalt-secondary ring-1 ring-basalt-border/80 shadow-basalt-card p-6">
 					<div className="flex items-center gap-3 mb-4">
-						<div className="flex h-10 w-10 items-center justify-center rounded-lg bg-basalt-warning/10">
+						<div className="flex h-10 w-10 items-center justify-center rounded-basalt-md bg-basalt-warning/10">
 							<Bell className="h-5 w-5 text-basalt-warning" strokeWidth={1.5} />
 						</div>
 						<div>
@@ -276,7 +276,7 @@ export default function SettingsPage() {
 								value={settings.reminderDays}
 								onValueChange={(value) => handleChange("reminderDays", value)}
 							>
-								<SelectTrigger className="w-[200px]">
+								<SelectTrigger className="w-50">
 									<SelectValue />
 								</SelectTrigger>
 								<SelectContent>

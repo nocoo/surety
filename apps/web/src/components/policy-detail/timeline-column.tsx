@@ -276,7 +276,7 @@ export function TimelineColumn({ policy }: { policy: PolicyDetail }) {
 							)}
 
 							{/* Content */}
-							<div className="flex flex-col gap-0.5">
+							<div className="flex flex-col gap-1">
 								<span
 									className={`text-xs font-mono ${
 										event.type === "today"
@@ -288,7 +288,7 @@ export function TimelineColumn({ policy }: { policy: PolicyDetail }) {
 								>
 									{event.dateStr}
 									{event.type !== "today" && (
-										<span className="ml-1.5 font-sans text-basalt-muted-foreground/70">
+										<span className="ml-2 font-sans text-basalt-muted-foreground/70">
 											({formatDaysFromToday(getDaysFromToday(event.dateStr))})
 										</span>
 									)}

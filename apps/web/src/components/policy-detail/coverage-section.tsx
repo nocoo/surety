@@ -95,70 +95,70 @@ function CoverageForm({
 		onChange({ ...form, [field]: value });
 
 	return (
-		<div className="space-y-3 rounded-lg border bg-basalt-background p-3">
-			<div className="space-y-1.5">
+		<div className="space-y-3 rounded-basalt-md border border-basalt-border bg-basalt-background p-3">
+			<div className="space-y-2">
 				<Label className="text-xs">保障名称 *</Label>
 				<Input
+					size="sm"
 					placeholder="如：住院医疗"
 					value={form.name}
 					onChange={(e) => update("name", e.target.value)}
-					className="h-8 text-sm"
 				/>
 			</div>
 
 			<div className="grid grid-cols-2 gap-3">
-				<div className="space-y-1.5">
+				<div className="space-y-2">
 					<Label className="text-xs">年度限额</Label>
 					<Input
 						type="number"
+						size="sm"
 						placeholder="6000000"
 						value={form.periodLimit}
 						onChange={(e) => update("periodLimit", e.target.value)}
-						className="h-8 text-sm"
 					/>
 				</div>
-				<div className="space-y-1.5">
+				<div className="space-y-2">
 					<Label className="text-xs">终身限额</Label>
 					<Input
 						type="number"
+						size="sm"
 						placeholder="可选"
 						value={form.lifetimeLimit}
 						onChange={(e) => update("lifetimeLimit", e.target.value)}
-						className="h-8 text-sm"
 					/>
 				</div>
 			</div>
 
 			<div className="grid grid-cols-2 gap-3">
-				<div className="space-y-1.5">
+				<div className="space-y-2">
 					<Label className="text-xs">免赔额</Label>
 					<Input
 						type="number"
+						size="sm"
 						placeholder="10000"
 						value={form.deductible}
 						onChange={(e) => update("deductible", e.target.value)}
-						className="h-8 text-sm"
 					/>
 				</div>
-				<div className="space-y-1.5">
+				<div className="space-y-2">
 					<Label className="text-xs">赔付比例 (%)</Label>
 					<Input
 						type="number"
+						size="sm"
 						placeholder="100"
 						value={form.coveragePercent}
 						onChange={(e) => update("coveragePercent", e.target.value)}
-						className="h-8 text-sm"
 					/>
 				</div>
 			</div>
 
-			<div className="space-y-1.5">
+			<div className="space-y-2">
 				<Label className="text-xs">备注</Label>
 				<Input
+					size="sm"
 					placeholder="如：含ICU"
 					value={form.notes}
 					onChange={(e) => update("notes", e.target.value)}
-					className="h-8 text-sm"
 				/>
 			</div>
 
@@ -314,7 +314,7 @@ export function CoverageSection({ policyId, items, onItemsChange }: CoverageSect
 									saveLabel="保存"
 								/>
 							) : (
-								<div className="group rounded-lg bg-basalt-muted/30 p-3">
+								<div className="group rounded-basalt-md bg-basalt-muted/30 p-3">
 									<div className="flex items-center justify-between">
 										<span className="text-sm font-semibold">
 											{item.name}
@@ -328,8 +328,7 @@ export function CoverageSection({ policyId, items, onItemsChange }: CoverageSect
 											<Button
 												type="button"
 												variant="ghost"
-												size="icon"
-												className="size-6"
+												size="icon-sm"
 												onClick={() => startEdit(item)}
 											>
 												<Pencil className="size-3" />
@@ -337,8 +336,8 @@ export function CoverageSection({ policyId, items, onItemsChange }: CoverageSect
 											<Button
 												type="button"
 												variant="ghost"
-												size="icon"
-												className="size-6 text-basalt-danger hover:text-basalt-danger"
+												size="icon-sm"
+												className="text-basalt-danger hover:text-basalt-danger"
 												onClick={() => setDeleteTarget(item.id)}
 											>
 												<Trash2 className="size-3" />
@@ -385,7 +384,7 @@ export function CoverageSection({ policyId, items, onItemsChange }: CoverageSect
 
 			{/* Empty state */}
 			{sorted.length === 0 && !addingForm && (
-				<div className="rounded-lg bg-basalt-muted/30 p-4 text-center">
+				<div className="rounded-basalt-md bg-basalt-muted/30 p-4 text-center">
 					<p className="text-sm text-basalt-muted-foreground">暂无保障明细</p>
 					<Button type="button" variant="ghost" size="sm" className="mt-2" onClick={startAdd}>
 						<Plus className="mr-1 size-3.5" />

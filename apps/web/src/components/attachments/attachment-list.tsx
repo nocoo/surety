@@ -52,14 +52,13 @@ export function AttachmentList({
 					<div className="flex gap-1">
 						<Button
 							variant="ghost"
-							size="icon"
+							size="icon-sm"
 							onClick={() => onPreview(attachment)}
 							title="预览"
-							className="h-8 w-8"
 						>
 							<Eye className="h-4 w-4" />
 						</Button>
-						<Button variant="ghost" size="icon" asChild title="下载" className="h-8 w-8">
+						<Button variant="ghost" size="icon-sm" asChild title="下载">
 							<a
 								href={apiUrl(
 									`/api/policies/${policyId}/attachments/${attachment.id}/file?download=true`,
@@ -70,10 +69,10 @@ export function AttachmentList({
 						</Button>
 						<Button
 							variant="ghost"
-							size="icon"
+							size="icon-sm"
 							onClick={() => onDelete(attachment)}
 							title="删除"
-							className="h-8 w-8 text-basalt-danger hover:text-basalt-danger"
+							className="text-basalt-danger hover:text-basalt-danger"
 						>
 							<Trash2 className="h-4 w-4" />
 						</Button>

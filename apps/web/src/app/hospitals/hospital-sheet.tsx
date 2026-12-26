@@ -163,7 +163,7 @@ function HospitalForm({
 					</div>
 
 					<div className="flex items-center justify-between">
-						<div className="space-y-0.5">
+						<div className="space-y-1">
 							<Label htmlFor="isPublic">公立医院</Label>
 							<p className="text-xs text-basalt-muted-foreground">公立医院通常医保报销比例更高</p>
 						</div>

@@ -94,7 +94,7 @@ export function DatabaseSettings() {
 	return (
 		<div className="rounded-basalt-card bg-basalt-secondary ring-1 ring-basalt-border/80 shadow-basalt-card p-6">
 			<div className="flex items-center gap-3 mb-4">
-				<div className="flex h-10 w-10 items-center justify-center rounded-lg bg-basalt-info/10">
+				<div className="flex h-10 w-10 items-center justify-center rounded-basalt-md bg-basalt-info/10">
 					<Database className="h-5 w-5 text-basalt-info" strokeWidth={1.5} />
 				</div>
 				<div>
@@ -140,7 +140,7 @@ export function DatabaseSettings() {
 
 					{importError && (
 						<Notice variant="destructive" className="flex items-start gap-2">
-							<AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+							<AlertTriangle className="h-4 w-4 shrink-0 mt-1" />
 							<p>{importError}</p>
 						</Notice>
 					)}

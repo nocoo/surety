@@ -28,6 +28,7 @@ import {
 	TableHeader,
 	TableRow,
 } from "@nocoo/basalt/components/table";
+import { TagBadge } from "@nocoo/basalt/components/tag-badge";
 import { ToggleGroup, ToggleGroupItem } from "@nocoo/basalt/components/toggle-group";
 import {
 	AlertCircle,
@@ -49,7 +50,7 @@ import { useLocalDateKey } from "@/hooks/use-local-date-key";
 import { useOpenSheetOnNewParam } from "@/hooks/use-open-sheet-on-new-param";
 import { usePersistedState } from "@/hooks/use-persisted-state";
 import { BADGE_PROPS_MAP } from "@/lib/constants/policy";
-import { cn, getAvatarColor, hashString } from "@/lib/utils";
+import { cn, getAvatarColor } from "@/lib/utils";
 import {
 	calculateAgeInMonths,
 	calculateDaysAgo,
@@ -129,34 +130,6 @@ const VISIT_TYPE_COLORS: Record<
 	预约: "purple",
 	儿保: "success",
 };
-
-// Symptom tag palette — name-keyed via the same chart palette used for
-// avatars/charts, so the same symptom ("咳嗽") is always the same color,
-// and the color picks up dark-mode automatically through tokens.
-// Listed verbatim so Tailwind's source detection picks them up.
-const SYMPTOM_BG_CLASSES = [
-	"bg-basalt-chart-1/15",
-	"bg-basalt-chart-2/15",
-	"bg-basalt-chart-3/15",
-	"bg-basalt-chart-4/15",
-	"bg-basalt-chart-5/15",
-	"bg-basalt-chart-1/15",
-	"bg-basalt-chart-2/15",
-	"bg-basalt-chart-3/15",
-	"bg-basalt-chart-4/15",
-	"bg-basalt-chart-5/15",
-	"bg-basalt-chart-1/15",
-	"bg-basalt-chart-2/15",
-	"bg-basalt-chart-3/15",
-	"bg-basalt-chart-4/15",
-	"bg-basalt-chart-5/15",
-	"bg-basalt-chart-1/15",
-] as const;
-
-function symptomColorClass(symptom: string): string {
-	const idx = hashString(symptom) % SYMPTOM_BG_CLASSES.length;
-	return SYMPTOM_BG_CLASSES[idx] ?? SYMPTOM_BG_CLASSES[0] ?? "bg-basalt-chart-1/15";
-}
 
 function parseSymptoms(symptoms: string | null | undefined): string[] {
 	if (!symptoms) return [];
@@ -248,8 +221,8 @@ function VisitTableRow({
 				</div>
 			</TableCell>
 			<TableCell>
-				<div className="flex flex-col gap-0.5 leading-tight">
-					<div className="flex items-center gap-1.5">
+				<div className="flex flex-col gap-1 leading-tight">
+					<div className="flex items-center gap-2">
 						<Calendar className="h-3.5 w-3.5 text-basalt-muted-foreground" />
 						<span className="font-mono text-sm">{formatDate(visit.visitDate)}</span>
 					</div>
@@ -269,30 +242,25 @@ function VisitTableRow({
 				<span className="whitespace-normal">{visit.visitReason}</span>
 			</TableCell>
 			<TableCell>
-				<div className="flex flex-col gap-0.5 leading-tight">
-					<span className="flex items-center gap-1.5 whitespace-normal">
+				<div className="flex flex-col gap-1 leading-tight">
+					<span className="flex items-center gap-2 whitespace-normal">
 						<Building2 className="h-3.5 w-3.5 text-basalt-muted-foreground shrink-0" />
 						{visit.hospitalName}
 					</span>
 					{visit.doctorName && (
-						<span className="flex items-center gap-1.5 text-xs text-basalt-muted-foreground">
+						<span className="flex items-center gap-2 text-xs text-basalt-muted-foreground">
 							<UserRound className="h-3 w-3 shrink-0" />
 							{visit.doctorName}
 						</span>
 					)}
 				</div>
 			</TableCell>
-			<TableCell className="max-w-[420px]">
+			<TableCell className="max-w-105">
 				<div className="flex flex-col gap-1 text-sm">
 					{symptoms.length > 0 && (
 						<div className="flex flex-wrap gap-1">
 							{symptoms.map((s, i) => (
-								<span
-									key={`${s}-${i}`}
-									className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium text-basalt-foreground ${symptomColorClass(s)}`}
-								>
-									{s}
-								</span>
+								<TagBadge key={`${s}-${i}`} name={s} size="sm" />
 							))}
 						</div>
 					)}
@@ -315,14 +283,14 @@ function VisitTableRow({
 			</TableCell>
 			<TableCell>
 				<div className="flex items-center gap-1">
-					<Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => onEdit(visit)}>
+					<Button variant="ghost" size="icon-sm" onClick={() => onEdit(visit)}>
 						<Pencil className="h-4 w-4" />
 						<span className="sr-only">编辑</span>
 					</Button>
 					<Button
 						variant="ghost"
-						size="icon"
-						className="h-8 w-8 text-basalt-danger hover:text-basalt-danger"
+						size="icon-sm"
+						className="text-basalt-danger hover:text-basalt-danger"
 						onClick={() => onDelete(visit)}
 					>
 						<Trash2 className="h-4 w-4" />
@@ -541,7 +509,7 @@ export default function MedicalVisitsPage() {
 								</ToggleGroupItem>
 							</ToggleGroup>
 							<Select value={selectedMemberId} onValueChange={setSelectedMemberId}>
-								<SelectTrigger className="w-[150px]">
+								<SelectTrigger className="w-38">
 									<SelectValue placeholder="全部成员" />
 								</SelectTrigger>
 								<SelectContent>
@@ -605,7 +573,7 @@ export default function MedicalVisitsPage() {
 											)}
 										>
 											{label}
-											<span className="ml-1.5 tabular-nums text-basalt-muted-foreground">
+											<span className="ml-2 tabular-nums text-basalt-muted-foreground">
 												{sectionVisits.length}
 											</span>
 										</h2>
@@ -618,16 +586,16 @@ export default function MedicalVisitsPage() {
 									</div>
 									<div className="rounded-basalt-card bg-basalt-secondary ring-1 ring-basalt-border/80 shadow-basalt-card overflow-hidden">
 										<div data-slot="table-container" className="overflow-x-auto">
-											<Table className="min-w-[660px]">
+											<Table className="min-w-165">
 												<TableHeader>
 													<TableRow>
 														<TableHead>就诊人</TableHead>
-														<TableHead className="w-[80px]">类型</TableHead>
+														<TableHead className="w-20">类型</TableHead>
 														<TableHead>时间</TableHead>
 														<TableHead>就诊原因</TableHead>
 														<TableHead>医院 / 医生</TableHead>
 														<TableHead>症状 / 诊断 / 治疗</TableHead>
-														<TableHead className="w-[100px]">操作</TableHead>
+														<TableHead className="w-25">操作</TableHead>
 													</TableRow>
 												</TableHeader>
 												<TableBody>

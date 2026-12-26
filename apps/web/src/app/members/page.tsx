@@ -208,7 +208,7 @@ export default function MembersPage() {
 				) : (
 					<div className="rounded-basalt-card bg-basalt-secondary ring-1 ring-basalt-border/80 shadow-basalt-card">
 						<div data-slot="table-container" className="overflow-x-auto">
-							<Table className="min-w-[660px]">
+							<Table className="min-w-165">
 								<TableHeader>
 									<TableRow>
 										<TableHead>姓名</TableHead>
@@ -219,7 +219,7 @@ export default function MembersPage() {
 										<TableHead>手机号</TableHead>
 										<TableHead className="text-center">社保</TableHead>
 										<TableHead className="text-center">保单数</TableHead>
-										<TableHead className="w-[100px]">操作</TableHead>
+										<TableHead className="w-25">操作</TableHead>
 									</TableRow>
 								</TableHeader>
 								<TableBody>
@@ -294,8 +294,7 @@ export default function MembersPage() {
 													<div className="flex items-center gap-1">
 														<Button
 															variant="ghost"
-															size="icon"
-															className="h-8 w-8"
+															size="icon-sm"
 															onClick={() => handleEdit(member)}
 														>
 															<Pencil className="h-4 w-4" />
@@ -307,8 +306,8 @@ export default function MembersPage() {
 																	<span>
 																		<Button
 																			variant="ghost"
-																			size="icon"
-																			className="h-8 w-8 text-basalt-danger hover:text-basalt-danger"
+																			size="icon-sm"
+																			className="text-basalt-danger hover:text-basalt-danger"
 																			disabled={member.relation === "Self"}
 																			onClick={() => handleDeleteClick(member)}
 																			aria-label={

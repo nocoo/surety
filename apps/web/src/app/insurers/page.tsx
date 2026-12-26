@@ -111,14 +111,14 @@ export default function InsurersPage() {
 
 				<div className="rounded-basalt-card bg-basalt-secondary ring-1 ring-basalt-border/80 shadow-basalt-card">
 					<div data-slot="table-container" className="overflow-x-auto">
-						<Table className="min-w-[660px]">
+						<Table className="min-w-165">
 							<TableHeader>
 								<TableRow>
 									<TableHead>名称</TableHead>
 									<TableHead>客服电话</TableHead>
 									<TableHead>官方网站</TableHead>
 									<TableHead className="text-center">保单数</TableHead>
-									<TableHead className="w-[100px]">操作</TableHead>
+									<TableHead className="w-25">操作</TableHead>
 								</TableRow>
 							</TableHeader>
 							<TableBody>
@@ -140,7 +140,7 @@ export default function InsurersPage() {
 												{insurer.phone ? (
 													<a
 														href={`tel:${insurer.phone}`}
-														className="inline-flex items-center gap-1.5 hover:underline"
+														className="inline-flex items-center gap-2 hover:underline"
 													>
 														<Phone className="h-3.5 w-3.5 text-basalt-primary" />
 														{insurer.phone}
@@ -157,7 +157,7 @@ export default function InsurersPage() {
 														href={insurer.website}
 														target="_blank"
 														rel="noopener noreferrer"
-														className="inline-flex items-center gap-1.5 hover:underline"
+														className="inline-flex items-center gap-2 hover:underline"
 													>
 														<Globe className="h-3.5 w-3.5 text-basalt-primary" />
 														{new URL(insurer.website).hostname}
@@ -180,8 +180,7 @@ export default function InsurersPage() {
 												<div className="flex items-center gap-1">
 													<Button
 														variant="ghost"
-														size="icon"
-														className="h-8 w-8"
+														size="icon-sm"
 														onClick={() => handleEdit(insurer)}
 													>
 														<Pencil className="h-4 w-4" />
@@ -193,8 +192,8 @@ export default function InsurersPage() {
 																<span>
 																	<Button
 																		variant="ghost"
-																		size="icon"
-																		className="h-8 w-8 text-basalt-danger hover:text-basalt-danger"
+																		size="icon-sm"
+																		className="text-basalt-danger hover:text-basalt-danger"
 																		disabled={(insurer.policyCount ?? 0) > 0}
 																		onClick={() => handleDeleteClick(insurer)}
 																		aria-label={

@@ -140,7 +140,7 @@ export default function AssetsPage() {
 
 				<div className="rounded-basalt-card bg-basalt-secondary ring-1 ring-basalt-border/80 shadow-basalt-card">
 					<div data-slot="table-container" className="overflow-x-auto">
-						<Table className="min-w-[660px]">
+						<Table className="min-w-165">
 							<TableHeader>
 								<TableRow>
 									<TableHead>名称</TableHead>
@@ -148,7 +148,7 @@ export default function AssetsPage() {
 									<TableHead>标识/产权号</TableHead>
 									<TableHead>所有人</TableHead>
 									<TableHead className="text-center">保单数</TableHead>
-									<TableHead className="w-[100px]">操作</TableHead>
+									<TableHead className="w-25">操作</TableHead>
 								</TableRow>
 							</TableHeader>
 							<TableBody>
@@ -170,7 +170,7 @@ export default function AssetsPage() {
 												<TableCell>
 													<div className="flex items-center gap-3">
 														<div
-															className={`flex h-8 w-8 items-center justify-center rounded-lg ${styleConfig.iconClass}`}
+															className={`flex h-8 w-8 items-center justify-center rounded-basalt-md ${styleConfig.iconClass}`}
 														>
 															<Icon className="h-4 w-4" />
 														</div>
@@ -200,8 +200,7 @@ export default function AssetsPage() {
 													<div className="flex items-center gap-1">
 														<Button
 															variant="ghost"
-															size="icon"
-															className="h-8 w-8"
+															size="icon-sm"
 															onClick={() => handleEdit(asset)}
 														>
 															<Pencil className="h-4 w-4" />
@@ -213,8 +212,8 @@ export default function AssetsPage() {
 																	<span>
 																		<Button
 																			variant="ghost"
-																			size="icon"
-																			className="h-8 w-8 text-basalt-danger hover:text-basalt-danger"
+																			size="icon-sm"
+																			className="text-basalt-danger hover:text-basalt-danger"
 																			disabled={hasPolicies}
 																			onClick={() => handleDeleteClick(asset)}
 																			aria-label={

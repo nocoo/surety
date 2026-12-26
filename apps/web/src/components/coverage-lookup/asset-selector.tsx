@@ -53,9 +53,9 @@ export function AssetSelector({ assets, selectedAssetId, onSelectAsset }: AssetS
 			{/* Left scroll button */}
 			{canScrollLeft && (
 				<Button
-					variant="outline"
-					size="icon"
-					className="absolute left-0 top-1/2 -translate-y-1/2 z-10 h-8 w-8 rounded-full bg-basalt-background"
+					variant="secondary"
+					size="icon-sm"
+					className="absolute left-0 top-1/2 -translate-y-1/2 z-10"
 					onClick={() => scroll("left")}
 					aria-label="向左滚动资产列表"
 				>
@@ -79,7 +79,7 @@ export function AssetSelector({ assets, selectedAssetId, onSelectAsset }: AssetS
 							key={asset.id}
 							onClick={() => onSelectAsset(asset.id)}
 							className={cn(
-								"flex-shrink-0 flex flex-col items-center gap-2 p-4 rounded-basalt-card transition-all min-w-[140px]",
+								"flex-shrink-0 flex flex-col items-center gap-2 p-4 rounded-basalt-card transition-all min-w-36",
 								isSelected
 									? "bg-basalt-primary/5 ring-2 ring-basalt-primary/20"
 									: "bg-basalt-secondary hover:bg-basalt-muted/50",
@@ -117,9 +117,9 @@ export function AssetSelector({ assets, selectedAssetId, onSelectAsset }: AssetS
 			{/* Right scroll button */}
 			{canScrollRight && (
 				<Button
-					variant="outline"
-					size="icon"
-					className="absolute right-0 top-1/2 -translate-y-1/2 z-10 h-8 w-8 rounded-full bg-basalt-background"
+					variant="secondary"
+					size="icon-sm"
+					className="absolute right-0 top-1/2 -translate-y-1/2 z-10"
 					onClick={() => scroll("right")}
 					aria-label="向右滚动资产列表"
 				>

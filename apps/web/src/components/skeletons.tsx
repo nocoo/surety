@@ -38,7 +38,7 @@ function PageHeaderSkeleton({
 		<div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
 			<div>
 				<Skeleton className={`h-8 ${titleWidth}`} />
-				<Skeleton className={`mt-1.5 h-4 ${subtitleWidth}`} />
+				<Skeleton className={`mt-2 h-4 ${subtitleWidth}`} />
 			</div>
 			{action}
 		</div>
@@ -56,7 +56,7 @@ function SectionDividerSkeleton({ titleWidth = "!w-20" }: { titleWidth?: string 
 }
 
 /** A boxed chart (title + body) used by the dashboard chart grid. */
-function ChartCardSkeleton({ height = "h-[280px]" }: { height?: string }) {
+function ChartCardSkeleton({ height = "h-70" }: { height?: string }) {
 	return (
 		<div className="rounded-basalt-card bg-basalt-secondary ring-1 ring-basalt-border/80 shadow-basalt-card p-4">
 			<div className="mb-4 flex items-center gap-2">
@@ -74,7 +74,7 @@ function StatCardSkeleton({ withSub = true }: { withSub?: boolean }) {
 		<div className="rounded-basalt-card bg-basalt-secondary ring-1 ring-basalt-border/80 shadow-basalt-card p-6">
 			<div className="flex items-center justify-between">
 				<Skeleton className="h-4 !w-20" />
-				<Skeleton className="h-8 !w-8 rounded-md" />
+				<Skeleton className="h-8 !w-8 rounded-basalt-md" />
 			</div>
 			<Skeleton className="mt-2 h-8 !w-28" />
 			{withSub && <Skeleton className="mt-1 h-3 !w-24" />}
@@ -100,7 +100,7 @@ function TableSkeleton({ columns, rows }: { columns: number; rows: number }) {
 			{Array.from({ length: rows }).map((_, r) => (
 				<div
 					key={r}
-					className="flex items-center gap-6 border-b border-basalt-border/50 px-4 py-3.5 last:border-0"
+					className="flex items-center gap-6 border-b border-basalt-border/50 px-4 py-3 last:border-0"
 				>
 					{Array.from({ length: columns }).map((_, c) => (
 						<Skeleton key={c} className={`h-5 ${cellWidths[(r + c) % cellWidths.length]}`} />
@@ -127,7 +127,7 @@ export function DashboardSkeleton() {
 			{/* Greeting header */}
 			<div>
 				<Skeleton className="h-8 !w-48" />
-				<Skeleton className="mt-1.5 h-4 !w-56" />
+				<Skeleton className="mt-2 h-4 !w-56" />
 			</div>
 
 			{/* 家庭概览 — 4 stat cards */}
@@ -146,10 +146,10 @@ export function DashboardSkeleton() {
 				<div className="grid gap-6 lg:grid-cols-5">
 					<div className="lg:col-span-3 rounded-basalt-card bg-basalt-secondary ring-1 ring-basalt-border/80 shadow-basalt-card p-6">
 						<div className="flex items-center gap-3">
-							<Skeleton className="h-10 !w-10 rounded-lg" />
+							<Skeleton className="h-10 !w-10 rounded-basalt-md" />
 							<div className="flex-1">
 								<Skeleton className="h-3 !w-20" />
-								<Skeleton className="mt-1.5 h-5 !w-48" />
+								<Skeleton className="mt-2 h-5 !w-48" />
 							</div>
 						</div>
 						<Skeleton className="mt-4 h-4 !w-full" />
@@ -158,10 +158,10 @@ export function DashboardSkeleton() {
 					</div>
 					<div className="lg:col-span-2 rounded-basalt-card bg-basalt-secondary ring-1 ring-basalt-border/80 shadow-basalt-card p-6">
 						<div className="mb-4 flex items-center gap-3">
-							<Skeleton className="h-10 !w-10 rounded-lg" />
+							<Skeleton className="h-10 !w-10 rounded-basalt-md" />
 							<div>
 								<Skeleton className="h-3 !w-16" />
-								<Skeleton className="mt-1.5 h-5 !w-24" />
+								<Skeleton className="mt-2 h-5 !w-24" />
 							</div>
 						</div>
 						{Array.from({ length: 3 }).map((_, i) => (
@@ -215,13 +215,13 @@ export function TablePageSkeleton({
 			<PageHeaderSkeleton
 				titleWidth="!w-28"
 				subtitleWidth="!w-32"
-				action={<Skeleton className="h-9 !w-24 rounded-md" />}
+				action={<Skeleton className="h-9 !w-24 rounded-basalt-md" />}
 			/>
 			{withFilters && (
 				<div className="flex flex-wrap items-center gap-3">
-					<Skeleton className="h-9 !w-32 rounded-md" />
-					<Skeleton className="h-9 !w-24 rounded-md" />
-					<Skeleton className="h-9 !w-28 rounded-md ml-auto" />
+					<Skeleton className="h-9 !w-32 rounded-basalt-md" />
+					<Skeleton className="h-9 !w-24 rounded-basalt-md" />
+					<Skeleton className="h-9 !w-28 rounded-basalt-md ml-auto" />
 				</div>
 			)}
 			<TableSkeleton columns={columns} rows={rows} />
@@ -280,7 +280,7 @@ export function RenewalCalendarSkeleton() {
 			<div className="space-y-4">
 				<SectionDividerSkeleton titleWidth="!w-20" />
 				<div className="rounded-basalt-card bg-basalt-secondary ring-1 ring-basalt-border/80 shadow-basalt-card p-4">
-					<Skeleton className="h-[300px] !w-full rounded-basalt-md" />
+					<Skeleton className="h-75 !w-full rounded-basalt-md" />
 				</div>
 			</div>
 
@@ -324,13 +324,13 @@ export function CoverageLookupSkeleton() {
 			<PageHeaderSkeleton
 				titleWidth="!w-24"
 				subtitleWidth="!w-72"
-				action={<Skeleton className="h-9 !w-32 rounded-md" />}
+				action={<Skeleton className="h-9 !w-32 rounded-basalt-md" />}
 			/>
 
 			{/* Segmented tabs (member / asset) */}
 			<div className="inline-flex rounded-basalt-card bg-basalt-secondary ring-1 ring-basalt-border/80 shadow-basalt-card p-1 gap-1">
-				<Skeleton className="h-10 !w-32 rounded-[10px]" />
-				<Skeleton className="h-10 !w-24 rounded-[10px]" />
+				<Skeleton className="h-10 !w-32 rounded-basalt-md" />
+				<Skeleton className="h-10 !w-24 rounded-basalt-md" />
 			</div>
 
 			{/* Subject selector cards (members or assets) */}
@@ -388,7 +388,7 @@ export function PolicyDetailSkeleton() {
 	return (
 		<div className="space-y-6">
 			{/* Back button */}
-			<Skeleton className="h-7 !w-28 rounded-md" />
+			<Skeleton className="h-7 !w-28 rounded-basalt-md" />
 
 			<div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
 				{/* col 1 — Meta (longest) */}
@@ -419,7 +419,7 @@ export function PolicyDetailSkeleton() {
 									<Skeleton className="h-4 !w-32" />
 									<Skeleton className="h-4 !w-16" />
 								</div>
-								<Skeleton className="mt-1.5 h-3 !w-24" />
+								<Skeleton className="mt-2 h-3 !w-24" />
 							</div>
 						))}
 					</div>

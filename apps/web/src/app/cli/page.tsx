@@ -89,7 +89,9 @@ export default function CliPage() {
 					title="CLI"
 					description={
 						<>
-							<code className="rounded bg-basalt-secondary px-1 py-0.5 text-xs">@nocoo/surety</code>{" "}
+							<code className="rounded-basalt-xs bg-basalt-secondary px-1 py-1 text-xs">
+								@nocoo/surety
+							</code>{" "}
 							是 AI 助手与脚本访问 Surety 的命令行入口
 						</>
 					}
@@ -98,7 +100,7 @@ export default function CliPage() {
 				{/* Card 1: Install & Usage */}
 				<div className="rounded-basalt-card bg-basalt-secondary ring-1 ring-basalt-border/80 shadow-basalt-card p-6">
 					<div className="flex items-center gap-3 mb-4">
-						<div className="flex h-10 w-10 items-center justify-center rounded-lg bg-basalt-primary/10">
+						<div className="flex h-10 w-10 items-center justify-center rounded-basalt-md bg-basalt-primary/10">
 							<Terminal className="h-5 w-5 text-basalt-primary" strokeWidth={1.5} />
 						</div>
 						<div>
@@ -110,29 +112,31 @@ export default function CliPage() {
 					<div className="space-y-4 text-sm">
 						<div>
 							<p className="mb-2 font-medium">1. 安装</p>
-							<pre className="overflow-x-auto rounded-md bg-basalt-background p-3 text-xs">
+							<pre className="overflow-x-auto rounded-basalt-md bg-basalt-background p-3 text-xs">
 								<code>bun add -g @nocoo/surety</code>
 							</pre>
 							<p className="mt-1 text-xs text-basalt-muted-foreground">
 								或临时使用：
-								<code className="rounded bg-basalt-background px-1">bunx @nocoo/surety</code>
+								<code className="rounded-basalt-xs bg-basalt-background px-1">
+									bunx @nocoo/surety
+								</code>
 							</p>
 						</div>
 						<div>
 							<p className="mb-2 font-medium">2. 登录（浏览器铸 token）</p>
-							<pre className="overflow-x-auto rounded-md bg-basalt-background p-3 text-xs">
+							<pre className="overflow-x-auto rounded-basalt-md bg-basalt-background p-3 text-xs">
 								<code>surety login</code>
 							</pre>
 						</div>
 						<div>
 							<p className="mb-2 font-medium">3. 验证身份</p>
-							<pre className="overflow-x-auto rounded-md bg-basalt-background p-3 text-xs">
+							<pre className="overflow-x-auto rounded-basalt-md bg-basalt-background p-3 text-xs">
 								<code>surety whoami</code>
 							</pre>
 						</div>
 						<div>
 							<p className="mb-2 font-medium">4. 业务命令</p>
-							<pre className="overflow-x-auto rounded-md bg-basalt-background p-3 text-xs">
+							<pre className="overflow-x-auto rounded-basalt-md bg-basalt-background p-3 text-xs">
 								<code>{`surety members list
 surety policies list
 surety --help`}</code>
@@ -162,7 +166,7 @@ surety --help`}</code>
 				{/* Card 2: Auth */}
 				<div className="rounded-basalt-card bg-basalt-secondary ring-1 ring-basalt-border/80 shadow-basalt-card p-6">
 					<div className="flex items-center gap-3 mb-4">
-						<div className="flex h-10 w-10 items-center justify-center rounded-lg bg-basalt-info/10">
+						<div className="flex h-10 w-10 items-center justify-center rounded-basalt-md bg-basalt-info/10">
 							<Cloud className="h-5 w-5 text-basalt-info" strokeWidth={1.5} />
 						</div>
 						<div>
@@ -176,17 +180,17 @@ surety --help`}</code>
 							<p className="font-medium">域名职责</p>
 							<ul className="mt-2 space-y-2 text-basalt-muted-foreground">
 								<li>
-									<code className="rounded bg-basalt-background px-1 text-basalt-foreground">
+									<code className="rounded-basalt-xs bg-basalt-background px-1 text-basalt-foreground">
 										surety.hexly.ai
 									</code>
 									：Cloudflare Access (Google OAuth) 保护的铸 token 入口；
-									<code className="rounded bg-basalt-background px-1 text-basalt-foreground">
+									<code className="rounded-basalt-xs bg-basalt-background px-1 text-basalt-foreground">
 										surety login
 									</code>{" "}
 									走这里
 								</li>
 								<li>
-									<code className="rounded bg-basalt-background px-1 text-basalt-foreground">
+									<code className="rounded-basalt-xs bg-basalt-background px-1 text-basalt-foreground">
 										surety-api.hexly.ai
 									</code>
 									：纯 Bearer token 数据面，所有 CLI 业务命令打这里
@@ -195,7 +199,7 @@ surety --help`}</code>
 						</div>
 						<div>
 							<p className="font-medium">环境变量（可选覆盖）</p>
-							<pre className="mt-2 overflow-x-auto rounded-md bg-basalt-background p-3 text-xs">
+							<pre className="mt-2 overflow-x-auto rounded-basalt-md bg-basalt-background p-3 text-xs">
 								<code>{`SURETY_LOGIN_URL=https://surety.hexly.ai
 SURETY_API_URL=https://surety-api.hexly.ai
 SURETY_API_TOKEN=sk_xxx   # 跳过 surety login 直接注入`}</code>
@@ -204,7 +208,7 @@ SURETY_API_TOKEN=sk_xxx   # 跳过 surety login 直接注入`}</code>
 						<div>
 							<p className="font-medium">配置文件位置</p>
 							<p className="mt-1 text-basalt-muted-foreground">
-								<code className="rounded bg-basalt-background px-1 text-basalt-foreground">
+								<code className="rounded-basalt-xs bg-basalt-background px-1 text-basalt-foreground">
 									~/.config/surety/config.json
 								</code>{" "}
 								保存默认 API URL 与已铸的 token
@@ -216,7 +220,7 @@ SURETY_API_TOKEN=sk_xxx   # 跳过 surety login 直接注入`}</code>
 				{/* Card 3: Token Management */}
 				<div className="rounded-basalt-card bg-basalt-secondary ring-1 ring-basalt-border/80 shadow-basalt-card p-6">
 					<div className="flex items-center gap-3 mb-4">
-						<div className="flex h-10 w-10 items-center justify-center rounded-lg bg-basalt-warning/10">
+						<div className="flex h-10 w-10 items-center justify-center rounded-basalt-md bg-basalt-warning/10">
 							<Key className="h-5 w-5 text-basalt-warning" strokeWidth={1.5} />
 						</div>
 						<div>
@@ -244,7 +248,7 @@ SURETY_API_TOKEN=sk_xxx   # 跳过 surety login 直接注入`}</code>
 					{!isLoading && !error && tokens && tokens.length === 0 && (
 						<div className="rounded-basalt-md border border-dashed bg-basalt-background p-6 text-center text-sm text-basalt-muted-foreground">
 							暂无 token，请在终端运行{" "}
-							<code className="rounded bg-basalt-secondary px-1 text-basalt-foreground">
+							<code className="rounded-basalt-xs bg-basalt-secondary px-1 text-basalt-foreground">
 								surety login
 							</code>{" "}
 							铸造首个 token
@@ -252,54 +256,52 @@ SURETY_API_TOKEN=sk_xxx   # 跳过 surety login 直接注入`}</code>
 					)}
 
 					{!isLoading && !error && tokens && tokens.length > 0 && (
-						<div className="overflow-x-auto">
-							<div data-slot="table-container" className="overflow-x-auto">
-								<Table className="min-w-[660px]">
-									<TableHeader>
-										<TableRow>
-											<TableHead>名称</TableHead>
-											<TableHead>前缀</TableHead>
-											<TableHead>创建时间</TableHead>
-											<TableHead>最后使用</TableHead>
-											<TableHead>过期时间</TableHead>
-											<TableHead className="text-right">操作</TableHead>
+						<div data-slot="table-container" className="overflow-x-auto">
+							<Table className="min-w-165">
+								<TableHeader>
+									<TableRow>
+										<TableHead>名称</TableHead>
+										<TableHead>前缀</TableHead>
+										<TableHead>创建时间</TableHead>
+										<TableHead>最后使用</TableHead>
+										<TableHead>过期时间</TableHead>
+										<TableHead className="text-right">操作</TableHead>
+									</TableRow>
+								</TableHeader>
+								<TableBody>
+									{tokens.map((t) => (
+										<TableRow key={t.id}>
+											<TableCell>{t.name ?? "—"}</TableCell>
+											<TableCell>
+												<code className="rounded-basalt-xs bg-basalt-background px-1 text-xs">
+													{t.tokenPrefix}…
+												</code>
+											</TableCell>
+											<TableCell className="text-basalt-muted-foreground">
+												{formatDate(t.createdAt)}
+											</TableCell>
+											<TableCell className="text-basalt-muted-foreground">
+												{formatDate(t.lastUsedAt)}
+											</TableCell>
+											<TableCell className="text-basalt-muted-foreground">
+												{formatDate(t.expiresAt)}
+											</TableCell>
+											<TableCell className="text-right">
+												<Button variant="ghost" size="icon-sm" onClick={() => setPendingRevoke(t)}>
+													<Trash2 className="h-4 w-4" />
+													<span className="sr-only">撤销 token</span>
+												</Button>
+											</TableCell>
 										</TableRow>
-									</TableHeader>
-									<TableBody>
-										{tokens.map((t) => (
-											<TableRow key={t.id}>
-												<TableCell>{t.name ?? "—"}</TableCell>
-												<TableCell>
-													<code className="rounded bg-basalt-background px-1 text-xs">
-														{t.tokenPrefix}…
-													</code>
-												</TableCell>
-												<TableCell className="text-basalt-muted-foreground">
-													{formatDate(t.createdAt)}
-												</TableCell>
-												<TableCell className="text-basalt-muted-foreground">
-													{formatDate(t.lastUsedAt)}
-												</TableCell>
-												<TableCell className="text-basalt-muted-foreground">
-													{formatDate(t.expiresAt)}
-												</TableCell>
-												<TableCell className="text-right">
-													<Button variant="ghost" size="sm" onClick={() => setPendingRevoke(t)}>
-														<Trash2 className="h-4 w-4" />
-														<span className="sr-only">撤销 token</span>
-													</Button>
-												</TableCell>
-											</TableRow>
-										))}
-									</TableBody>
-								</Table>
-							</div>
+									))}
+								</TableBody>
+							</Table>
 						</div>
 					)}
 
 					<p className="mt-4 text-xs text-basalt-muted-foreground">
 						新 token 通过{" "}
-						<code className="rounded bg-basalt-background px-1 text-basalt-foreground">
+						<code className="rounded-basalt-xs bg-basalt-background px-1 text-basalt-foreground">
 							surety login
 						</code>{" "}
 						浏览器流自动铸造，本页面不提供创建按钮

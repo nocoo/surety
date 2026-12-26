@@ -186,50 +186,50 @@ function PaymentForm({
 	const canSave = form.periodNumber && form.dueDate && form.amount && Number(form.amount) > 0;
 
 	return (
-		<div className="space-y-3 rounded-lg border bg-basalt-background p-3">
+		<div className="space-y-3 rounded-basalt-md border border-basalt-border bg-basalt-background p-3">
 			<div className="grid grid-cols-2 gap-3">
-				<div className="space-y-1.5">
+				<div className="space-y-2">
 					<Label className="text-xs">期数 *</Label>
 					<Input
 						type="number"
+						size="sm"
 						placeholder="1"
 						value={form.periodNumber}
 						onChange={(e) => update("periodNumber", e.target.value)}
-						className="h-8 text-sm"
 						disabled={paidOnly}
 					/>
 				</div>
-				<div className="space-y-1.5">
+				<div className="space-y-2">
 					<Label className="text-xs">应缴日期 *</Label>
 					<Input
 						type="date"
+						size="sm"
 						value={form.dueDate}
 						onChange={(e) => update("dueDate", e.target.value)}
-						className="h-8 text-sm"
 						disabled={paidOnly}
 					/>
 				</div>
 			</div>
 
 			<div className="grid grid-cols-2 gap-3">
-				<div className="space-y-1.5">
+				<div className="space-y-2">
 					<Label className="text-xs">金额 *</Label>
 					<Input
 						type="number"
+						size="sm"
 						placeholder="5000"
 						value={form.amount}
 						onChange={(e) => update("amount", e.target.value)}
-						className="h-8 text-sm"
 						disabled={paidOnly}
 					/>
 				</div>
-				<div className="space-y-1.5">
+				<div className="space-y-2">
 					<Label className="text-xs">状态</Label>
 					<Select
 						value={form.status}
 						onValueChange={(v) => onChange({ ...form, status: v as "Pending" | "Paid" })}
 					>
-						<SelectTrigger className="h-8 w-full text-sm">
+						<SelectTrigger size="sm" className="w-full">
 							<SelectValue />
 						</SelectTrigger>
 						<SelectContent>
@@ -241,13 +241,13 @@ function PaymentForm({
 			</div>
 
 			{form.status === "Paid" && (
-				<div className="space-y-1.5">
+				<div className="space-y-2">
 					<Label className="text-xs">实缴日期</Label>
 					<Input
 						type="date"
+						size="sm"
 						value={form.paidDate}
 						onChange={(e) => update("paidDate", e.target.value)}
-						className="h-8 text-sm"
 					/>
 				</div>
 			)}
@@ -474,7 +474,7 @@ export function PaymentsSection({
 		<div>
 			<div className="mb-3 flex items-center justify-between">
 				<h3 className="text-sm font-medium text-basalt-muted-foreground">
-					<Banknote className="mr-1.5 inline size-4 align-text-bottom" />
+					<Banknote className="mr-2 inline size-4 align-text-bottom" />
 					缴费记录
 					{liveRows.length > 0 && <Badge className="ml-2 text-xs">{liveRows.length}</Badge>}
 				</h3>
@@ -505,7 +505,7 @@ export function PaymentsSection({
 
 			{/* Summary bar — counts/totals ignore obsoleted rows. */}
 			{liveRows.length > 0 && (
-				<div className="mb-3 rounded-lg bg-basalt-muted/30 px-3 py-2 text-sm">
+				<div className="mb-3 rounded-basalt-md bg-basalt-muted/30 px-3 py-2 text-sm">
 					已缴{" "}
 					<span className="font-medium">
 						{paidCount} / {totalCount}
@@ -545,7 +545,7 @@ export function PaymentsSection({
 									paidOnly={isTerminated}
 								/>
 							) : (
-								<div className="group rounded-lg bg-basalt-muted/30 p-3">
+								<div className="group rounded-basalt-md bg-basalt-muted/30 p-3">
 									<div className="flex items-center justify-between">
 										<span className="text-sm font-semibold">
 											第{p.periodNumber}期
@@ -557,8 +557,7 @@ export function PaymentsSection({
 											<Button
 												type="button"
 												variant="ghost"
-												size="icon"
-												className="size-6"
+												size="icon-sm"
 												onClick={() => startEdit(p)}
 											>
 												<Pencil className="size-3" />
@@ -567,8 +566,7 @@ export function PaymentsSection({
 												<Button
 													type="button"
 													variant="ghost"
-													size="icon"
-													className="size-6"
+													size="icon-sm"
 													disabled={markingPaid === p.id}
 													onClick={() => void handleMarkPaid(p)}
 													title="标记已缴"
@@ -580,8 +578,8 @@ export function PaymentsSection({
 												<Button
 													type="button"
 													variant="ghost"
-													size="icon"
-													className="size-6 text-basalt-danger hover:text-basalt-danger"
+													size="icon-sm"
+													className="text-basalt-danger hover:text-basalt-danger"
 													onClick={() => setDeleteTarget(p.id)}
 												>
 													<Trash2 className="size-3" />
@@ -628,7 +626,7 @@ export function PaymentsSection({
 						<CollapsibleTrigger asChild>
 							<button
 								type="button"
-								className="flex w-full items-center gap-1.5 rounded-lg bg-basalt-muted/30 px-3 py-2 text-sm text-basalt-muted-foreground hover:bg-basalt-muted/50"
+								className="flex w-full items-center gap-2 rounded-basalt-md bg-basalt-muted/30 px-3 py-2 text-sm text-basalt-muted-foreground hover:bg-basalt-muted/50"
 							>
 								{obsoletedExpanded ? (
 									<ChevronDown className="size-3.5" />
@@ -642,7 +640,7 @@ export function PaymentsSection({
 							{sortedObsoleted.map((p) => (
 								<div
 									key={p.id}
-									className="rounded-lg bg-basalt-muted/30 p-3 text-sm line-through text-basalt-muted-foreground"
+									className="rounded-basalt-md bg-basalt-muted/30 p-3 text-sm line-through text-basalt-muted-foreground"
 								>
 									<div className="flex items-center justify-between">
 										<span className="font-semibold">
@@ -671,7 +669,7 @@ export function PaymentsSection({
 
 			{/* Empty state */}
 			{sortedLive.length === 0 && sortedObsoleted.length === 0 && !addingForm && (
-				<div className="rounded-lg bg-basalt-muted/30 p-4 text-center">
+				<div className="rounded-basalt-md bg-basalt-muted/30 p-4 text-center">
 					<p className="text-sm text-basalt-muted-foreground">暂无缴费记录</p>
 				</div>
 			)}

@@ -98,7 +98,7 @@ export function MonthlyChart({ data, policyNames }: MonthlyChartProps) {
 	};
 
 	return (
-		<ChartCard title="月度续保分布" icon={CalendarDays} height="h-[400px]">
+		<ChartCard title="月度续保分布" icon={CalendarDays} height="h-100">
 			<ResponsiveContainer {...RESPONSIVE_CONTAINER_PROPS}>
 				<BarChart data={chartData} margin={{ left: 10, right: 10, bottom: 10 }}>
 					<XAxis

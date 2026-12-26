@@ -62,7 +62,7 @@ function StatCard({ label, value, iconName, sub, index }: StatCardData & { index
 		>
 			<div className="flex items-center justify-between">
 				<span className="text-sm text-basalt-muted-foreground">{label}</span>
-				<div className="rounded-md bg-basalt-background p-2">
+				<div className="rounded-basalt-md bg-basalt-background p-2">
 					<Icon className="h-4 w-4 text-basalt-primary" strokeWidth={1.5} />
 				</div>
 			</div>
@@ -285,14 +285,14 @@ function CoverageHealthCard({
 			<header className="flex items-center gap-3">
 				<div
 					className={cn(
-						"flex h-10 w-10 items-center justify-center rounded-lg",
+						"flex h-10 w-10 items-center justify-center rounded-basalt-md",
 						levelIconBg(health.level),
 					)}
 				>
 					<ShieldCheck className={cn("h-5 w-5", levelIconColor(health.level))} strokeWidth={1.5} />
 				</div>
 				<div>
-					<p className="text-[11px] text-basalt-muted-foreground/80">家庭保障健康度</p>
+					<p className="text-basalt-xs text-basalt-muted-foreground/80">家庭保障健康度</p>
 					<h2 className="font-display text-lg font-semibold">{health.title}</h2>
 				</div>
 			</header>
@@ -334,7 +334,7 @@ function RatioBar({ ratio, level }: { ratio: number; level: CoverageHealth["leve
 	const cap = 0.25;
 	const pos = Math.min(ratio / cap, 1) * 100;
 	return (
-		<div className="w-full max-w-[240px]">
+		<div className="w-full max-w-60">
 			<div className="relative h-2 rounded-full bg-basalt-muted/60">
 				{/* Healthy band overlay 5..15% (= 20..60% of capped 25%) */}
 				<div
@@ -349,7 +349,7 @@ function RatioBar({ ratio, level }: { ratio: number; level: CoverageHealth["leve
 					style={{ left: `calc(${pos}% - 2px)` }}
 				/>
 			</div>
-			<div className="mt-1 flex justify-between text-[10px] text-basalt-muted-foreground tabular-nums">
+			<div className="mt-1 flex justify-between text-basalt-xs text-basalt-muted-foreground tabular-nums">
 				<span>0%</span>
 				<span>5%</span>
 				<span>15%</span>
@@ -424,11 +424,11 @@ function ActionItemsCard({
 	return (
 		<article className="rounded-basalt-card bg-basalt-secondary ring-1 ring-basalt-border/80 shadow-basalt-card p-6 h-full">
 			<header className="flex items-center gap-3 mb-4">
-				<div className="flex h-10 w-10 items-center justify-center rounded-lg bg-basalt-primary/10">
+				<div className="flex h-10 w-10 items-center justify-center rounded-basalt-md bg-basalt-primary/10">
 					<CalendarClock className="h-5 w-5 text-basalt-primary" strokeWidth={1.5} />
 				</div>
 				<div>
-					<p className="text-[11px] text-basalt-muted-foreground/80">本月</p>
+					<p className="text-basalt-xs text-basalt-muted-foreground/80">本月</p>
 					<h2 className="font-display text-lg font-semibold">行动建议</h2>
 				</div>
 			</header>
@@ -443,7 +443,7 @@ function ActionItemsCard({
 						<li key={item.key} className="flex items-start gap-3">
 							<div
 								className={cn(
-									"mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full",
+									"mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full",
 									item.tone === "warning" ? "bg-basalt-warning/20" : "bg-basalt-info/20",
 								)}
 							>
@@ -456,7 +456,7 @@ function ActionItemsCard({
 							</div>
 							<div className="min-w-0">
 								<p className="text-sm font-medium">{item.title}</p>
-								<p className="text-xs text-basalt-muted-foreground mt-0.5">{item.detail}</p>
+								<p className="text-xs text-basalt-muted-foreground mt-1">{item.detail}</p>
 							</div>
 						</li>
 					))}

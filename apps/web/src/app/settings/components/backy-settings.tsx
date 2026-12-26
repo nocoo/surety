@@ -215,7 +215,7 @@ export function BackySettings() {
 	return (
 		<div className="rounded-basalt-card bg-basalt-secondary ring-1 ring-basalt-border/80 shadow-basalt-card p-6">
 			<div className="flex items-center gap-3 mb-4">
-				<div className="flex h-10 w-10 items-center justify-center rounded-lg bg-basalt-tag-violet">
+				<div className="flex h-10 w-10 items-center justify-center rounded-basalt-md bg-basalt-tag-violet">
 					<Cloud className="h-5 w-5 text-basalt-tag-violet-foreground" strokeWidth={1.5} />
 				</div>
 				<div className="flex items-center gap-2">
@@ -238,7 +238,6 @@ export function BackySettings() {
 				<div className="space-y-1">
 					<Label className="text-sm">Webhook URL</Label>
 					<Input
-						className="h-9"
 						placeholder="https://backy.example.com/api/webhook/..."
 						value={backyUrl}
 						onChange={(e) => setBackyUrl(e.target.value)}
@@ -247,7 +246,6 @@ export function BackySettings() {
 				<div className="space-y-1">
 					<Label className="text-sm">API Key</Label>
 					<Input
-						className="h-9"
 						type="password"
 						placeholder={backySettings?.hasApiKey ? "已配置（输入新值可覆盖）" : "输入 API Key"}
 						value={backyKey}
@@ -258,7 +256,7 @@ export function BackySettings() {
 				{/* Save error display */}
 				{backySaveError && (
 					<Notice variant="destructive" className="flex items-start gap-2">
-						<AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+						<AlertTriangle className="h-4 w-4 shrink-0 mt-1" />
 						<p>{backySaveError}</p>
 					</Notice>
 				)}
@@ -307,7 +305,7 @@ export function BackySettings() {
 							<p>连接成功 (HTTP {backyTestResult.status})</p>
 						) : (
 							<>
-								<AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+								<AlertTriangle className="h-4 w-4 shrink-0 mt-1" />
 								<p>
 									连接失败{backyTestResult.status ? ` (HTTP ${backyTestResult.status})` : ""}
 									{backyTestResult.error ? `: ${backyTestResult.error}` : ""}
@@ -330,7 +328,7 @@ export function BackySettings() {
 											文件: {backyPushResult.request.fileName} (
 											{formatFileSize(backyPushResult.request.fileSizeBytes)})
 										</p>
-										<div className="grid grid-cols-3 gap-x-4 gap-y-0.5">
+										<div className="grid grid-cols-3 gap-x-4 gap-y-1">
 											{Object.entries(backyPushResult.request.backupStats).map(([key, count]) => (
 												<span key={key}>
 													{TABLE_LABELS[key] || key}: {count}
@@ -342,7 +340,7 @@ export function BackySettings() {
 							</div>
 						) : (
 							<div className="flex items-start gap-2">
-								<AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+								<AlertTriangle className="h-4 w-4 shrink-0 mt-1" />
 								<div>
 									<p>推送失败: {backyPushResult.error}</p>
 									{backyPushResult.response && (

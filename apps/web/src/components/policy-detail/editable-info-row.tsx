@@ -40,7 +40,7 @@ export function EditableInfoRow({
 				<span className="text-basalt-muted-foreground shrink-0">{label}</span>
 				{type === "select" && options ? (
 					<Select value={inputValue} onValueChange={onEditChange}>
-						<SelectTrigger className="h-7 w-64">
+						<SelectTrigger size="sm" className="w-64">
 							<SelectValue />
 						</SelectTrigger>
 						<SelectContent>
@@ -54,9 +54,10 @@ export function EditableInfoRow({
 				) : (
 					<Input
 						type={type}
+						size="sm"
 						value={inputValue}
 						onChange={(e) => onEditChange(e.target.value)}
-						className="h-7 w-64"
+						className="w-64"
 					/>
 				)}
 			</div>

@@ -117,15 +117,15 @@ function MonthCalendar({ month, onPickDay }: MonthCalendarProps) {
 					{month.monthLabel}
 				</h3>
 				{month.count > 0 ? (
-					<span className="text-[11px] text-basalt-muted-foreground tabular-nums">
+					<span className="text-basalt-xs text-basalt-muted-foreground tabular-nums">
 						{month.count} 次 · {formatCurrency(month.totalPremium)}
 					</span>
 				) : (
-					<span className="text-[11px] text-basalt-muted-foreground/60">无续保</span>
+					<span className="text-basalt-xs text-basalt-muted-foreground/60">无续保</span>
 				)}
 			</header>
 
-			<div className="grid grid-cols-7 gap-x-0.5 text-center text-[10px] text-basalt-muted-foreground">
+			<div className="grid grid-cols-7 gap-x-1 text-center text-basalt-xs text-basalt-muted-foreground">
 				{WEEKDAY_LABELS.map((d) => (
 					<span key={d} className="leading-none">
 						{d}
@@ -133,7 +133,7 @@ function MonthCalendar({ month, onPickDay }: MonthCalendarProps) {
 				))}
 			</div>
 
-			<div className="mt-1 grid grid-cols-7 gap-0.5">
+			<div className="mt-1 grid grid-cols-7 gap-1">
 				{cells.map((cell, i) => (
 					<DayCell
 						key={i}
@@ -218,7 +218,7 @@ function DayCell({
 
 	if (events.length === 0) {
 		return (
-			<span className="aspect-square flex items-center justify-center text-[11px] text-basalt-muted-foreground/70 tabular-nums">
+			<span className="aspect-square flex items-center justify-center text-basalt-xs text-basalt-muted-foreground/70 tabular-nums">
 				{day}
 			</span>
 		);
@@ -246,14 +246,14 @@ function DayCell({
 			title={`${tooltip}\n合计 ${formatCurrency(total)}`}
 			aria-label={ariaLabel}
 			className={cn(
-				"relative aspect-square flex items-center justify-center rounded-sm tabular-nums text-[11px]",
+				"relative aspect-square flex items-center justify-center rounded-basalt-xs tabular-nums text-basalt-xs",
 				"bg-basalt-primary/15 text-basalt-foreground font-medium",
 				"hover:bg-basalt-primary/25 transition-colors",
 			)}
 		>
 			{day}
 			{events.length > 1 && (
-				<span className="absolute -top-0.5 -right-0.5 inline-flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-basalt-primary px-0.5 text-[9px] font-medium text-basalt-primary-foreground leading-none">
+				<span className="absolute -top-1 -right-1 inline-flex h-4 min-w-4 items-center justify-center rounded-basalt-full bg-basalt-primary px-1 text-basalt-xs font-medium text-basalt-primary-foreground leading-none">
 					{events.length}
 				</span>
 			)}
@@ -305,7 +305,7 @@ function DayEventsDialog({ active, onClose }: DayEventsDialogProps) {
 				</DialogHeader>
 
 				{active && (
-					<ul className="divide-y divide-basalt-border/50 max-h-[60vh] overflow-y-auto">
+					<ul className="divide-y divide-basalt-border/50 max-h-96 overflow-y-auto">
 						{active.events.map((event) => {
 							const category = getCategoryConfig(event.category);
 							return (

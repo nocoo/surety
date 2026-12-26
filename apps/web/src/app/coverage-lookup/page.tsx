@@ -174,13 +174,7 @@ export default function CoverageLookupPage() {
 				description="快速查看家庭成员和资产的保障信息，紧急情况下快速定位联系方式"
 				actions={
 					data.categoryGroups.length > 0 ? (
-						<Button
-							variant="outline"
-							size="sm"
-							onClick={handleCopyAll}
-							className="gap-1.5"
-							disabled={!subjectLabel}
-						>
+						<Button variant="outline" size="sm" onClick={handleCopyAll} disabled={!subjectLabel}>
 							{copied ? (
 								<Check className="h-4 w-4 text-basalt-success" />
 							) : (

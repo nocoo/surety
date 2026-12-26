@@ -153,7 +153,7 @@ export function PlannedSurrenderDialog({
 					<DialogTitle>标记拟退保 - {policy.productName}</DialogTitle>
 				</DialogHeader>
 				<div className="grid gap-3">
-					<div className="grid gap-1.5">
+					<div className="grid gap-2">
 						<Label htmlFor="planned-surrender-at">拟退保日期</Label>
 						<Input
 							id="planned-surrender-at"
@@ -163,7 +163,7 @@ export function PlannedSurrenderDialog({
 							onChange={(e) => setPlannedSurrenderAt(e.target.value)}
 						/>
 					</div>
-					<div className="grid gap-1.5">
+					<div className="grid gap-2">
 						<Label htmlFor="planned-surrender-note">备注（可选）</Label>
 						<Textarea
 							id="planned-surrender-note"

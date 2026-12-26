@@ -107,11 +107,11 @@ export function PolicyFilters({ filters, onChange, options }: PolicyFiltersProps
 
 	return (
 		<div className="flex flex-wrap items-center gap-2">
-			<Button variant="outline" size="sm" onClick={() => handleOpen(true)} className="gap-1.5">
+			<Button variant="outline" size="sm" onClick={() => handleOpen(true)}>
 				<ListFilter className="h-4 w-4" />
 				筛选
 				{activeCount > 0 && (
-					<Badge variant="solid" className="ml-1 h-5 px-1.5 text-xs">
+					<Badge variant="solid" className="ml-1">
 						{activeCount}
 					</Badge>
 				)}
@@ -260,7 +260,7 @@ export function PolicyFilters({ filters, onChange, options }: PolicyFiltersProps
 
 function FilterField({ label, children }: { label: string; children: React.ReactNode }) {
 	return (
-		<div className="space-y-1.5">
+		<div className="space-y-2">
 			<Label className="text-xs text-basalt-muted-foreground">{label}</Label>
 			{children}
 		</div>

@@ -88,7 +88,7 @@ export function AttachmentSection({ policyId }: AttachmentSectionProps) {
 			{loading ? (
 				<p className="text-sm text-basalt-muted-foreground text-center py-4">加载中...</p>
 			) : loadError ? (
-				<div className="rounded-lg bg-basalt-danger/10 p-4 text-center">
+				<div className="rounded-basalt-md bg-basalt-danger/10 p-4 text-center">
 					<p className="text-sm text-basalt-danger">{loadError}</p>
 					<button
 						type="button"

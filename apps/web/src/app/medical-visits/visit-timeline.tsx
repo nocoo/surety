@@ -1,8 +1,9 @@
 import { Avatar, AvatarFallback, Badge, Button } from "@nocoo/basalt";
+import { TagBadge } from "@nocoo/basalt/components/tag-badge";
 import { Building2, Calendar, Clock, Pencil, Trash2, UserRound } from "@nocoo/basalt/icons";
 
 import { BADGE_PROPS_MAP } from "@/lib/constants/policy";
-import { cn, getAvatarColor, hashString } from "@/lib/utils";
+import { cn, getAvatarColor } from "@/lib/utils";
 import {
 	calculateDaysAgo,
 	formatDaysAgo,
@@ -54,30 +55,6 @@ const VISIT_TYPE_COLORS: Record<
 	预约: "purple",
 	儿保: "success",
 };
-
-const SYMPTOM_BG_CLASSES = [
-	"bg-basalt-chart-1/15",
-	"bg-basalt-chart-2/15",
-	"bg-basalt-chart-3/15",
-	"bg-basalt-chart-4/15",
-	"bg-basalt-chart-5/15",
-	"bg-basalt-chart-1/15",
-	"bg-basalt-chart-2/15",
-	"bg-basalt-chart-3/15",
-	"bg-basalt-chart-4/15",
-	"bg-basalt-chart-5/15",
-	"bg-basalt-chart-1/15",
-	"bg-basalt-chart-2/15",
-	"bg-basalt-chart-3/15",
-	"bg-basalt-chart-4/15",
-	"bg-basalt-chart-5/15",
-	"bg-basalt-chart-1/15",
-] as const;
-
-function symptomColorClass(symptom: string): string {
-	const idx = hashString(symptom) % SYMPTOM_BG_CLASSES.length;
-	return SYMPTOM_BG_CLASSES[idx] ?? "bg-basalt-chart-1/15";
-}
 
 function parseSymptoms(symptoms: string | null | undefined): string[] {
 	if (!symptoms) return [];
@@ -249,7 +226,7 @@ function VisitCard({
 							</Badge>
 							{temporalBadge && <Badge tone={temporalBadge.variant}>{temporalBadge.label}</Badge>}
 						</div>
-						<div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-basalt-muted-foreground">
+						<div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-basalt-muted-foreground">
 							<span className="inline-flex items-center gap-1">
 								<Calendar className="h-3 w-3" />
 								{formatVisitDate(visit.visitDate)}
@@ -261,7 +238,7 @@ function VisitCard({
 								{formatDaysAgo(daysAgo)}
 								{(visit.visitTimeStart || visit.visitTimeEnd) && (
 									<>
-										<span className="mx-0.5">·</span>
+										<span className="mx-1">·</span>
 										{visit.visitTimeStart || "?"} - {visit.visitTimeEnd || "?"}
 									</>
 								)}
@@ -282,14 +259,14 @@ function VisitCard({
 					</div>
 				</div>
 				<div className="flex shrink-0 items-center gap-1">
-					<Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => onEdit(visit.id)}>
+					<Button variant="ghost" size="icon-sm" onClick={() => onEdit(visit.id)}>
 						<Pencil className="h-4 w-4" />
 						<span className="sr-only">编辑</span>
 					</Button>
 					<Button
 						variant="ghost"
-						size="icon"
-						className="h-8 w-8 text-basalt-danger hover:text-basalt-danger"
+						size="icon-sm"
+						className="text-basalt-danger hover:text-basalt-danger"
 						onClick={() => onDelete(visit.id)}
 					>
 						<Trash2 className="h-4 w-4" />
@@ -298,7 +275,7 @@ function VisitCard({
 				</div>
 			</header>
 
-			<dl className="mt-3 grid gap-x-6 gap-y-1.5 text-sm sm:grid-cols-[6rem_1fr]">
+			<dl className="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[6rem_1fr]">
 				{visit.visitReason && (
 					<>
 						<dt className="text-basalt-muted-foreground">就诊原因</dt>
@@ -311,12 +288,7 @@ function VisitCard({
 						<dd>
 							<div className="flex flex-wrap gap-1">
 								{symptoms.map((s, i) => (
-									<span
-										key={`${s}-${i}`}
-										className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium text-basalt-foreground ${symptomColorClass(s)}`}
-									>
-										{s}
-									</span>
+									<TagBadge key={`${s}-${i}`} name={s} size="sm" />
 								))}
 							</div>
 						</dd>
