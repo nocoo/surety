@@ -88,8 +88,8 @@ export function AttachmentSection({ policyId }: AttachmentSectionProps) {
 			{loading ? (
 				<p className="text-sm text-basalt-muted-foreground text-center py-4">加载中...</p>
 			) : loadError ? (
-				<div className="rounded-lg bg-basalt-destructive/10 p-4 text-center">
-					<p className="text-sm text-basalt-destructive">{loadError}</p>
+				<div className="rounded-lg bg-basalt-danger/10 p-4 text-center">
+					<p className="text-sm text-basalt-danger">{loadError}</p>
 					<button
 						type="button"
 						onClick={() => {
@@ -135,7 +135,7 @@ export function AttachmentSection({ policyId }: AttachmentSectionProps) {
 							确定要删除附件 &quot;{deleteTarget?.filename}&quot; 吗？此操作不可撤销。
 						</AlertDialogDescription>
 					</AlertDialogHeader>
-					{deleteError && <p className="text-sm text-basalt-destructive px-6">{deleteError}</p>}
+					{deleteError && <p className="text-sm text-basalt-danger px-6">{deleteError}</p>}
 					<AlertDialogFooter>
 						<AlertDialogCancel disabled={deleting}>取消</AlertDialogCancel>
 						<AlertDialogAction onClick={handleDelete} disabled={deleting}>

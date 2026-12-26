@@ -215,8 +215,8 @@ export function BackySettings() {
 	return (
 		<div className="rounded-basalt-card bg-basalt-secondary ring-1 ring-basalt-border/80 shadow-basalt-card p-6">
 			<div className="flex items-center gap-3 mb-4">
-				<div className="flex h-10 w-10 items-center justify-center rounded-lg bg-basalt-badge-purple/10">
-					<Cloud className="h-5 w-5 text-basalt-badge-purple" strokeWidth={1.5} />
+				<div className="flex h-10 w-10 items-center justify-center rounded-lg bg-basalt-tag-violet">
+					<Cloud className="h-5 w-5 text-basalt-tag-violet-foreground" strokeWidth={1.5} />
 				</div>
 				<div className="flex items-center gap-2">
 					<div>

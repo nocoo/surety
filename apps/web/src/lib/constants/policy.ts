@@ -91,11 +91,11 @@ export function statusStripeClass(status: PolicyStatus): string {
 		case "success":
 			return "border-l-2 border-l-basalt-success";
 		case "destructive":
-			return "border-l-2 border-l-basalt-destructive";
+			return "border-l-2 border-l-basalt-danger";
 		case "warning":
 			return "border-l-2 border-l-basalt-warning";
 		case "purple":
-			return "border-l-2 border-l-basalt-badge-purple";
+			return "border-l-2 border-l-basalt-tag-violet-foreground";
 		default:
 			return "border-l-2 border-l-basalt-muted-foreground/30";
 	}

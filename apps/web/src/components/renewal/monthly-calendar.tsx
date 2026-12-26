@@ -154,10 +154,13 @@ function MonthCalendar({ month, onPickDay }: MonthCalendarProps) {
  */
 function monthAccentClasses(count: number): { border: string; title: string } {
 	if (count === 0)
-		return { border: "border-l-muted-foreground/15", title: "text-basalt-muted-foreground" };
-	if (count <= 2) return { border: "border-l-primary/30", title: "text-basalt-foreground" };
-	if (count <= 5) return { border: "border-l-primary/60", title: "text-basalt-foreground" };
-	return { border: "border-l-primary", title: "text-basalt-primary" };
+		return {
+			border: "border-l-basalt-muted-foreground/15",
+			title: "text-basalt-muted-foreground",
+		};
+	if (count <= 2) return { border: "border-l-basalt-primary/30", title: "text-basalt-foreground" };
+	if (count <= 5) return { border: "border-l-basalt-primary/60", title: "text-basalt-foreground" };
+	return { border: "border-l-basalt-primary", title: "text-basalt-primary" };
 }
 
 const WEEKDAY_LABELS = ["日", "一", "二", "三", "四", "五", "六"];
@@ -302,7 +305,7 @@ function DayEventsDialog({ active, onClose }: DayEventsDialogProps) {
 				</DialogHeader>
 
 				{active && (
-					<ul className="divide-y divide-border/50 max-h-[60vh] overflow-y-auto">
+					<ul className="divide-y divide-basalt-border/50 max-h-[60vh] overflow-y-auto">
 						{active.events.map((event) => {
 							const category = getCategoryConfig(event.category);
 							return (

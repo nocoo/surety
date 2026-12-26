@@ -289,7 +289,7 @@ function VisitCard({
 					<Button
 						variant="ghost"
 						size="icon"
-						className="h-8 w-8 text-basalt-destructive hover:text-basalt-destructive"
+						className="h-8 w-8 text-basalt-danger hover:text-basalt-danger"
 						onClick={() => onDelete(visit.id)}
 					>
 						<Trash2 className="h-4 w-4" />

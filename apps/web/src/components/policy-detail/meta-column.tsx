@@ -216,7 +216,7 @@ function BasicInfoSection({
 						<Button
 							variant="ghost"
 							size="sm"
-							className="h-6 px-2 text-basalt-destructive hover:text-basalt-destructive"
+							className="h-6 px-2 text-basalt-danger hover:text-basalt-danger"
 							onClick={handleCancel}
 							disabled={isSaving}
 						>
@@ -277,7 +277,7 @@ function BasicInfoSection({
 					}
 				/>
 			</div>
-			{error && <p className="text-xs text-basalt-destructive mt-2">{error}</p>}
+			{error && <p className="text-xs text-basalt-danger mt-2">{error}</p>}
 		</div>
 	);
 }
@@ -383,7 +383,7 @@ function CoverageInfoSection({
 						<Button
 							variant="ghost"
 							size="sm"
-							className="h-6 px-2 text-basalt-destructive hover:text-basalt-destructive"
+							className="h-6 px-2 text-basalt-danger hover:text-basalt-danger"
 							onClick={handleCancel}
 							disabled={isSaving}
 						>
@@ -422,7 +422,7 @@ function CoverageInfoSection({
 					onEditChange={isEditing ? (v) => updateField("paymentFrequency", v) : undefined}
 				/>
 			</div>
-			{error && <p className="text-xs text-basalt-destructive mt-2">{error}</p>}
+			{error && <p className="text-xs text-basalt-danger mt-2">{error}</p>}
 		</div>
 	);
 }
@@ -530,7 +530,7 @@ function PaymentDetailsSection({
 						<Button
 							variant="ghost"
 							size="sm"
-							className="h-6 px-2 text-basalt-destructive hover:text-basalt-destructive"
+							className="h-6 px-2 text-basalt-danger hover:text-basalt-danger"
 							onClick={handleCancel}
 							disabled={isSaving}
 						>
@@ -580,7 +580,7 @@ function PaymentDetailsSection({
 					onEditChange={isEditing ? (v) => updateField("nextDueDate", v) : undefined}
 				/>
 			</div>
-			{error && <p className="text-xs text-basalt-destructive mt-2">{error}</p>}
+			{error && <p className="text-xs text-basalt-danger mt-2">{error}</p>}
 		</div>
 	);
 }
@@ -692,7 +692,7 @@ function DateInfoSection({
 						<Button
 							variant="ghost"
 							size="sm"
-							className="h-6 px-2 text-basalt-destructive hover:text-basalt-destructive"
+							className="h-6 px-2 text-basalt-danger hover:text-basalt-danger"
 							onClick={handleCancel}
 							disabled={isSaving}
 						>
@@ -740,7 +740,7 @@ function DateInfoSection({
 					onEditChange={isEditing ? (v) => updateField("guaranteedRenewalYears", v) : undefined}
 				/>
 			</div>
-			{error && <p className="text-xs text-basalt-destructive mt-2">{error}</p>}
+			{error && <p className="text-xs text-basalt-danger mt-2">{error}</p>}
 		</div>
 	);
 }
@@ -867,7 +867,7 @@ function PersonInfoSection({
 						<Button
 							variant="ghost"
 							size="sm"
-							className="h-6 px-2 text-basalt-destructive hover:text-basalt-destructive"
+							className="h-6 px-2 text-basalt-danger hover:text-basalt-danger"
 							onClick={handleCancel}
 							disabled={isSaving}
 						>
@@ -935,7 +935,7 @@ function PersonInfoSection({
 					</>
 				)}
 			</div>
-			{error && <p className="text-xs text-basalt-destructive mt-2">{error}</p>}
+			{error && <p className="text-xs text-basalt-danger mt-2">{error}</p>}
 		</div>
 	);
 }
@@ -1015,7 +1015,7 @@ function NotesSection({
 						<Button
 							variant="ghost"
 							size="sm"
-							className="h-6 px-2 text-basalt-destructive hover:text-basalt-destructive"
+							className="h-6 px-2 text-basalt-danger hover:text-basalt-danger"
 							onClick={handleCancel}
 							disabled={isSaving}
 						>
@@ -1032,7 +1032,7 @@ function NotesSection({
 						rows={3}
 						className="text-sm"
 					/>
-					{error && <p className="text-xs text-basalt-destructive mt-2">{error}</p>}
+					{error && <p className="text-xs text-basalt-danger mt-2">{error}</p>}
 				</div>
 			) : policy.notes ? (
 				<p className="text-sm whitespace-pre-wrap">{policy.notes}</p>
@@ -1164,7 +1164,7 @@ function PolicyActions({ policy, onSuccess }: { policy: PolicyDetail; onSuccess:
 						</AlertDialogDescription>
 					</AlertDialogHeader>
 					{reactivateError && (
-						<p className="text-sm text-basalt-destructive" role="alert">
+						<p className="text-sm text-basalt-danger" role="alert">
 							{reactivateError}
 						</p>
 					)}

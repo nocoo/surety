@@ -15,9 +15,9 @@ describe("statusStripeClass", () => {
 
 	it("maps semantic variants to the matching border color", () => {
 		expect(statusStripeClass("Active")).toBe("border-l-2 border-l-basalt-success");
-		expect(statusStripeClass("Expired")).toBe("border-l-2 border-l-basalt-destructive");
+		expect(statusStripeClass("Expired")).toBe("border-l-2 border-l-basalt-danger");
 		expect(statusStripeClass("Surrendered")).toBe("border-l-2 border-l-basalt-warning");
-		expect(statusStripeClass("Claimed")).toBe("border-l-2 border-l-basalt-badge-purple");
+		expect(statusStripeClass("Claimed")).toBe("border-l-2 border-l-basalt-tag-violet-foreground");
 	});
 
 	it("falls back to muted border for outline (default) variant", () => {

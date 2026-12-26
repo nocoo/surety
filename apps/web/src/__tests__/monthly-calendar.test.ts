@@ -114,7 +114,7 @@ describe("monthAccentClasses", () => {
 		expect(monthAccentClasses(5).border).toContain("primary/60");
 		// Busy months (>5) recolor the title too, not just the border.
 		const busy = monthAccentClasses(8);
-		expect(busy.border).toContain("border-l-primary");
+		expect(busy.border).toContain("border-l-basalt-primary");
 		expect(busy.border).not.toContain("/");
 		expect(busy.title).toBe("text-basalt-primary");
 	});

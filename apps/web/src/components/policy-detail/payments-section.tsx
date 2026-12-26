@@ -520,7 +520,7 @@ export function PaymentsSection({
 				<p
 					className={cn(
 						"mb-2 text-sm",
-						resultMessage.startsWith("成功") ? "text-basalt-success" : "text-basalt-destructive",
+						resultMessage.startsWith("成功") ? "text-basalt-success" : "text-basalt-danger",
 					)}
 				>
 					{resultMessage}
@@ -581,7 +581,7 @@ export function PaymentsSection({
 													type="button"
 													variant="ghost"
 													size="icon"
-													className="size-6 text-basalt-destructive hover:text-basalt-destructive"
+													className="size-6 text-basalt-danger hover:text-basalt-danger"
 													onClick={() => setDeleteTarget(p.id)}
 												>
 													<Trash2 className="size-3" />

@@ -30,7 +30,7 @@ export default function RenewalCalendarPage() {
 	if (error || !data) {
 		return (
 			<div className="flex items-center justify-center h-64">
-				<div className="text-basalt-destructive">{error ?? "加载失败"}</div>
+				<div className="text-basalt-danger">{error ?? "加载失败"}</div>
 			</div>
 		);
 	}

@@ -236,7 +236,7 @@ SURETY_API_TOKEN=sk_xxx   # 跳过 surety login 直接注入`}</code>
 					)}
 
 					{error && !isLoading && (
-						<p className="text-sm text-basalt-destructive" role="alert">
+						<p className="text-sm text-basalt-danger" role="alert">
 							加载失败：{error instanceof Error ? error.message : String(error)}
 						</p>
 					)}
@@ -332,7 +332,7 @@ SURETY_API_TOKEN=sk_xxx   # 跳过 surety login 直接注入`}</code>
 						</AlertDialogDescription>
 					</AlertDialogHeader>
 					{revokeError && (
-						<p className="text-sm text-basalt-destructive" role="alert">
+						<p className="text-sm text-basalt-danger" role="alert">
 							{revokeError}
 						</p>
 					)}

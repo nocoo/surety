@@ -58,7 +58,7 @@ const typeIcons: Record<AssetType, typeof Home> = {
 const typeStyleConfig: Record<AssetType, { tone: "success" | "warning"; iconClass: string }> = {
 	RealEstate: {
 		tone: "success",
-		iconClass: "bg-basalt-badge-teal/10 text-basalt-badge-teal",
+		iconClass: "bg-basalt-tag-teal text-basalt-tag-teal-foreground",
 	},
 	Vehicle: {
 		tone: "warning",
@@ -214,7 +214,7 @@ export default function AssetsPage() {
 																		<Button
 																			variant="ghost"
 																			size="icon"
-																			className="h-8 w-8 text-basalt-destructive hover:text-basalt-destructive"
+																			className="h-8 w-8 text-basalt-danger hover:text-basalt-danger"
 																			disabled={hasPolicies}
 																			onClick={() => handleDeleteClick(asset)}
 																			aria-label={

@@ -25,7 +25,7 @@ function AttachmentIcon({ contentType }: { contentType: string }) {
 	if (isImageContentType(contentType)) {
 		return <ImageIcon className="h-5 w-5 text-basalt-info shrink-0" />;
 	}
-	return <FileText className="h-5 w-5 text-basalt-destructive shrink-0" />;
+	return <FileText className="h-5 w-5 text-basalt-danger shrink-0" />;
 }
 
 export function AttachmentList({
@@ -39,7 +39,7 @@ export function AttachmentList({
 	}
 
 	return (
-		<ul className="divide-y divide-border/50">
+		<ul className="divide-y divide-basalt-border/50">
 			{attachments.map((attachment) => (
 				<li key={attachment.id} className="flex items-center gap-3 py-3">
 					<AttachmentIcon contentType={attachment.contentType} />
@@ -73,7 +73,7 @@ export function AttachmentList({
 							size="icon"
 							onClick={() => onDelete(attachment)}
 							title="删除"
-							className="h-8 w-8 text-basalt-destructive hover:text-basalt-destructive"
+							className="h-8 w-8 text-basalt-danger hover:text-basalt-danger"
 						>
 							<Trash2 className="h-4 w-4" />
 						</Button>

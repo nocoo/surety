@@ -249,7 +249,7 @@ function DoctorForm({
 				</div>
 
 				{error && (
-					<div className="rounded-basalt-md bg-basalt-destructive/10 px-3 py-2 text-sm text-basalt-destructive">
+					<div className="rounded-basalt-md bg-basalt-danger/10 px-3 py-2 text-sm text-basalt-danger">
 						{error}
 					</div>
 				)}

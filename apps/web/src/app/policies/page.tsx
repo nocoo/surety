@@ -192,7 +192,7 @@ function PolicyMobileCard({
 								className={cn(
 									"text-xs",
 									dueState.variant === "warning" && "text-basalt-warning",
-									dueState.variant === "destructive" && "text-basalt-destructive",
+									dueState.variant === "destructive" && "text-basalt-danger",
 									dueState.variant === "default" && "text-basalt-muted-foreground",
 								)}
 							>
@@ -211,7 +211,7 @@ function PolicyMobileCard({
 				<Button
 					variant="outline"
 					size="sm"
-					className="text-basalt-destructive hover:text-basalt-destructive"
+					className="text-basalt-danger hover:text-basalt-danger"
 					onClick={() => onDelete(policy)}
 				>
 					<Trash2 className="mr-1.5 h-4 w-4" />
@@ -546,7 +546,7 @@ export default function PoliciesPage() {
 	if (error) {
 		return (
 			<div className="rounded-basalt-card bg-basalt-secondary ring-1 ring-basalt-border/80 shadow-basalt-card p-8 text-center">
-				<AlertCircle className="mx-auto h-12 w-12 text-basalt-destructive/50" />
+				<AlertCircle className="mx-auto h-12 w-12 text-basalt-danger/50" />
 				<h3 className="mt-4 text-lg font-medium">加载失败</h3>
 				<p className="mt-2 text-sm text-basalt-muted-foreground">{error}</p>
 			</div>
@@ -969,7 +969,7 @@ export default function PoliciesPage() {
 																					className={cn(
 																						"text-xs",
 																						variant === "warning" && "text-basalt-warning",
-																						variant === "destructive" && "text-basalt-destructive",
+																						variant === "destructive" && "text-basalt-danger",
 																						variant === "default" && "text-basalt-muted-foreground",
 																					)}
 																				>
@@ -1037,7 +1037,7 @@ export default function PoliciesPage() {
 																				<Button
 																					variant="ghost"
 																					size="icon"
-																					className="h-8 w-8 text-basalt-destructive hover:text-basalt-destructive"
+																					className="h-8 w-8 text-basalt-danger hover:text-basalt-danger"
 																					onClick={() => handleDeleteClick(policy)}
 																				>
 																					<Trash2 className="h-4 w-4" />
@@ -1107,7 +1107,7 @@ export default function PoliciesPage() {
 												</div>
 											</div>
 										</div>
-										<div className="divide-y divide-border/50">
+										<div className="divide-y divide-basalt-border/50">
 											{groupPolicies.map((policy) => {
 												const status = statusConfig[policy.status];
 												const categoryConfig = getCategoryConfig(policy.category);
@@ -1166,7 +1166,7 @@ export default function PoliciesPage() {
 																<Button
 																	variant="ghost"
 																	size="icon"
-																	className="h-8 w-8 text-basalt-destructive hover:text-basalt-destructive"
+																	className="h-8 w-8 text-basalt-danger hover:text-basalt-danger"
 																	onClick={() => handleDeleteClick(policy)}
 																>
 																	<Trash2 className="h-4 w-4" />
@@ -1186,7 +1186,7 @@ export default function PoliciesPage() {
 
 				{actionError && (
 					<div
-						className="rounded-basalt-md border border-basalt-destructive/20 bg-basalt-destructive/10 px-3 py-2 text-sm text-basalt-destructive"
+						className="rounded-basalt-md border border-basalt-danger/20 bg-basalt-danger/10 px-3 py-2 text-sm text-basalt-danger"
 						role="alert"
 					>
 						{actionError}
@@ -1209,7 +1209,7 @@ export default function PoliciesPage() {
 						</AlertDialogDescription>
 					</AlertDialogHeader>
 					{actionError && (
-						<div className="flex items-center gap-2 text-sm text-basalt-destructive">
+						<div className="flex items-center gap-2 text-sm text-basalt-danger">
 							<AlertCircle className="h-4 w-4" />
 							<span>{actionError}</span>
 						</div>
@@ -1249,7 +1249,7 @@ export default function PoliciesPage() {
 					<DialogHeader>
 						<DialogTitle>选择附件预览</DialogTitle>
 					</DialogHeader>
-					<ul className="divide-y divide-border/50 max-h-[60vh] overflow-y-auto">
+					<ul className="divide-y divide-basalt-border/50 max-h-[60vh] overflow-y-auto">
 						{pickerAttachments.map((att) => (
 							<li key={att.id}>
 								<button
@@ -1265,7 +1265,7 @@ export default function PoliciesPage() {
 									{isImageContentType(att.contentType) ? (
 										<ImageIcon className="h-5 w-5 text-basalt-info shrink-0" />
 									) : (
-										<FileText className="h-5 w-5 text-basalt-destructive shrink-0" />
+										<FileText className="h-5 w-5 text-basalt-danger shrink-0" />
 									)}
 									<div className="flex-1 min-w-0">
 										<p className="text-sm font-medium truncate">{att.filename}</p>

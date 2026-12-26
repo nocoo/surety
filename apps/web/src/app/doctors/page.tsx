@@ -162,7 +162,7 @@ export default function DoctorsPage() {
 	if (error) {
 		return (
 			<div className="rounded-basalt-card bg-basalt-secondary ring-1 ring-basalt-border/80 shadow-basalt-card p-8 text-center">
-				<AlertCircle className="mx-auto h-12 w-12 text-basalt-destructive/50" />
+				<AlertCircle className="mx-auto h-12 w-12 text-basalt-danger/50" />
 				<h3 className="mt-4 text-lg font-medium">加载失败</h3>
 				<p className="mt-2 text-sm text-basalt-muted-foreground">{error}</p>
 			</div>
@@ -328,7 +328,7 @@ export default function DoctorsPage() {
 																		<Button
 																			variant="ghost"
 																			size="icon"
-																			className="h-8 w-8 text-basalt-destructive hover:text-basalt-destructive"
+																			className="h-8 w-8 text-basalt-danger hover:text-basalt-danger"
 																			disabled={(doctor.visitCount ?? 0) > 0}
 																			onClick={() => handleDeleteClick(doctor)}
 																			aria-label={
@@ -382,7 +382,7 @@ export default function DoctorsPage() {
 						</AlertDialogDescription>
 					</AlertDialogHeader>
 					{deleteError && (
-						<div className="flex items-center gap-2 text-sm text-basalt-destructive">
+						<div className="flex items-center gap-2 text-sm text-basalt-danger">
 							<AlertCircle className="h-4 w-4" />
 							<span>{deleteError}</span>
 						</div>

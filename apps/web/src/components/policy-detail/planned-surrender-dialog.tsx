@@ -174,7 +174,7 @@ export function PlannedSurrenderDialog({
 						/>
 					</div>
 					{error && (
-						<p className="text-sm text-basalt-destructive" role="alert">
+						<p className="text-sm text-basalt-danger" role="alert">
 							{error}
 						</p>
 					)}

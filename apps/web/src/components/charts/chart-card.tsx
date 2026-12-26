@@ -12,9 +12,9 @@ interface ChartCardProps {
 /**
  * Unified chart card wrapper with icon in title
  */
-export function ChartCard({ title, icon: Icon, children, height = "h-[280px]" }: ChartCardProps) {
+export function ChartCard({ title, icon: Icon, children, height = "h-70" }: ChartCardProps) {
 	return (
-		<LayerCard className="p-basalt-card">
+		<LayerCard>
 			<div className="mb-basalt-space-lg flex items-center gap-basalt-space-lg">
 				<Icon className="size-basalt-icon text-basalt-primary" strokeWidth={1.5} />
 				<h3 className="text-basalt-md font-semibold">{title}</h3>

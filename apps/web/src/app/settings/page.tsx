@@ -302,7 +302,7 @@ export default function SettingsPage() {
 
 			<div className="flex flex-col items-end gap-2">
 				{saveError && (
-					<p className="text-sm text-basalt-destructive" role="alert">
+					<p className="text-sm text-basalt-danger" role="alert">
 						{saveError}
 					</p>
 				)}

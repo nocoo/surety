@@ -132,7 +132,7 @@ export function AttachmentDropZone({ policyId, onUploadComplete }: AttachmentDro
 				)}
 			</div>
 			{error && (
-				<div className="mt-2 flex items-start gap-1 text-basalt-destructive text-sm">
+				<div className="mt-2 flex items-start gap-1 text-basalt-danger text-sm">
 					<AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
 					<span className="whitespace-pre-line">{error}</span>
 				</div>

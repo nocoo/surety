@@ -178,7 +178,7 @@ function PolicyForm({
 			<form onSubmit={onSubmit} className="flex-1 space-y-6 overflow-y-auto px-4 py-6">
 				{submitError && (
 					<div
-						className="rounded-basalt-md border border-basalt-destructive/20 bg-basalt-destructive/10 px-3 py-2 text-sm text-basalt-destructive"
+						className="rounded-basalt-md border border-basalt-danger/20 bg-basalt-danger/10 px-3 py-2 text-sm text-basalt-danger"
 						role="alert"
 					>
 						{submitError}
@@ -187,7 +187,7 @@ function PolicyForm({
 
 				{prerequisiteError && (
 					<div
-						className="rounded-basalt-md border border-basalt-destructive/20 bg-basalt-destructive/10 px-3 py-2 text-sm text-basalt-destructive"
+						className="rounded-basalt-md border border-basalt-danger/20 bg-basalt-danger/10 px-3 py-2 text-sm text-basalt-danger"
 						role="alert"
 					>
 						{prerequisiteError}

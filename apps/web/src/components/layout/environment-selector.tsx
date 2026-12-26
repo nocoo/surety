@@ -10,8 +10,7 @@ export function EnvironmentSelector() {
 	return (
 		<div className="flex items-center gap-2">
 			<SegmentControl
-				className="[&>legend]:sr-only [&_[data-slot=segment-control-viewport]]:pb-0"
-				legend={<span className="sr-only">运行环境</span>}
+				aria-label="运行环境"
 				value={localEnvironment.mode}
 				disabled={pending || localEnvironment.locked}
 				options={[
@@ -28,7 +27,7 @@ export function EnvironmentSelector() {
 				}}
 			/>
 			{error && (
-				<span role="alert" className="text-xs text-basalt-destructive">
+				<span role="alert" className="text-xs text-basalt-danger">
 					{error}
 				</span>
 			)}

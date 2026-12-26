@@ -43,7 +43,7 @@ export const AXIS_CONFIG = BASALT_AXIS_CONFIG;
  */
 export const TOOLTIP_STYLES = {
 	container:
-		"rounded-basalt-md border border-basalt-border bg-basalt-popover px-basalt-space-md py-basalt-space-sm text-basalt-sm shadow-lg",
+		"rounded-basalt-md border border-basalt-border bg-basalt-popover px-basalt-space-lg py-basalt-space-sm text-basalt-sm shadow-basalt-floating",
 	title: "font-medium",
 	value: "text-basalt-muted-foreground",
 } as const;

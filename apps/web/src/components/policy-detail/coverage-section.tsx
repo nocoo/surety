@@ -297,7 +297,7 @@ export function CoverageSection({ policyId, items, onItemsChange }: CoverageSect
 			</div>
 
 			{/* Error message */}
-			{errorMessage && <p className="mb-2 text-sm text-basalt-destructive">{errorMessage}</p>}
+			{errorMessage && <p className="mb-2 text-sm text-basalt-danger">{errorMessage}</p>}
 
 			{/* Item list */}
 			{sorted.length > 0 && (
@@ -338,7 +338,7 @@ export function CoverageSection({ policyId, items, onItemsChange }: CoverageSect
 												type="button"
 												variant="ghost"
 												size="icon"
-												className="size-6 text-basalt-destructive hover:text-basalt-destructive"
+												className="size-6 text-basalt-danger hover:text-basalt-danger"
 												onClick={() => setDeleteTarget(item.id)}
 											>
 												<Trash2 className="size-3" />

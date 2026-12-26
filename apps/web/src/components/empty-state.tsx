@@ -44,14 +44,14 @@ export function EmptyState({
 				className={cn(
 					"mx-auto flex h-20 w-20 items-center justify-center rounded-full",
 					tone === "error"
-						? "bg-gradient-to-br from-basalt-destructive/15 to-basalt-destructive/5"
+						? "bg-gradient-to-br from-basalt-danger/15 to-basalt-danger/5"
 						: "bg-gradient-to-br from-basalt-primary/15 to-basalt-primary/5",
 				)}
 			>
 				<Icon
 					className={cn(
 						"h-10 w-10",
-						tone === "error" ? "text-basalt-destructive" : "text-basalt-primary",
+						tone === "error" ? "text-basalt-danger" : "text-basalt-primary",
 					)}
 					strokeWidth={1.5}
 				/>
