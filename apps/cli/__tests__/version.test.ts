@@ -13,7 +13,7 @@ describe("CLI_PACKAGE_VERSION", () => {
 			name: string;
 			version: string;
 		};
-		expect(pkg.name).toBe("@nocoo/surety");
+		expect(pkg.name).toBe("@nocoo/future");
 		expect(CLI_PACKAGE_VERSION).toBe(pkg.version);
 	});
 
@@ -23,7 +23,7 @@ describe("CLI_PACKAGE_VERSION", () => {
 			name: string;
 			version: string;
 		};
-		expect(onDisk.name).toBe("@nocoo/surety");
+		expect(onDisk.name).toBe("@nocoo/future");
 		expect(CLI_PACKAGE_VERSION).toBe(onDisk.version);
 		expect(join(root, "src", "index.ts")).toBe(
 			join(fileURLToPath(new URL("../src/index.ts", import.meta.url))),

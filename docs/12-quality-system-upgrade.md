@@ -334,7 +334,7 @@ brew install osv-scanner gitleaks
 Create `docs/README.md`:
 
 ```markdown
-# Surety Documentation
+# Future Documentation
 
 ## Documents
 

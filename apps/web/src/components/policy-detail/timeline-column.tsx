@@ -4,7 +4,7 @@ import {
 	formatLocalDate,
 	getDaysFromToday,
 	parseLocalDate,
-} from "@surety/db/lib/date-utils";
+} from "@future/db/lib/date-utils";
 import { useMemo } from "react";
 
 import type { PolicyDetail } from "@/lib/types/policy";

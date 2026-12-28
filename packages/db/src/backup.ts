@@ -241,7 +241,7 @@ export async function buildBackup(db: DbInstance): Promise<BackupData> {
  * Generate the canonical backup filename for today.
  */
 export function buildBackupFilename(): string {
-	return `surety-backup-${new Date().toISOString().slice(0, 10)}.json`;
+	return `future-backup-${new Date().toISOString().slice(0, 10)}.json`;
 }
 
 // ── Import ───────────────────────────────────────────────────────────

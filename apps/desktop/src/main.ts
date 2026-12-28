@@ -7,10 +7,10 @@ import { DESKTOP_VERSION } from "./version";
 
 function defaultDataDir(): string {
 	if (process.platform === "win32")
-		return join(process.env.LOCALAPPDATA ?? join(homedir(), "AppData", "Local"), "Surety", "data");
+		return join(process.env.LOCALAPPDATA ?? join(homedir(), "AppData", "Local"), "Future", "data");
 	if (process.platform === "darwin")
-		return join(homedir(), "Library", "Application Support", "Surety", "data");
-	return join(process.env.XDG_DATA_HOME ?? join(homedir(), ".local", "share"), "surety", "data");
+		return join(homedir(), "Library", "Application Support", "Future", "data");
+	return join(process.env.XDG_DATA_HOME ?? join(homedir(), ".local", "share"), "future", "data");
 }
 
 function optionValue(args: string[], name: string): string | undefined {
@@ -26,7 +26,7 @@ function optionValue(args: string[], name: string): string | undefined {
 
 function usage(): string {
 	return [
-		"Usage: surety-runtime [options]",
+		"Usage: future-runtime [options]",
 		"",
 		"  --data-dir <dir>   Directory for the SQLite database and attachments",
 		"  --web-root <dir>   Built SPA directory (contains index.html)",
@@ -43,17 +43,25 @@ if (args.includes("--help") || args.includes("-h")) {
 }
 
 const dataDir =
-	optionValue(args, "--data-dir") ?? process.env.SURETY_DESKTOP_DATA_DIR ?? defaultDataDir();
+	optionValue(args, "--data-dir") ??
+	process.env.FUTURE_DESKTOP_DATA_DIR ??
+	process.env.SURETY_DESKTOP_DATA_DIR ??
+	defaultDataDir();
 const webRoot =
 	optionValue(args, "--web-root") ??
+	process.env.FUTURE_DESKTOP_WEB_ROOT ??
 	process.env.SURETY_DESKTOP_WEB_ROOT ??
 	resolve(import.meta.dirname, "../../worker/static");
-const rawPort = optionValue(args, "--port") ?? process.env.SURETY_DESKTOP_PORT ?? "0";
+const rawPort =
+	optionValue(args, "--port") ??
+	process.env.FUTURE_DESKTOP_PORT ??
+	process.env.SURETY_DESKTOP_PORT ??
+	"0";
 const port = Number(rawPort);
 const logPath = join(dataDir, "logs", "runtime.log");
 function log(message: string): void {
 	const line = `${new Date().toISOString()} ${message}\n`;
-	console.error(`[surety-runtime] ${message}`);
+	console.error(`[future-runtime] ${message}`);
 	try {
 		mkdirSync(join(dataDir, "logs"), { recursive: true });
 		appendFileSync(logPath, line);

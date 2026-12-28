@@ -86,7 +86,7 @@ function parseArgs(argv: string[]): ManifestOptions {
 		throw new Error(`Invalid tag: ${tag}`);
 	const pubDate = values.get("--pub-date") ?? new Date().toISOString();
 	if (Number.isNaN(Date.parse(pubDate))) throw new Error(`Invalid --pub-date: ${pubDate}`);
-	const notes = values.get("--notes") ?? `Surety ${version}`;
+	const notes = values.get("--notes") ?? `Future ${version}`;
 	const notesFileValue = values.get("--notes-file");
 	const out = values.get("--out") ?? null;
 	return {
@@ -107,10 +107,10 @@ async function main(): Promise<void> {
 	const installerInfo = await stat(options.installer).catch(() => null);
 	if (!installerInfo?.isFile()) throw new Error(`Installer not found: ${options.installer}`);
 	const installerName = basename(options.installer);
-	const match = /^Surety_([^_]+)_x64-setup\.exe$/.exec(installerName);
+	const match = /^Future_([^_]+)_x64-setup\.exe$/.exec(installerName);
 	if (!match?.[1])
 		throw new Error(
-			`Unexpected installer filename (expected Surety_<version>_x64-setup.exe): ${installerName}`,
+			`Unexpected installer filename (expected Future_<version>_x64-setup.exe): ${installerName}`,
 		);
 	if (match[1] !== options.version)
 		throw new Error(`Installer version ${match[1]} does not match --version ${options.version}`);

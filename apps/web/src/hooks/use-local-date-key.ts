@@ -1,4 +1,4 @@
-import { formatLocalDate } from "@surety/db/lib/date-utils";
+import { formatLocalDate } from "@future/db/lib/date-utils";
 import { useEffect, useState } from "react";
 
 /** Ms until the next local midnight from `now` (clamped ≥ 0). */

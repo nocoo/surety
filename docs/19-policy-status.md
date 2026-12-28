@@ -776,7 +776,7 @@ L2 HTTP 套件 `bun run test:l2:http` 走一遍 terminate + planned-surrender �
 
 **Risks & Rollback**
 
-- 风险：`isObsoletedByTermination` 的 import 路径错（应从 `@surety/db/types`）→ typecheck 会拦
+- 风险：`isObsoletedByTermination` 的 import 路径错（应从 `@future/db/types`）→ typecheck 会拦
 - 回滚：`git revert`，DB 数据未变，仅展示层回退
 
 ### Commit 8 — `feat(ui): timeline filters future events in terminated state; planned-surrender milestone`

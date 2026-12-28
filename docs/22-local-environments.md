@@ -14,7 +14,7 @@ Playwright Chromium. No Cloudflare credentials are needed for Demo or E2E.
 bun run dev                         # interactive; saved choice, otherwise Demo
 bun run dev --mode demo              # explicit initial choice overrides preference
 bun run dev --mode e2e               # interactive E2E, freely switchable
-bun run dev --mode prod              # real API; requires SURETY_DEV_API_TOKEN
+bun run dev --mode prod              # real API; requires FUTURE_DEV_API_TOKEN
 bun run build
 bun run dev:built --mode demo        # same local capability with built SPA
 bun run demo:reset                   # stop launcher first; deletes owned Demo only
@@ -47,8 +47,8 @@ Demo. The test suite also exercises an independent persistent Demo namespace.
 
 | Mode | Backend and identity                                                     | Lifetime                                                                  |
 | ---- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
-| Demo | Real local Worker/D1/R2; RS256 fixture issuer                            | `.surety-local/demo`; CRUD survives restart; explicit reset               |
-| E2E  | Same Worker/API/auth/repositories/migrations; unique RSA issuer audience | `.surety-local/runs/<uuid>`; removed on accepted exit or orderly shutdown |
+| Demo | Real local Worker/D1/R2; RS256 fixture issuer                            | `.future-local/demo`; CRUD survives restart; explicit reset               |
+| E2E  | Same Worker/API/auth/repositories/migrations; unique RSA issuer audience | `.future-local/runs/<uuid>`; removed on accepted exit or orderly shutdown |
 | Prod | Fixed `https://surety-api.hexly.ai`; real server-side Bearer token       | Real deployed data; never provisioned or reset by these tools             |
 
 The local gateway validates Host and Origin. It creates opaque, immutable
@@ -67,7 +67,7 @@ sets NODE_ENV=test, and disables Wrangler dotenv loading. Direct HTTP tests
 reject non-loopback targets. Tests use dynamic ports and independent stores;
 Playwright serializes mutations within a run. CI hides the control.
 
-Manual startup resolves explicit mode, valid `surety:environment-mode`, then
+Manual startup resolves explicit mode, valid `future:environment-mode`, then
 Demo. An automated launch always wins. A tab stores its current session in
 sessionStorage; a different tab never hot-switches because localStorage changed.
 Cancelling a settings draft confirmation leaves mode, preference and instance
@@ -150,7 +150,7 @@ Category/status labels and chart colors are provided by the real UI.
 
 Executed: build, strict lint/types, coverage, real HTTP and browser suites,
 isolation/switching verification, route-level unit tests and CLI tests. Exact
-run counts and evidence paths are recorded in the workflow Surety record.
+run counts and evidence paths are recorded in the workflow Future record.
 Captured does not mean visually reviewed; the matrix distinguishes them.
 
 Production was not accessed or changed. Real Access login/MFA, external provider

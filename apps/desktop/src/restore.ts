@@ -13,12 +13,17 @@ const STAGING_DIR = ".restore-staging";
 const COMPLETE_MARKER = ".complete";
 const REQUIRED_TABLES = ["members", "policies", "attachments", "settings"] as const;
 const OLD_DATA_ITEMS = [
+	"future.sqlite",
+	"future.sqlite-wal",
+	"future.sqlite-shm",
 	"surety.sqlite",
 	"surety.sqlite-wal",
 	"surety.sqlite-shm",
 	"attachments",
 	"catalog.json",
 ] as const;
+export const LEGACY_BACKUP_APP = "surety";
+export const LEGACY_BACKUP_DATABASE = "surety.sqlite";
 const PRE_RESTORE_DIR = /^pre-restore-(\d{8}-\d{6})(?:_\d+)?$/;
 
 interface RestoreManifest {
@@ -62,6 +67,7 @@ function validateEntryName(name: string): void {
 	}
 	if (
 		name !== "manifest.json" &&
+		name !== "future.sqlite" &&
 		name !== "surety.sqlite" &&
 		name !== "catalog.json" &&
 		!name.startsWith("attachments/")
@@ -78,12 +84,13 @@ function parseManifest(text: string): RestoreManifest {
 	}
 	if (!value || typeof value !== "object") throw new Error("备份 manifest.json 格式无效");
 	const manifest = value as Partial<RestoreManifest>;
+	const isFuture = manifest.app === "future" && manifest.database === "future.sqlite";
+	const isLegacy = manifest.app === "surety" && manifest.database === "surety.sqlite";
 	if (
-		manifest.app !== "surety" ||
+		(!isFuture && !isLegacy) ||
 		manifest.formatVersion !== 1 ||
 		typeof manifest.version !== "string" ||
 		!manifest.version ||
-		manifest.database !== "surety.sqlite" ||
 		manifest.attachments !== "attachments/"
 	)
 		throw new Error("备份 manifest.json 不受支持或字段不完整");
@@ -150,13 +157,14 @@ export async function stageRestore(dataDir: string, zipPath: string): Promise<St
 		if (!manifestFile) throw new Error("备份缺少 manifest.json");
 		const manifestText = await manifestFile.text();
 		const manifest = parseManifest(manifestText);
-		const sqliteFile = files.get("surety.sqlite");
-		if (!sqliteFile) throw new Error("备份缺少 surety.sqlite");
+		const databaseEntry = manifest.app === "surety" ? LEGACY_BACKUP_DATABASE : "future.sqlite";
+		const sqliteFile = files.get(databaseEntry);
+		if (!sqliteFile) throw new Error(`备份缺少 ${databaseEntry}`);
 
 		await rm(staging, { recursive: true, force: true });
 		await mkdir(pending, { recursive: true });
 		await writeFile(join(pending, "manifest.json"), manifestText);
-		await writeFile(join(pending, "surety.sqlite"), new Uint8Array(await sqliteFile.arrayBuffer()));
+		await writeFile(join(pending, "future.sqlite"), new Uint8Array(await sqliteFile.arrayBuffer()));
 
 		const catalogFile = files.get("catalog.json");
 		if (catalogFile) {
@@ -185,7 +193,7 @@ export async function stageRestore(dataDir: string, zipPath: string): Promise<St
 		}
 		await mkdir(join(pending, "attachments"), { recursive: true });
 
-		await verifySqlite(join(pending, "surety.sqlite"));
+		await verifySqlite(join(pending, "future.sqlite"));
 		await writeFile(
 			join(pending, COMPLETE_MARKER),
 			JSON.stringify({
@@ -238,7 +246,7 @@ export async function applyPendingRestore(
 	const staging = join(root, STAGING_DIR);
 	if (!(await exists(staging))) return { applied: false };
 	if (!(await exists(join(staging, COMPLETE_MARKER)))) {
-		console.error("[surety-runtime] discarding incomplete restore staging");
+		console.error("[future-runtime] discarding incomplete restore staging");
 		await rm(staging, { recursive: true, force: true });
 		return { applied: false };
 	}
@@ -262,8 +270,8 @@ export async function applyPendingRestore(
 			movedOld.push(name);
 		}
 
-		await cp(join(staging, "surety.sqlite"), join(root, "surety.sqlite"));
-		placedNew.push("surety.sqlite");
+		await cp(join(staging, "future.sqlite"), join(root, "future.sqlite"));
+		placedNew.push("future.sqlite");
 		await cp(join(staging, "attachments"), join(root, "attachments"), { recursive: true });
 		placedNew.push("attachments");
 		await cp(join(staging, "catalog.json"), join(root, "catalog.json"));

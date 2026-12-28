@@ -3,8 +3,8 @@ import {
 	buildMemberCoverageData,
 	type PolicyForCoverage,
 	type SelectionType,
-} from "@surety/api/coverage-lookup";
-import { deriveDisplayStatus, type PolicyDbStatus } from "@surety/db/types";
+} from "@future/api/coverage-lookup";
+import { deriveDisplayStatus, type PolicyDbStatus } from "@future/db/types";
 import { Hono } from "hono";
 
 import type { AppEnv } from "../lib/types";

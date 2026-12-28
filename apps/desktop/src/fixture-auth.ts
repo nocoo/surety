@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 
 import { exportJWK, generateKeyPair, SignJWT } from "jose";
 
-export const FIXTURE_TEAM_DOMAIN = "surety-fixture.invalid";
+export const FIXTURE_TEAM_DOMAIN = "future-fixture.invalid";
 export const FIXTURE_ISSUER = `https://${FIXTURE_TEAM_DOMAIN}`;
 
 export interface FixtureAuth {

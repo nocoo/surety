@@ -254,7 +254,7 @@ export function DesktopBackupSettings() {
 			{!loading && error && (
 				<Notice variant="destructive" className="flex items-start gap-2">
 					<AlertTriangle className="h-4 w-4 shrink-0 mt-1" />
-					<p>无法读取本地数据信息，请确认正在使用最新版 Surety 桌面程序。</p>
+					<p>无法读取本地数据信息，请确认正在使用最新版 Future 桌面程序。</p>
 				</Notice>
 			)}
 
@@ -262,7 +262,7 @@ export function DesktopBackupSettings() {
 				<div className="space-y-4">
 					<div className="flex items-center justify-between gap-4 text-sm">
 						<span className="text-basalt-muted-foreground">应用版本</span>
-						<span className="font-medium">Surety v{info.version}</span>
+						<span className="font-medium">Future v{info.version}</span>
 					</div>
 
 					<div className="space-y-3 rounded-basalt-md border bg-basalt-muted/40 p-3">

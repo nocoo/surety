@@ -2,7 +2,7 @@
 
 ## Context
 
-Surety 的保单（policies）表有一个 `policyFilePath` 文本字段，但没有实际的文件上传功能。用户需要拖拽上传保单 PDF，附加到保单上，并在页面内直接预览。文件存储在 Cloudflare R2（私有桶），只能通过应用的认证链路访问。
+Future 的保单（policies）表有一个 `policyFilePath` 文本字段，但没有实际的文件上传功能。用户需要拖拽上传保单 PDF，附加到保单上，并在页面内直接预览。文件存储在 Cloudflare R2（私有桶），只能通过应用的认证链路访问。
 
 ## Architecture
 
@@ -16,7 +16,7 @@ Next.js API  /api/policies/[id]/attachments/*
 CF Worker  /r2/:key  (PUT / GET / DELETE)
     │  Bearer auth + X-Target-DB
     ▼
-R2 Bucket  surety (prod) / surety (local, via --env dev --local)
+R2 Bucket  future (prod) / future (local, via --env dev --local)
 ```
 
 **Key decisions:**
@@ -36,11 +36,11 @@ R2 Bucket  surety (prod) / surety (local, via --env dev --local)
 # worker/wrangler.toml (append)
 [[r2_buckets]]
 binding = "R2_PROD"
-bucket_name = "surety"
+bucket_name = "future"
 
 [[r2_buckets]]
 binding = "R2_TEST"
-bucket_name = "surety-test"
+bucket_name = "future-test"
 ```
 
 ### 1.2 Env type — 新增 R2
@@ -286,7 +286,7 @@ All L2 tests 使用 `wrangler dev --env dev --local`，R2 bucket 为本地模拟
 
 ### D1 Test Isolation
 
-- **R2 buckets**: `surety` (prod) / local emulator (dev, via `--env dev --local`)
+- **R2 buckets**: `future` (prod) / local emulator (dev, via `--env dev --local`)
 - Worker 通过 `X-Target-DB` header 路由到对应 bucket（与 D1 隔离模式一致）
 - L2 测试专用 test bucket
 

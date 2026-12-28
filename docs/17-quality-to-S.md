@@ -1,12 +1,12 @@
 # 质量体系升级到 S 级
 
 > 对标 [`zhe/docs/05-testing.md`](../../zhe/docs/05-testing.md) 的 6 维测试金字塔（L1/L2/L3/G1/G2/Worker）。
-> 起点：surety 当前在 L2 缺失、新代码无覆盖门槛、gitleaks 仅 pre-push 拦截。
+> 起点：future 当前在 L2 缺失、新代码无覆盖门槛、gitleaks 仅 pre-push 拦截。
 > 目标：所有新 app（`apps/web`、`apps/cli`、`apps/worker`）纳入硬门禁，L2 通过 Hono test client 重建。
 
 ## 现状对比要点
 
-| 维度        | zhe                           | surety                          | 差距                  |
+| 维度        | zhe                           | future                          | 差距                  |
 | ----------- | ----------------------------- | ------------------------------- | --------------------- |
 | L1 覆盖范围 | 全代码库                      | 仅 web_legacy                   | ❗ 新 apps 在门槛之外 |
 | L1 覆盖维度 | 4 维（语句/分支/函数/行）     | 1 维（行）                      | ❗ 缺分支/函数门槛    |

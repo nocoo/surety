@@ -69,7 +69,7 @@ export function DesktopEmptyDashboard() {
 					</div>
 					<div>
 						<h2 id="desktop-start-title" className="font-display text-xl font-semibold">
-							三步开始使用 Surety
+							三步开始使用 Future
 						</h2>
 						<p className="mt-1 max-w-2xl text-sm text-basalt-muted-foreground">
 							这是属于你的空白本地资料库。数据只保存在本机；也可以随时在 “系统设置 →

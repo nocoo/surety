@@ -24,23 +24,23 @@ const MAX_RESTORE_RESTARTS: u32 = 3;
 const LOG_MAX_BYTES: u64 = 5 * 1024 * 1024;
 const ERROR_SCRIPT: &str = r#"(function () {
 	var message = __MSG__;
-	if (window.__suretyShowError) {
-		window.__suretyShowError(message);
+	if (window.__futureShowError) {
+		window.__futureShowError(message);
 		return;
 	}
-	var old = document.getElementById("surety-fatal-error");
+	var old = document.getElementById("future-fatal-error");
 	if (old) old.remove();
 	var box = document.createElement("div");
-	box.id = "surety-fatal-error";
+	box.id = "future-fatal-error";
 	box.style.cssText = "position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:32px;background:#f4f7f5;color:#1f2a24;font:15px/1.7 'Segoe UI','Microsoft YaHei',sans-serif;text-align:center;white-space:pre-wrap";
-	box.textContent = "Surety 遇到问题\n\n" + message + "\n\n请关闭窗口后重新打开 Surety。";
+	box.textContent = "Future 遇到问题\n\n" + message + "\n\n请关闭窗口后重新打开 Future。";
 	document.body.appendChild(box);
 })();"#;
 const RESTORE_SCRIPT: &str = r#"(function () {
-	var old = document.getElementById("surety-restore-overlay");
+	var old = document.getElementById("future-restore-overlay");
 	if (old) old.remove();
 	var box = document.createElement("div");
-	box.id = "surety-restore-overlay";
+	box.id = "future-restore-overlay";
 	box.style.cssText = "position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:32px;background:rgba(244,247,245,.96);color:#1f2a24;font:15px/1.7 'Segoe UI','Microsoft YaHei',sans-serif;text-align:center;";
 	box.textContent = "正在恢复备份，请稍候…";
 	document.body.appendChild(box);
@@ -80,10 +80,10 @@ fn log(handle: &AppHandle, message: &str) {
 		.map(|duration| duration.as_millis())
 		.unwrap_or_default();
 	let line = format!("unix_ms={millis} {message}");
-	eprintln!("[surety-desktop] {line}");
+	eprintln!("[future-desktop] {line}");
 	if let Ok(dir) = handle.path().app_log_dir() {
 		let _ = std::fs::create_dir_all(&dir);
-		let path = dir.join("surety-shell.log");
+		let path = dir.join("future-shell.log");
 		if let Ok(mut file) = OpenOptions::new().create(true).append(true).open(path) {
 			let _ = writeln!(file, "{line}");
 		}
@@ -93,12 +93,12 @@ fn log(handle: &AppHandle, message: &str) {
 fn rotate_log(handle: &AppHandle) {
 	if let Ok(dir) = handle.path().app_log_dir() {
 		let _ = std::fs::create_dir_all(&dir);
-		let path = dir.join("surety-shell.log");
+		let path = dir.join("future-shell.log");
 		let too_large = std::fs::metadata(&path)
 			.map(|metadata| metadata.len() > LOG_MAX_BYTES)
 			.unwrap_or(false);
 		if too_large {
-			let _ = std::fs::rename(&path, dir.join("surety-shell.log.1"));
+			let _ = std::fs::rename(&path, dir.join("future-shell.log.1"));
 		}
 	}
 }
@@ -153,12 +153,20 @@ fn resolve_web_root(app: &tauri::App) -> Result<PathBuf, String> {
 	))
 }
 
+fn env_data_dir(name: &str) -> Option<PathBuf> {
+	std::env::var(name)
+		.ok()
+		.map(|value| value.trim().to_owned())
+		.filter(|value| !value.is_empty())
+		.map(PathBuf::from)
+}
+
 fn resolve_data_dir(app: &tauri::App) -> Result<PathBuf, String> {
-	if let Ok(value) = std::env::var("SURETY_DESKTOP_DATA_DIR") {
-		let value = value.trim();
-		if !value.is_empty() {
-			return Ok(PathBuf::from(value));
-		}
+	if let Some(dir) = env_data_dir("FUTURE_DESKTOP_DATA_DIR") {
+		return Ok(dir);
+	}
+	if let Some(dir) = env_data_dir("SURETY_DESKTOP_DATA_DIR") {
+		return Ok(dir);
 	}
 	app.path()
 		.app_local_data_dir()
@@ -166,10 +174,81 @@ fn resolve_data_dir(app: &tauri::App) -> Result<PathBuf, String> {
 		.map_err(|error| format!("cannot resolve app data directory: {error}"))
 }
 
-fn needs_onboarding(data_dir: &Path) -> bool {
-	["surety.sqlite", "catalog.json", "setup.json"]
+fn has_workspace_data(data_dir: &Path) -> bool {
+	["future.sqlite", "surety.sqlite", "catalog.json", "setup.json"]
 		.iter()
-		.all(|name| !data_dir.join(name).exists())
+		.any(|name| data_dir.join(name).exists())
+}
+
+fn legacy_data_dir(app: &tauri::App) -> Option<PathBuf> {
+	let local = app.path().local_data_dir().ok()?;
+	let legacy = local.join("ai.hexly.surety").join("data");
+	if legacy.is_dir() && has_workspace_data(&legacy) {
+		Some(legacy)
+	} else {
+		None
+	}
+}
+
+fn copy_dir_recursive(from: &Path, to: &Path) -> std::io::Result<()> {
+	std::fs::create_dir_all(to)?;
+	for entry in std::fs::read_dir(from)? {
+		let entry = entry?;
+		let source = entry.path();
+		let target = to.join(entry.file_name());
+		if entry.file_type()?.is_dir() {
+			copy_dir_recursive(&source, &target)?;
+		} else {
+			std::fs::copy(&source, &target)?;
+		}
+	}
+	Ok(())
+}
+
+/// Copies a pre-rename Surety data directory into the Future location on first
+/// launch. The legacy directory is left untouched so the old app still works.
+fn migrate_legacy_data_dir(app: &tauri::App, data_dir: &Path) -> Result<bool, String> {
+	if has_workspace_data(data_dir) {
+		return Ok(false);
+	}
+	if env_data_dir("FUTURE_DESKTOP_DATA_DIR").is_some() || env_data_dir("SURETY_DESKTOP_DATA_DIR").is_some() {
+		return Ok(false);
+	}
+	let Some(legacy) = legacy_data_dir(app) else {
+		return Ok(false);
+	};
+	copy_dir_recursive(&legacy, data_dir).map_err(|error| {
+		format!(
+			"无法把旧版数据从 {} 迁移到 {}: {error}",
+			legacy.display(),
+			data_dir.display()
+		)
+	})?;
+	let marker = data_dir.join(".migrated-from-surety");
+	let _ = std::fs::write(
+		&marker,
+		format!(
+			"migrated_from={}\nmigrated_at={}\n",
+			legacy.display(),
+			SystemTime::now()
+				.duration_since(UNIX_EPOCH)
+				.map(|duration| duration.as_millis())
+				.unwrap_or_default()
+		),
+	);
+	log(
+		app.handle(),
+		&format!(
+			"migrated legacy data directory {} -> {}",
+			legacy.display(),
+			data_dir.display()
+		),
+	);
+	Ok(true)
+}
+
+fn needs_onboarding(data_dir: &Path) -> bool {
+	!has_workspace_data(data_dir)
 }
 
 fn setup_choice(data_dir: &Path) -> Option<String> {
@@ -402,7 +481,11 @@ fn show_dialog(handle: &AppHandle, title: &str, message: &str, kind: MessageDial
 
 async fn check_update(handle: &AppHandle) -> Result<Option<Update>, String> {
 	let mut builder = handle.updater_builder();
-	if let Ok(endpoint) = std::env::var("SURETY_UPDATE_ENDPOINT") {
+	let endpoint_override = std::env::var("FUTURE_UPDATE_ENDPOINT")
+		.ok()
+		.filter(|value| !value.trim().is_empty())
+		.or_else(|| std::env::var("SURETY_UPDATE_ENDPOINT").ok().filter(|value| !value.trim().is_empty()));
+	if let Some(endpoint) = endpoint_override {
 		let endpoint = endpoint.trim();
 		if !endpoint.is_empty() {
 			let url = Url::parse(endpoint).map_err(|error| format!("更新地址无效: {error}"))?;
@@ -595,7 +678,7 @@ fn apply_autostart(handle: &AppHandle, target: bool) -> (Result<(), String>, boo
 }
 
 fn create_tray(app: &tauri::App) -> tauri::Result<()> {
-	let show = MenuItemBuilder::with_id("tray-show", "显示 Surety").build(app)?;
+	let show = MenuItemBuilder::with_id("tray-show", "显示 Future").build(app)?;
 	let open_data = MenuItemBuilder::with_id("tray-open-data", "打开数据目录").build(app)?;
 	let open_logs = MenuItemBuilder::with_id("tray-open-logs", "打开日志目录").build(app)?;
 	let check_update_item = MenuItemBuilder::with_id("tray-check-update", "检查更新…").build(app)?;
@@ -608,7 +691,7 @@ fn create_tray(app: &tauri::App) -> tauri::Result<()> {
 		autostart_enabled,
 		None::<&str>,
 	)?;
-	let quit = MenuItemBuilder::with_id("tray-quit", "退出 Surety").build(app)?;
+	let quit = MenuItemBuilder::with_id("tray-quit", "退出 Future").build(app)?;
 	let menu = MenuBuilder::new(app)
 		.item(&show)
 		.item(&open_data)
@@ -620,8 +703,8 @@ fn create_tray(app: &tauri::App) -> tauri::Result<()> {
 		.build()?;
 
 	let autostart_item = autostart.clone();
-	let mut tray = TrayIconBuilder::with_id("surety-tray")
-		.tooltip("Surety — 家庭保单管理")
+	let mut tray = TrayIconBuilder::with_id("future-tray")
+		.tooltip("Future — 家庭保障与资产台账")
 		.menu(&menu)
 		.show_menu_on_left_click(false)
 		.on_menu_event(move |handle, event| match event.id().as_ref() {
@@ -674,7 +757,7 @@ fn create_tray(app: &tauri::App) -> tauri::Result<()> {
 
 fn create_main_window(app: &tauri::App) -> Result<WebviewWindow, tauri::Error> {
 	WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
-		.title("Surety")
+		.title("Future")
 		.inner_size(1280.0, 800.0)
 		.min_inner_size(960.0, 640.0)
 		.center()
@@ -706,7 +789,7 @@ fn launch_runtime(handle: &AppHandle, paths: &RuntimePaths) -> Result<(), String
 	}
 	let (mut rx, child) = handle
 		.shell()
-		.sidecar("surety-runtime")
+		.sidecar("future-runtime")
 		.map_err(|error| format!("无法定位本地服务组件: {error}"))?
 		.args(args)
 		.spawn()
@@ -808,7 +891,7 @@ fn launch_runtime(handle: &AppHandle, paths: &RuntimePaths) -> Result<(), String
 							);
 							show_error(
 								&event_handle,
-								"本地服务连续多次请求重启，已停止自动恢复。请检查日志并重新打开 Surety。",
+								"本地服务连续多次请求重启，已停止自动恢复。请检查日志并重新打开 Future。",
 							);
 							break;
 						}
@@ -869,7 +952,7 @@ fn start_ready_timeout(handle: &AppHandle, generation: u64) {
 		log(&handle, "startup timed out waiting for runtime ready line");
 		show_error(
 			&handle,
-			"启动超时：本地服务 20 秒内没有就绪。\n请关闭窗口后重新打开 Surety；若问题持续，请检查日志文件。",
+			"启动超时：本地服务 20 秒内没有就绪。\n请关闭窗口后重新打开 Future；若问题持续，请检查日志文件。",
 		);
 	});
 }
@@ -882,7 +965,7 @@ fn run() {
 		}))
 		.plugin(
 			tauri_plugin_autostart::Builder::new()
-				.app_name("Surety")
+				.app_name("Future")
 				.build(),
 		)
 		.plugin(tauri_plugin_dialog::init())
@@ -891,7 +974,7 @@ fn run() {
 		.invoke_handler(tauri::generate_handler![get_setup_state, complete_setup])
 		.setup(|app| {
 			rotate_log(app.handle());
-			log(app.handle(), "starting Surety desktop shell");
+			log(app.handle(), "starting Future desktop shell");
 
 			let _window = create_main_window(app)?;
 			let handle = app.handle().clone();
@@ -919,6 +1002,13 @@ fn run() {
 					&format!("无法创建本地数据目录 {}: {error}", data_dir.display()),
 				);
 				return Ok(());
+			}
+			match migrate_legacy_data_dir(app, &data_dir) {
+				Ok(_) => {}
+				Err(message) => {
+					fail_startup(&handle, &message);
+					return Ok(());
+				}
 			}
 
 			let web_root = match resolve_web_root(app) {
@@ -961,7 +1051,7 @@ fn run() {
 			Ok(())
 		})
 		.build(tauri::generate_context!())
-		.expect("error while building Surety desktop shell");
+		.expect("error while building Future desktop shell");
 
 	app.run(|app_handle, event| match event {
 		RunEvent::ExitRequested { api, .. } => {

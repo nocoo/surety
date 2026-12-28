@@ -64,7 +64,7 @@ function AppFrameInner({ children }: AppFrameProps) {
 				<AppSkipLink href="#main-content">跳至主要内容</AppSkipLink>
 
 				{!isMobile && (
-					<SidebarProvider storageKey="surety:sidebar-collapsed">
+					<SidebarProvider storageKey="future:sidebar-collapsed">
 						<Sidebar ariaLabel="主导航" />
 					</SidebarProvider>
 				)}
@@ -76,7 +76,7 @@ function AppFrameInner({ children }: AppFrameProps) {
 						onOpenChange={setMobileOpen}
 						returnFocusRef={menuButton}
 						title="导航菜单"
-						description="浏览 Surety 的主要页面"
+						description="浏览 Future 的主要页面"
 					>
 						<Sidebar
 							ariaLabel="主导航抽屉"
@@ -108,7 +108,7 @@ function AppFrameInner({ children }: AppFrameProps) {
 								{desktop ? (
 									<ProjectLinks github="nocoo/surety" />
 								) : (
-									<ProjectLinks github="nocoo/surety" hexly="surety" name="Surety" />
+									<ProjectLinks github="nocoo/surety" hexly="future" name="Future" />
 								)}
 								<ThemeToggle
 									labels={{

@@ -5,17 +5,17 @@
 		return document.getElementById(id);
 	}
 
-	window.__suretyShowError = function (message) {
+	window.__futureShowError = function (message) {
 		var status = byId("status");
 		var detail = byId("detail");
 		var setup = byId("setup");
 		document.body.classList.remove("is-setup", "is-preparing");
 		if (setup) setup.hidden = true;
-		if (status) status.textContent = "无法启动 Surety";
+		if (status) status.textContent = "无法启动 Future";
 		if (detail) {
 			detail.textContent =
 				String(message || "未知错误") +
-				"\n\n请关闭窗口后重新打开 Surety；若问题持续，请检查日志文件。";
+				"\n\n请关闭窗口后重新打开 Future；若问题持续，请检查日志文件。";
 		}
 		document.body.classList.add("is-error");
 	};
@@ -87,7 +87,7 @@
 			var state = await tauri.core.invoke("get_setup_state");
 			if (state && state.needsSetup) showSetup();
 		} catch (error) {
-			console.error("[surety] failed to query setup state", error);
+			console.error("[future] failed to query setup state", error);
 		}
 	}
 

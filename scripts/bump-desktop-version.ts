@@ -90,7 +90,7 @@ const updates: Array<{ path: string; update: (text: string) => string }> = [
 			let updated = 0;
 			for (let index = 1; index < blocks.length; index += 2) {
 				const body = blocks[index + 1] ?? "";
-				if (!/^name\s*=\s*"surety-desktop"/m.test(body)) continue;
+				if (!/^name\s*=\s*"future-desktop"/m.test(body)) continue;
 				blocks[index + 1] = replaceOnce(
 					"apps/desktop/src-tauri/Cargo.lock",
 					body,
@@ -101,7 +101,7 @@ const updates: Array<{ path: string; update: (text: string) => string }> = [
 			}
 			if (updated !== 1)
 				throw new Error(
-					`Expected exactly one surety-desktop package in Cargo.lock, found ${updated}`,
+					`Expected exactly one future-desktop package in Cargo.lock, found ${updated}`,
 				);
 			return blocks.join("");
 		},

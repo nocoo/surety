@@ -13,15 +13,15 @@ import {
 const INFO: DesktopBackupInfo = {
 	desktop: true,
 	version: "2.3.18",
-	dataDir: "C:\\Users\\example\\AppData\\Local\\ai.hexly.surety\\data",
-	databasePath: "C:\\Users\\example\\AppData\\Local\\ai.hexly.surety\\data\\surety.sqlite",
-	attachmentsDir: "C:\\Users\\example\\AppData\\Local\\ai.hexly.surety\\data\\attachments",
-	backupsDir: "C:\\Users\\example\\AppData\\Local\\ai.hexly.surety\\data\\backups",
-	logsDir: "C:\\Users\\example\\AppData\\Local\\ai.hexly.surety\\data\\logs",
+	dataDir: "C:\\Users\\example\\AppData\\Local\\ai.hexly.future\\data",
+	databasePath: "C:\\Users\\example\\AppData\\Local\\ai.hexly.future\\data\\future.sqlite",
+	attachmentsDir: "C:\\Users\\example\\AppData\\Local\\ai.hexly.future\\data\\attachments",
+	backupsDir: "C:\\Users\\example\\AppData\\Local\\ai.hexly.future\\data\\backups",
+	logsDir: "C:\\Users\\example\\AppData\\Local\\ai.hexly.future\\data\\logs",
 	backup: {
 		automaticRetention: 7,
 		manualRetention: 5,
-		automaticSnapshots: ["surety-2026-12-28.sqlite", "surety-2026-12-27.sqlite"],
+		automaticSnapshots: ["future-2026-12-28.sqlite", "future-2026-12-27.sqlite"],
 	},
 };
 
@@ -53,13 +53,13 @@ describe("fetchDesktopBackupInfo", () => {
 			Response.json({
 				...INFO,
 				backup: {
-					automaticSnapshots: ["surety-2026-12-28.sqlite", 42, null],
+					automaticSnapshots: ["future-2026-12-28.sqlite", 42, null],
 				},
 			}),
 		);
 		expect(info.backup.automaticRetention).toBe(7);
 		expect(info.backup.manualRetention).toBe(5);
-		expect(info.backup.automaticSnapshots).toEqual(["surety-2026-12-28.sqlite"]);
+		expect(info.backup.automaticSnapshots).toEqual(["future-2026-12-28.sqlite"]);
 	});
 
 	it("uses the same-origin backup download endpoint", () => {
@@ -69,7 +69,7 @@ describe("fetchDesktopBackupInfo", () => {
 
 describe("validateRestoreFile", () => {
 	const zipFile = (overrides: Partial<{ name: string; type: string; size: number }> = {}) => ({
-		name: "Surety-backup-20261228-120000.zip",
+		name: "Future-backup-20261228-120000.zip",
 		type: "application/zip",
 		size: 1024,
 		...overrides,

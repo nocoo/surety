@@ -1,4 +1,4 @@
-# Surety brand assets
+# Future brand assets
 
 A watchful amber lion pauses beside one small multicolored butterfly. Connected honey and umber facets replace the historical tiger; a complete natural mane stays clear of the rounded frame.
 
@@ -28,7 +28,7 @@ The smallest protected-feature clearance is **145.5 px** against the actual 23% 
 
 The presentation uses **Amber fan relief**, with base `#9b865c`, light `#d1c49b`, shade `#625235`, and motif `#43351e`. Product UI colors remain independent. [source.json](source.json) records exact master hashes and the prior source identity.
 
-- [Individual before/after page](https://hexly.ai/logos/surety)
-- [Complete generation and finishing archive](https://github.com/nocoo/hexly.ai/tree/main/artwork/logo-family/surety/2026-09-07-01)
-- [Local static review](https://index.dev.hexly.ai/artwork/logo-family/surety/2026-09-07-01/review.html)
+- [Individual before/after page](https://hexly.ai/logos/future)
+- [Complete generation and finishing archive](https://github.com/nocoo/hexly.ai/tree/main/artwork/logo-family/future/2026-09-07-01)
+- [Local static review](https://index.dev.hexly.ai/artwork/logo-family/future/2026-09-07-01/review.html)
 - [Shared usage SOP](https://github.com/nocoo/hexly.ai/blob/main/docs/07-logo-usage-sop.md)

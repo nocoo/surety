@@ -14,7 +14,7 @@ $ErrorActionPreference = "Stop"
 
 if ([string]::IsNullOrWhiteSpace($InstallDir)) {
 	$tempBase = if ($env:RUNNER_TEMP) { $env:RUNNER_TEMP } else { [IO.Path]::GetTempPath() }
-	$InstallDir = Join-Path $tempBase "surety-smoke"
+	$InstallDir = Join-Path $tempBase "future-smoke"
 }
 
 if (-not (Test-Path -LiteralPath $InstallerPath -PathType Leaf)) {
@@ -23,8 +23,8 @@ if (-not (Test-Path -LiteralPath $InstallerPath -PathType Leaf)) {
 $installer = (Resolve-Path -LiteralPath $InstallerPath).Path
 
 $name = Split-Path -Leaf $installer
-if ($name -notmatch '^Surety_(?<version>[^_]+)_x64-setup\.exe$') {
-	throw "Unexpected installer name (expected Surety_<version>_x64-setup.exe): $name"
+if ($name -notmatch '^Future_(?<version>[^_]+)_x64-setup\.exe$') {
+	throw "Unexpected installer name (expected Future_<version>_x64-setup.exe): $name"
 }
 $expectedVersion = $Matches["version"]
 Write-Host "Installer: $installer (version $expectedVersion)"
@@ -70,8 +70,8 @@ if ($PSCmdlet.ShouldProcess($installer, "Silent install to $installRoot")) {
 }
 
 $expectedFiles = @(
-	"surety-desktop.exe",
-	"surety-runtime.exe",
+	"future-desktop.exe",
+	"future-runtime.exe",
 	"static\index.html",
 	"uninstall.exe"
 )
@@ -98,11 +98,11 @@ if ($PSCmdlet.ShouldProcess($uninstaller, "Silent uninstall from $installRoot"))
 
 # NSIS uninstallers can relaunch themselves from %TEMP% and return before deletion finishes.
 $deadline = (Get-Date).AddSeconds(30)
-while ((Test-Path -LiteralPath (Join-Path $installRoot "surety-desktop.exe")) -and (Get-Date) -lt $deadline) {
+while ((Test-Path -LiteralPath (Join-Path $installRoot "future-desktop.exe")) -and (Get-Date) -lt $deadline) {
 	Start-Sleep -Milliseconds 250
 }
-if (Test-Path -LiteralPath (Join-Path $installRoot "surety-desktop.exe")) {
-	throw "Uninstall did not remove surety-desktop.exe within 30 seconds"
+if (Test-Path -LiteralPath (Join-Path $installRoot "future-desktop.exe")) {
+	throw "Uninstall did not remove future-desktop.exe within 30 seconds"
 }
 
 # Only the verified temp-root directory is cleaned here. User app data is not passed

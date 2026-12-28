@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 
-import type { PolicyStatus } from "@surety/db/types";
+import type { PolicyStatus } from "@future/db/types";
 
 import { renderPolicyStatusBadges, statusConfig, statusStripeClass } from "@/lib/constants/policy";
 

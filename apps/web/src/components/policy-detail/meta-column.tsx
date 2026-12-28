@@ -27,8 +27,8 @@ import {
 	RotateCcw,
 	ShieldCheck,
 } from "@nocoo/basalt/icons";
-import { formatCurrency } from "@surety/api/lib/format";
-import { formatDateWithDays } from "@surety/db/lib/date-utils";
+import { formatCurrency } from "@future/api/lib/format";
+import { formatDateWithDays } from "@future/db/lib/date-utils";
 import { useState } from "react";
 
 import { AttachmentSection } from "@/components/attachments/attachment-section";

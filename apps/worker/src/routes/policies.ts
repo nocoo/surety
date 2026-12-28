@@ -3,15 +3,15 @@ import {
 	MAX_ATTACHMENTS_PER_POLICY,
 	validateFile,
 	validateMagicBytes,
-} from "@surety/api/lib/attachment-validation";
+} from "@future/api/lib/attachment-validation";
 import {
 	endOfYearInTimeZone,
 	formatLocalDate,
 	parseLocalDate,
 	todayInTimeZone,
-} from "@surety/db/lib/date-utils";
-import { generatePaymentRecords } from "@surety/db/lib/generate-payments";
-import { deriveDisplayStatus, type PolicyDbStatus } from "@surety/db/types";
+} from "@future/db/lib/date-utils";
+import { generatePaymentRecords } from "@future/db/lib/generate-payments";
+import { deriveDisplayStatus, type PolicyDbStatus } from "@future/db/types";
 import { Hono } from "hono";
 
 import type { AppEnv } from "../lib/types";

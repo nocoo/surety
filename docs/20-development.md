@@ -8,18 +8,18 @@
 
 成员、资产、保单和就诊记录没有按登录邮箱分区；一个实例服务一组共享的家庭资料。Cloudflare Access 控制哪些人能进入该实例，API token 允许脚本访问同一组数据。
 
-浏览器使用 `surety.hexly.ai`，Worker 验证 Access JWT。`surety login` 在浏览器里打开 `/api/auth/cli`，通过 loopback 回调保存 token。数据命令使用 `surety-api.hexly.ai`，由 Bearer token 验证。铸造、列出或撤销 token 需要交互登录身份；设置页尚无 token 管理界面。
+浏览器使用 `surety.hexly.ai`，Worker 验证 Access JWT。`future login` 在浏览器里打开 `/api/auth/cli`，通过 loopback 回调保存 token。数据命令使用 `surety-api.hexly.ai`，由 Bearer token 验证。铸造、列出或撤销 token 需要交互登录身份；设置页尚无 token 管理界面。
 
 | 配置                                                | 作用                                 |
 | --------------------------------------------------- | ------------------------------------ |
 | Worker 的 `CF_ACCESS_TEAM_DOMAIN` / `CF_ACCESS_AUD` | Access JWT 的 issuer / audience 配置 |
-| CLI 的 `SURETY_LOGIN_URL` 或 `login --login-url`    | Access 保护的登录入口                |
-| CLI 的 `SURETY_API_URL` 或 `login --api-url`        | 接受 Bearer token 的数据 API         |
-| CLI 的 `SURETY_API_TOKEN`                           | 覆盖保存的 token                     |
+| CLI 的 `FUTURE_LOGIN_URL` 或 `login --login-url`    | Access 保护的登录入口                |
+| CLI 的 `FUTURE_API_URL` 或 `login --api-url`        | 接受 Bearer token 的数据 API         |
+| CLI 的 `FUTURE_API_TOKEN`                           | 覆盖保存的 token                     |
 
 Worker 的 `access-auth.ts` 当前将 `surety-api.hexly.ai` 写在机器访问域名判断中；自定义域名需要一起适配这个判断和 Cloudflare Access 边缘策略，仅修改 CLI 地址不够。浏览器的状态变更请求还要通过同源检查。
 
-CLI 配置位于 `~/.config/surety/config.json`；当前源码依赖的 `@nocoo/base-cli` 在 `SURETY_CLI_DEV=1` 或 `true` 时选择同目录 `config.dev.json`，不会自动切换 API 地址。`logout` 当前通过合并写入保存配置，删除内存字段后可能仍保留旧 token；需要撤销凭据时，通过已登录浏览器调用 token 撤销 API，并从本地配置移除相应字段。不要把该命令的成功输出当作服务端撤销确认。
+CLI 配置位于 `~/.config/future/config.json`；当前源码依赖的 `@nocoo/base-cli` 在 `FUTURE_CLI_DEV=1` 或 `true` 时选择同目录 `config.dev.json`，不会自动切换 API 地址。`logout` 当前通过合并写入保存配置，删除内存字段后可能仍保留旧 token；需要撤销凭据时，通过已登录浏览器调用 token 撤销 API，并从本地配置移除相应字段。不要把该命令的成功输出当作服务端撤销确认。
 
 ## Local development and verification
 
@@ -27,7 +27,7 @@ See [local environments](22-local-environments.md) for the maintained startup,
 reset, test, screenshot, auth and storage commands. `bun run dev` starts the
 local launcher on 7012 and defaults to persistent synthetic Demo, unless an
 explicit or saved interactive selection chooses E2E/Prod. Production requires
-`SURETY_DEV_API_TOKEN` and explicit selection; it is never an automated target.
+`FUTURE_DEV_API_TOKEN` and explicit selection; it is never an automated target.
 
 `bun run test:l2:http` and `bun run test:e2e:browser` use
 `scripts/run-local-tests.ts`, dynamic ports, fresh owned native D1/R2 and signed

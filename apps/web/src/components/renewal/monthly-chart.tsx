@@ -1,5 +1,5 @@
 import { CalendarDays } from "@nocoo/basalt/icons";
-import type { MonthlyRenewal } from "@surety/api/renewal-calendar";
+import type { MonthlyRenewal } from "@future/api/renewal-calendar";
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 import { ChartCard } from "@/components/charts";

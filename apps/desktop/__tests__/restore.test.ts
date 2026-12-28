@@ -91,7 +91,7 @@ function countMembers(databasePath: string): number {
 }
 
 beforeAll(async () => {
-	root = await mkdtemp(join(tmpdir(), "surety-desktop-restore-"));
+	root = await mkdtemp(join(tmpdir(), "future-desktop-restore-"));
 	dataDir = join(root, "data");
 	webRoot = join(root, "web");
 	await mkdir(webRoot, { recursive: true });
@@ -115,9 +115,9 @@ describe("desktop restore", () => {
 		await writeFile(initialBackupPath, initialBackupBytes);
 
 		const files = await new Bun.Archive(initialBackupBytes).files();
-		const sqlite = files.get("surety.sqlite");
+		const sqlite = files.get("future.sqlite");
 		expect(sqlite).toBeDefined();
-		if (!sqlite) throw new Error("surety.sqlite missing");
+		if (!sqlite) throw new Error("future.sqlite missing");
 		backupSqliteBytes = new Uint8Array(await sqlite.arrayBuffer());
 		expect(backupSqliteBytes.byteLength).toBeGreaterThan(0);
 		expect(files.get("catalog.json")).toBeDefined();
@@ -134,32 +134,32 @@ describe("desktop restore", () => {
 		await runtime.close();
 
 		const beforeSnapshots = (await readdir(join(dataDir, "backups"))).filter((name) =>
-			/^surety-\d{4}-\d{2}-\d{2}\.sqlite$/.test(name),
+			/^future-\d{4}-\d{2}-\d{2}\.sqlite$/.test(name),
 		);
 		const staged = await stageRestore(dataDir, initialBackupPath);
 		expect(staged).toEqual({ version: DESKTOP_VERSION, attachments: backupAttachmentCount });
 		expect(await stat(join(dataDir, ".restore-staging")).then((info) => info.isDirectory())).toBe(
 			true,
 		);
-		expect(await countMembers(join(dataDir, "surety.sqlite"))).toBe(5);
+		expect(await countMembers(join(dataDir, "future.sqlite"))).toBe(5);
 
 		const applied = await applyPendingRestore(dataDir);
 		expect(applied.applied).toBe(true);
 		expect(applied.version).toBe(DESKTOP_VERSION);
 		expect(await stat(join(dataDir, ".restore-staging")).catch(() => null)).toBeNull();
-		expect(await countMembers(join(dataDir, "surety.sqlite"))).toBe(4);
+		expect(await countMembers(join(dataDir, "future.sqlite"))).toBe(4);
 		expect(await stat(join(dataDir, "attachments", "extra-note.txt")).catch(() => null)).toBeNull();
 		expect(await stat(join(dataDir, "catalog.json")).then((info) => info.isFile())).toBe(true);
 
 		const preDir = applied.preRestoreDir;
 		expect(preDir).toBeTruthy();
 		if (!preDir) throw new Error("pre-restore dir missing");
-		expect(await countMembers(join(preDir, "surety.sqlite"))).toBe(5);
+		expect(await countMembers(join(preDir, "future.sqlite"))).toBe(5);
 		expect(await Bun.file(join(preDir, "attachments", "extra-note.txt")).text()).toBe(
 			"old attachment",
 		);
 		const afterSnapshots = (await readdir(join(dataDir, "backups"))).filter((name) =>
-			/^surety-\d{4}-\d{2}-\d{2}\.sqlite$/.test(name),
+			/^future-\d{4}-\d{2}-\d{2}\.sqlite$/.test(name),
 		);
 		expect(afterSnapshots).toEqual(beforeSnapshots);
 
@@ -276,25 +276,25 @@ describe("desktop restore", () => {
 
 		const badManifest = await writeZip("bad-manifest.zip", {
 			"manifest.json": JSON.stringify({ ...manifest, app: "other" }),
-			"surety.sqlite": backupSqliteBytes,
+			"future.sqlite": backupSqliteBytes,
 		});
 		await expect(stageRestore(dataDir, badManifest)).rejects.toThrow(/manifest/);
 
 		const missingSqlite = await writeZip("missing-sqlite.zip", {
 			"manifest.json": manifestText,
 		});
-		await expect(stageRestore(dataDir, missingSqlite)).rejects.toThrow(/surety\.sqlite/);
+		await expect(stageRestore(dataDir, missingSqlite)).rejects.toThrow(/future\.sqlite/);
 
 		const unknownEntry = await writeZip("unknown-entry.zip", {
 			"manifest.json": manifestText,
-			"surety.sqlite": backupSqliteBytes,
+			"future.sqlite": backupSqliteBytes,
 			"evil.txt": "unexpected",
 		});
 		await expect(stageRestore(dataDir, unknownEntry)).rejects.toThrow(/未知条目/);
 
 		const badSqlite = await writeZip("bad-sqlite.zip", {
 			"manifest.json": manifestText,
-			"surety.sqlite": new Uint8Array([1, 2, 3, 4]),
+			"future.sqlite": new Uint8Array([1, 2, 3, 4]),
 		});
 		await expect(stageRestore(dataDir, badSqlite)).rejects.toThrow(/SQLite|数据库/);
 
@@ -305,12 +305,12 @@ describe("desktop restore", () => {
 
 		const staging = join(dataDir, ".restore-staging");
 		await mkdir(staging, { recursive: true });
-		await writeFile(join(staging, "surety.sqlite"), backupSqliteBytes);
-		const countBefore = countMembers(join(dataDir, "surety.sqlite"));
+		await writeFile(join(staging, "future.sqlite"), backupSqliteBytes);
+		const countBefore = countMembers(join(dataDir, "future.sqlite"));
 		const applied = await applyPendingRestore(dataDir);
 		expect(applied.applied).toBe(false);
 		expect(await stat(staging).catch(() => null)).toBeNull();
-		expect(countMembers(join(dataDir, "surety.sqlite"))).toBe(countBefore);
+		expect(countMembers(join(dataDir, "future.sqlite"))).toBe(countBefore);
 	});
 
 	test("retains only the newest pre-restore directories and ignores other backups", async () => {
@@ -324,15 +324,15 @@ describe("desktop restore", () => {
 		]) {
 			await mkdir(join(backupsDir, `pre-restore-${stamp}`), { recursive: true });
 		}
-		await writeFile(join(backupsDir, "surety-2026-01-01.sqlite"), "keep");
-		await writeFile(join(backupsDir, "Surety-backup-20260101-000000.zip"), "keep");
+		await writeFile(join(backupsDir, "future-2026-01-01.sqlite"), "keep");
+		await writeFile(join(backupsDir, "Future-backup-20260101-000000.zip"), "keep");
 		await prunePreRestoreBackups(retentionRoot);
 		const names = (await readdir(backupsDir)).sort();
 		expect(names.filter((name) => name.startsWith("pre-restore-"))).toEqual([
 			"pre-restore-20260103-000000",
 			"pre-restore-20260104-000000",
 		]);
-		expect(names).toContain("surety-2026-01-01.sqlite");
-		expect(names).toContain("Surety-backup-20260101-000000.zip");
+		expect(names).toContain("future-2026-01-01.sqlite");
+		expect(names).toContain("Future-backup-20260101-000000.zip");
 	});
 });

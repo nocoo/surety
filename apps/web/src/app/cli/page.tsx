@@ -90,9 +90,9 @@ export default function CliPage() {
 					description={
 						<>
 							<code className="rounded-basalt-xs bg-basalt-secondary px-1 py-1 text-xs">
-								@nocoo/surety
+								@nocoo/future
 							</code>{" "}
-							是 AI 助手与脚本访问 Surety 的命令行入口
+							是 AI 助手与脚本访问 Future 的命令行入口
 						</>
 					}
 				/>
@@ -113,38 +113,38 @@ export default function CliPage() {
 						<div>
 							<p className="mb-2 font-medium">1. 安装</p>
 							<pre className="overflow-x-auto rounded-basalt-md bg-basalt-background p-3 text-xs">
-								<code>bun add -g @nocoo/surety</code>
+								<code>bun add -g @nocoo/future</code>
 							</pre>
 							<p className="mt-1 text-xs text-basalt-muted-foreground">
 								或临时使用：
 								<code className="rounded-basalt-xs bg-basalt-background px-1">
-									bunx @nocoo/surety
+									bunx @nocoo/future
 								</code>
 							</p>
 						</div>
 						<div>
 							<p className="mb-2 font-medium">2. 登录（浏览器铸 token）</p>
 							<pre className="overflow-x-auto rounded-basalt-md bg-basalt-background p-3 text-xs">
-								<code>surety login</code>
+								<code>future login</code>
 							</pre>
 						</div>
 						<div>
 							<p className="mb-2 font-medium">3. 验证身份</p>
 							<pre className="overflow-x-auto rounded-basalt-md bg-basalt-background p-3 text-xs">
-								<code>surety whoami</code>
+								<code>future whoami</code>
 							</pre>
 						</div>
 						<div>
 							<p className="mb-2 font-medium">4. 业务命令</p>
 							<pre className="overflow-x-auto rounded-basalt-md bg-basalt-background p-3 text-xs">
-								<code>{`surety members list
-surety policies list
-surety --help`}</code>
+								<code>{`future members list
+future policies list
+future --help`}</code>
 							</pre>
 						</div>
 						<div className="flex flex-wrap gap-3 pt-2 text-xs">
 							<a
-								href="https://www.npmjs.com/package/@nocoo/surety"
+								href="https://www.npmjs.com/package/@nocoo/future"
 								target="_blank"
 								rel="noreferrer"
 								className="text-basalt-primary hover:underline"
@@ -185,7 +185,7 @@ surety --help`}</code>
 									</code>
 									：Cloudflare Access (Google OAuth) 保护的铸 token 入口；
 									<code className="rounded-basalt-xs bg-basalt-background px-1 text-basalt-foreground">
-										surety login
+										future login
 									</code>{" "}
 									走这里
 								</li>
@@ -200,16 +200,16 @@ surety --help`}</code>
 						<div>
 							<p className="font-medium">环境变量（可选覆盖）</p>
 							<pre className="mt-2 overflow-x-auto rounded-basalt-md bg-basalt-background p-3 text-xs">
-								<code>{`SURETY_LOGIN_URL=https://surety.hexly.ai
-SURETY_API_URL=https://surety-api.hexly.ai
-SURETY_API_TOKEN=sk_xxx   # 跳过 surety login 直接注入`}</code>
+								<code>{`FUTURE_LOGIN_URL=https://surety.hexly.ai
+FUTURE_API_URL=https://surety-api.hexly.ai
+FUTURE_API_TOKEN=sk_xxx   # 跳过 future login 直接注入`}</code>
 							</pre>
 						</div>
 						<div>
 							<p className="font-medium">配置文件位置</p>
 							<p className="mt-1 text-basalt-muted-foreground">
 								<code className="rounded-basalt-xs bg-basalt-background px-1 text-basalt-foreground">
-									~/.config/surety/config.json
+									~/.config/future/config.json
 								</code>{" "}
 								保存默认 API URL 与已铸的 token
 							</p>
@@ -249,7 +249,7 @@ SURETY_API_TOKEN=sk_xxx   # 跳过 surety login 直接注入`}</code>
 						<div className="rounded-basalt-md border border-dashed bg-basalt-background p-6 text-center text-sm text-basalt-muted-foreground">
 							暂无 token，请在终端运行{" "}
 							<code className="rounded-basalt-xs bg-basalt-secondary px-1 text-basalt-foreground">
-								surety login
+								future login
 							</code>{" "}
 							铸造首个 token
 						</div>
@@ -302,7 +302,7 @@ SURETY_API_TOKEN=sk_xxx   # 跳过 surety login 直接注入`}</code>
 					<p className="mt-4 text-xs text-basalt-muted-foreground">
 						新 token 通过{" "}
 						<code className="rounded-basalt-xs bg-basalt-background px-1 text-basalt-foreground">
-							surety login
+							future login
 						</code>{" "}
 						浏览器流自动铸造，本页面不提供创建按钮
 					</p>

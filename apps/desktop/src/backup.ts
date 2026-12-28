@@ -8,8 +8,8 @@ import { DESKTOP_VERSION } from "./version";
 export const AUTOMATIC_RETENTION = 7;
 export const MANUAL_RETENTION = 5;
 
-const AUTOMATIC_SNAPSHOT = /^surety-(\d{4}-\d{2}-\d{2})\.sqlite$/;
-const MANUAL_BACKUP = /^Surety-backup-\d{8}-\d{6}(?:_\d+)?\.zip$/;
+const AUTOMATIC_SNAPSHOT = /^(future|surety)-(\d{4}-\d{2}-\d{2})\.sqlite$/;
+const MANUAL_BACKUP = /^(?:Future|Surety)-backup-\d{8}-\d{6}(?:_\d+)?\.zip$/;
 
 function pad(value: number): string {
 	return String(value).padStart(2, "0");
@@ -73,9 +73,14 @@ export async function createAutomaticSnapshot(
 ): Promise<string | null> {
 	const backupsDir = join(dataDir, "backups");
 	await mkdir(backupsDir, { recursive: true });
-	const filename = `surety-${localDate(now)}.sqlite`;
+	const filename = `future-${localDate(now)}.sqlite`;
 	const target = join(backupsDir, filename);
 	if (await exists(target)) {
+		await pruneAutomaticSnapshots(backupsDir);
+		return null;
+	}
+	// A snapshot from the pre-rename app already covers this day.
+	if (await exists(join(backupsDir, `surety-${localDate(now)}.sqlite`))) {
 		await pruneAutomaticSnapshots(backupsDir);
 		return null;
 	}
@@ -132,7 +137,7 @@ export async function createFullBackup(
 	const backupsDir = join(dataDir, "backups");
 	await mkdir(backupsDir, { recursive: true });
 	const stamp = localTimestamp(now);
-	const base = `Surety-backup-${stamp}`;
+	const base = `Future-backup-${stamp}`;
 	let highestSuffix = 0;
 	for (const name of await readdir(backupsDir).catch(() => [])) {
 		if (!name.startsWith(base)) continue;
@@ -153,17 +158,17 @@ export async function createFullBackup(
 		const files: Record<string, string | Uint8Array> = {
 			"manifest.json": JSON.stringify(
 				{
-					app: "surety",
+					app: "future",
 					formatVersion: 1,
 					version: DESKTOP_VERSION,
 					createdAt: now.toISOString(),
-					database: "surety.sqlite",
+					database: "future.sqlite",
 					attachments: "attachments/",
 				},
 				null,
 				2,
 			),
-			"surety.sqlite": new Uint8Array(await Bun.file(snapshot).arrayBuffer()),
+			"future.sqlite": new Uint8Array(await Bun.file(snapshot).arrayBuffer()),
 			...attachments,
 		};
 		const catalogPath = join(dataDir, "catalog.json");

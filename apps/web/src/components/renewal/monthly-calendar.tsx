@@ -8,8 +8,8 @@ import {
 	DialogTitle,
 } from "@nocoo/basalt";
 import { CalendarDays } from "@nocoo/basalt/icons";
-import { getCategoryConfig } from "@surety/api/lib/category-config";
-import type { MonthlyRenewal, RenewalItem } from "@surety/api/renewal-calendar";
+import { getCategoryConfig } from "@future/api/lib/category-config";
+import type { MonthlyRenewal, RenewalItem } from "@future/api/renewal-calendar";
 import { useMemo } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 

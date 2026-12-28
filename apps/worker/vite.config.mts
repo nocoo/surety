@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import { cloudflare } from "@cloudflare/vite-plugin";
 import { defineConfig } from "vite";
 
-const persistState = process.env.SURETY_PERSIST_TO ? { path: process.env.SURETY_PERSIST_TO } : true;
+const persistState = process.env.FUTURE_PERSIST_TO ? { path: process.env.FUTURE_PERSIST_TO } : true;
 
 export default defineConfig({
 	publicDir: "static",

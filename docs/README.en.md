@@ -1,7 +1,7 @@
 <p align="center">
-  <img src="../assets/brand/icon-rounded.png" width="128" alt="Surety logo" />
+  <img src="../assets/brand/icon-rounded.png" width="128" alt="Future logo" />
 </p>
-<h1 align="center">Surety</h1>
+<h1 align="center">Future</h1>
 <p align="center">Organize household policies, coverage, payment schedules, and medical visits.</p>
 <p align="center">
   <a href="https://surety.hexly.ai">Website</a> ·
@@ -10,7 +10,7 @@
 
 ## What it does
 
-Surety manages household insurance records. Link family members, properties, vehicles, and insurers to policies, then look up coverage, find policy documents, and track payments, renewals, and medical visits.
+Future manages household insurance records. Link family members, properties, vehicles, and insurers to policies, then look up coverage, find policy documents, and track payments, renewals, and medical visits.
 
 A single Cloudflare Worker serves the React interface and Hono API. D1 stores structured records, while R2 stores policy attachments. Signed-in users of one instance share the same household data; records are not separated into households by email. Browsers sign in with Cloudflare Access, and the Bun CLI uses a separate Bearer API.
 
@@ -32,10 +32,10 @@ Open the [website](https://surety.hexly.ai) after receiving Access permission. A
 The CLI requires [Bun](https://bun.sh):
 
 ```bash
-bun add -g @nocoo/surety
-surety login
-surety members ls
-surety policies ls
+bun add -g @nocoo/future
+future login
+future members ls
+future policies ls
 ```
 
 `login` opens an Access-protected browser flow and saves a token through a local callback. Data commands emit JSON: summaries by default, or complete API payloads with `--full`. Write commands accept `--data`, `--data-file`, or standard input.
@@ -48,7 +48,7 @@ Install Bun and Node.js 22.12+. Bun manages workspace dependencies; Vite, Vitest
 
 ```bash
 git clone https://github.com/nocoo/surety.git
-cd surety
+cd future
 bun install --frozen-lockfile
 bun run build
 ```
@@ -77,7 +77,7 @@ bun run test:e2e:browser
 
 Vitest covers unit tests. The in-process Hono suite is route-unit evidence only. HTTP/browser runners allocate fresh native D1/R2, identities and dynamic ports; browser runs require Playwright Chromium. `bun run test:environments` verifies switching and saves disposable rich-catalog captures.
 
-Keep both ports free. HTTP and browser tests create isolated local D1/R2 state under `.surety-local/runs/<uuid>` using synthetic data without production credentials. Reserve these directories for tests.
+Keep both ports free. HTTP and browser tests create isolated local D1/R2 state under `.future-local/runs/<uuid>` using synthetic data without production credentials. Reserve these directories for tests.
 
 ## Stack
 

@@ -1,5 +1,5 @@
 {
-	"name": "@surety/worker",
+	"name": "@future/worker",
 	"version": "0.0.0",
 	"private": true,
 	"type": "module",
@@ -11,8 +11,8 @@
 		"cf:typegen": "cf workers types"
 	},
 	"dependencies": {
-		"@surety/api": "workspace:*",
-		"@surety/db": "workspace:*",
+		"@future/api": "workspace:*",
+		"@future/db": "workspace:*",
 		"hono": "4.13.26",
 		"jose": "6.3.1"
 	},

@@ -74,9 +74,9 @@ const cargoLockPath = resolve(root, "apps/desktop/src-tauri/Cargo.lock");
 if (existsSync(cargoLockPath)) {
 	const cargoLock = await Bun.file(cargoLockPath).text();
 	sources.push({
-		label: "apps/desktop/src-tauri/Cargo.lock (surety-desktop)",
+		label: "apps/desktop/src-tauri/Cargo.lock (future-desktop)",
 		path: cargoLockPath,
-		version: versionFromCargoLock(cargoLock, "surety-desktop"),
+		version: versionFromCargoLock(cargoLock, "future-desktop"),
 	});
 }
 

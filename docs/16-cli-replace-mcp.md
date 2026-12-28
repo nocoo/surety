@@ -1,4 +1,4 @@
-# 16. CLI 替换 MCP（@nocoo/surety）
+# 16. CLI 替换 MCP（@nocoo/future）
 
 Status: **Phase 1–5 文档部分完成**，剩余 `npm publish` + git tag 由哥手动执行 (2026-04-22)
 
@@ -10,13 +10,13 @@ Status: **Phase 1–5 文档部分完成**，剩余 `npm publish` + git tag 由�
 - **传播不友好**：MCP 只能被支持 MCP 的 AI 客户端消费，无法直接给人/脚本用。
 - **设置页开关冗余**：`mcp.enabled` + 路径复制卡片，需要用户手动拼 JSON。
 
-目标：用可全局安装的 **`@nocoo/surety` CLI** 完整替换 MCP，保留所有**现有可用**功能（同样调 `surety-api.hexly.ai`），对 AI 客户端输出 JSON，默认精简摘要节约 context。
+目标：用可全局安装的 **`@nocoo/future` CLI** 完整替换 MCP，保留所有**现有可用**功能（同样调 `surety-api.hexly.ai`），对 AI 客户端输出 JSON，默认精简摘要节约 context。
 
 ## 原则
 
-- **薄壳**：CLI 只做 (参数解析 + API 调用 + 输出格式化)，业务逻辑仍在 Worker / `@surety/api`。
+- **薄壳**：CLI 只做 (参数解析 + API 调用 + 输出格式化)，业务逻辑仍在 Worker / `@future/api`。
 - **与 `@nocoo/base-cli` 生态对齐**：复用 `performLogin` loopback、`ConfigManager`、`citty`、`createUpdateCommand`。
-- **发布友好**：`npm install -g @nocoo/surety`，内部不依赖 monorepo 其他包（独立 fetch wrapper）。
+- **发布友好**：`npm install -g @nocoo/future`，内部不依赖 monorepo 其他包（独立 fetch wrapper）。
 - **AI-first 输出契约**：**始终 JSON**，默认摘要（节约 context），`--full` 返完整。不提供"人类可读表格"模式——CLI 是给 AI 用的工具，人类用 web UI。
 
 ## 现状审计：Worker 已有的 API（CLI 覆盖的真实范围）
@@ -58,15 +58,15 @@ Status: **Phase 1–5 文档部分完成**，剩余 `npm publish` + git tag 由�
 ## 已落地的目标结构（截至 2026-04-22）
 
 ```
-surety/
+future/
 ├── apps/
 │   ├── cli/                           # ⭐ 已创建并接入根测试/typecheck
-│   │   ├── package.json               # name: "@nocoo/surety", bin 指向 src/index.ts（无 build/dist）
+│   │   ├── package.json               # name: "@nocoo/future", bin 指向 src/index.ts（无 build/dist）
 │   │   ├── tsconfig.json
 │   │   ├── __tests__/                 # 6 个测试文件，36 passing
 │   │   └── src/
 │   │       ├── index.ts               # citty runMain
-│   │       ├── config.ts              # ConfigManager<SuretyConfig>
+│   │       ├── config.ts              # ConfigManager<FutureConfig>
 │   │       ├── api.ts                 # fetch wrapper (读 config token)
 │   │       ├── output.ts              # JSON 输出：summary vs full
 │   │       ├── lib/
@@ -93,10 +93,10 @@ surety/
 
 ```json
 {
-	"name": "@nocoo/surety",
+	"name": "@nocoo/future",
 	"version": "0.1.0",
 	"type": "module",
-	"bin": { "surety": "./src/index.ts" },
+	"bin": { "future": "./src/index.ts" },
 	"files": ["src", "README.md"],
 	"scripts": {
 		"test": "bun test __tests__/",
@@ -129,11 +129,11 @@ const callbackUrl = c.req.query("callback_url") ?? c.req.query("callback");
 ### 顶层
 
 ```
-surety login           # 浏览器 loopback auth
-surety logout          # 清 config
-surety whoami          # 显示 email + apiUrl
+future login           # 浏览器 loopback auth
+future logout          # 清 config
+future whoami          # 显示 email + apiUrl
 
-surety <command> [args] [flags]
+future <command> [args] [flags]
 
 # global flags:
   --full               # 返回完整数据（默认摘要）
@@ -142,22 +142,22 @@ surety <command> [args] [flags]
 ### 命令矩阵（严格对齐 Worker 现有 API）
 
 ```
-surety members ls|get|add|update|rm
-surety policies ls|get|add|update|rm
-surety policies payments ls <policyId>
-surety policies payments add|update|rm <policyId> [paymentId]
-surety policies payments generate <policyId>
-surety policies beneficiaries ls <policyId>            # 只读：Worker 当前无写入端点
-surety policies coverage-items ls|get|add|update|rm <policyId> [itemId]
-surety policies attachments ls|get|rm <policyId> [attId]  # 无 upload；附件上传走 Web UI
-surety assets ls|get|add|update|rm
-surety insurers ls|get|add|update|rm
-surety hospitals ls|get|add|update|rm
-surety doctors ls|get|add|update|rm
-surety medical-visits ls|get|add|update|rm
-surety coverage --type=member|asset --id=<n>
-surety renewals
-surety dashboard
+future members ls|get|add|update|rm
+future policies ls|get|add|update|rm
+future policies payments ls <policyId>
+future policies payments add|update|rm <policyId> [paymentId]
+future policies payments generate <policyId>
+future policies beneficiaries ls <policyId>            # 只读：Worker 当前无写入端点
+future policies coverage-items ls|get|add|update|rm <policyId> [itemId]
+future policies attachments ls|get|rm <policyId> [attId]  # 无 upload；附件上传走 Web UI
+future assets ls|get|add|update|rm
+future insurers ls|get|add|update|rm
+future hospitals ls|get|add|update|rm
+future doctors ls|get|add|update|rm
+future medical-visits ls|get|add|update|rm
+future coverage --type=member|asset --id=<n>
+future renewals
+future dashboard
 ```
 
 ### 输出契约（**唯一权威**）
@@ -170,26 +170,26 @@ surety dashboard
 - **错误**：stderr 写 `{"ok": false, "error": "..."}` JSON，退出码 1。
 - **成功**：stdout 写数据，退出码 0。
 
-### `surety login` 流程
+### `future login` 流程
 
-Surety 有**两个独立域**：
+Future 有**两个独立域**：
 
 - `loginUrl`（默认 `https://surety.hexly.ai`）：CF Access 保护，承载 `/api/auth/cli` 铸 token 入口
 - `apiUrl`（默认 `https://surety-api.hexly.ai`）：数据平面，纯 Bearer token
 
-`surety login` 走 `loginUrl`，完成后把 token 和两个 URL 都落到 config；之后所有业务命令走 `apiUrl`。
+`future login` 走 `loginUrl`，完成后把 token 和两个 URL 都落到 config；之后所有业务命令走 `apiUrl`。
 
 1. `performLogin({ apiUrl: loginUrl, loginPath: "/api/auth/cli", tokenParam: "api_key" })`
    （base-cli 的参数名叫 `apiUrl`，但这里传的是"铸 token 入口"的 origin，即 loginUrl）
 2. 浏览器走 CF Access（Google OAuth）→ Worker 用 `accessEmail` 铸 token → 302 到 loopback `/callback?api_key=...&state=...&email=...`
-3. 写 `~/.config/surety/config.json`：`apiUrl`、`loginUrl`、`token`、`email`
+3. 写 `~/.config/future/config.json`：`apiUrl`、`loginUrl`、`token`、`email`
 4. stdout `{"ok": true, "apiUrl": "...", "loginUrl": "...", "email": "..."}`
 
 覆盖方式（dev / self-host）：
 
-- 命令行：`surety login --login-url=... --api-url=...`
-- 环境变量：`SURETY_LOGIN_URL` / `SURETY_API_URL` / `SURETY_API_TOKEN`
-- `SURETY_CLI_DEV=1` → 使用 `config.dev.json`
+- 命令行：`future login --login-url=... --api-url=...`
+- 环境变量：`FUTURE_LOGIN_URL` / `FUTURE_API_URL` / `FUTURE_API_TOKEN`
+- `FUTURE_CLI_DEV=1` → 使用 `config.dev.json`
 
 ## 分阶段执行（原子提交）
 
@@ -206,7 +206,7 @@ Surety 有**两个独立域**：
 
 - [x] 删除 `packages/mcp/` 整个目录
 - [x] 根 `package.json` workspaces + scripts 清理（`test:mcp`、`test:mcp:e2e`、`mcp` 已删除；`typecheck` 已把 `apps/cli` 接入）
-- [x] 根 `tsconfig.json` paths 清理（`@surety/mcp` / `@surety/mcp/*` 别名已移除，2026-04-22）
+- [x] 根 `tsconfig.json` paths 清理（`@future/mcp` / `@future/mcp/*` 别名已移除，2026-04-22）
 - [x] `apps/web/src/app/settings/components/mcp-settings.tsx` 删除
 - [x] `apps/web_legacy/scripts/check-coverage.ts`、`apps/web_legacy/Dockerfile` MCP 相关行清理
 - [x] `docs/04-mcp-setup.md` / `docs/13-mcp-crud-tools.md` 删除
@@ -217,7 +217,7 @@ Surety 有**两个独立域**：
 - [x] `apps/cli/` 目录 + package.json + tsconfig
 - [x] `src/config.ts` / `src/api.ts` / `src/output.ts`
 - [x] `src/commands/auth.ts`: `login` / `logout` / `whoami`
-- [x] **2026-04-22 修正**：分离 `loginUrl`（CF-Access 保护，铸 token）与 `apiUrl`（数据平面，Bearer）。之前 login 把 `apiUrl=surety-api.hexly.ai` 传给 `performLogin`，会打到一个不受 CF Access 保护的数据平面 host，`accessEmail` 为空直接 400。现在默认 `loginUrl=https://surety.hexly.ai`，可用 `--login-url` 或 `SURETY_LOGIN_URL` 覆盖。
+- [x] **2026-04-22 修正**：分离 `loginUrl`（CF-Access 保护，铸 token）与 `apiUrl`（数据平面，Bearer）。之前 login 把 `apiUrl=surety-api.hexly.ai` 传给 `performLogin`，会打到一个不受 CF Access 保护的数据平面 host，`accessEmail` 为空直接 400。现在默认 `loginUrl=https://surety.hexly.ai`，可用 `--login-url` 或 `FUTURE_LOGIN_URL` 覆盖。
 
 ### Phase 4: 业务命令 ✅
 
@@ -234,7 +234,7 @@ Surety 有**两个独立域**：
 - [x] `apps/cli/README.md`：安装、配置、完整命令清单、AI 示例
 - [x] 根 `README.md`：CLI 章节改为实际状态（含命令示例，去掉"规划中"）
 - [x] `CLAUDE.md`：追加 CLI 工作流 + loginUrl/apiUrl 域名模型备忘
-- [ ] `npm publish --access public`（`@nocoo/surety@0.1.0`）— 哥手动执行
+- [ ] `npm publish --access public`（`@nocoo/future@0.1.0`）— 哥手动执行
 - [ ] Git tag `cli-v0.1.0` — 发布后打
 
 ## 验证清单（每 Phase）
@@ -266,7 +266,7 @@ bun run apps/cli/src/index.ts policies get 3 --full
 bun run apps/cli/src/index.ts policies payments ls 3
 ```
 
-（发布到 npm 后替换为 `surety login` / `surety members ls`。）
+（发布到 npm 后替换为 `future login` / `future members ls`。）
 
 ## 与前一版规划的差异
 

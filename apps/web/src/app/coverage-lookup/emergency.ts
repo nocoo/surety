@@ -1,5 +1,5 @@
-import type { CategoryGroup, PolicyCoverageCard } from "@surety/api/coverage-lookup";
-import { formatCurrency } from "@surety/api/lib/format";
+import type { CategoryGroup, PolicyCoverageCard } from "@future/api/coverage-lookup";
+import { formatCurrency } from "@future/api/lib/format";
 
 export interface EmergencyContact {
 	insurerName: string;

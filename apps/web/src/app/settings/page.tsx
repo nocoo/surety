@@ -107,13 +107,13 @@ export default function SettingsPage() {
 		};
 		window.addEventListener("beforeunload", onBeforeUnload);
 		const discard = (event: Event) => event.preventDefault();
-		window.addEventListener("surety:discard-drafts", discard);
+		window.addEventListener("future:discard-drafts", discard);
 		const acceptDiscard = () => window.removeEventListener("beforeunload", onBeforeUnload);
-		window.addEventListener("surety:accepted-discard", acceptDiscard);
+		window.addEventListener("future:accepted-discard", acceptDiscard);
 		return () => {
 			window.removeEventListener("beforeunload", onBeforeUnload);
-			window.removeEventListener("surety:discard-drafts", discard);
-			window.removeEventListener("surety:accepted-discard", acceptDiscard);
+			window.removeEventListener("future:discard-drafts", discard);
+			window.removeEventListener("future:accepted-discard", acceptDiscard);
 		};
 	}, [dirty]);
 

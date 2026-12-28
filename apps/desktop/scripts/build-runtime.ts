@@ -19,7 +19,7 @@ const triple = targetTriple();
 const outDir = resolve(root, "src-tauri", "binaries");
 const outfile = resolve(
 	outDir,
-	`surety-runtime-${triple}${process.platform === "win32" ? ".exe" : ""}`,
+	`future-runtime-${triple}${process.platform === "win32" ? ".exe" : ""}`,
 );
 mkdirSync(outDir, { recursive: true });
 console.log(`[desktop] compiling sidecar for ${triple}`);

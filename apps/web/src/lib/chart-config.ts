@@ -54,12 +54,12 @@ export const TOOLTIP_STYLES = {
 export const BAR_RADIUS = BASALT_BAR_RADIUS;
 
 /**
- * Currency formatting is centralised in `@surety/api/lib/format`.
+ * Currency formatting is centralised in `@future/api/lib/format`.
  * Re-exported here so chart code (which imports lots of helpers from
  * this module) can still grab it from a single place — but the rule
  * itself lives in one file only.
  */
-export { formatCurrency } from "@surety/api/lib/format";
+export { formatCurrency } from "@future/api/lib/format";
 
 /**
  * Compact form for chart axis labels.

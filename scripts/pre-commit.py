@@ -9,8 +9,8 @@ import time
 
 
 def gate_timeout():
-    if os.environ.get("SURETY_L1_GATE_SELF_TEST") == "1":
-        return float(os.environ.get("SURETY_L1_TIMEOUT", "170"))
+    if os.environ.get("FUTURE_L1_GATE_SELF_TEST") == "1":
+        return float(os.environ.get("FUTURE_L1_TIMEOUT", "170"))
     return 170
 
 
@@ -197,8 +197,8 @@ def self_test():
 
 
 def main():
-    if os.environ.get("SURETY_L1_GATE_SELF_TEST") == "1":
-        delay = float(os.environ.get("SURETY_L1_GATE_SELF_TEST_SLEEP", "0"))
+    if os.environ.get("FUTURE_L1_GATE_SELF_TEST") == "1":
+        delay = float(os.environ.get("FUTURE_L1_GATE_SELF_TEST_SLEEP", "0"))
         if delay > 0:
             time.sleep(delay)
     started = time.monotonic()
@@ -207,7 +207,7 @@ def main():
         if shutil.which(tool) is None:
             raise RuntimeError(f"Missing required tool: {tool}")
 
-    with tempfile.TemporaryDirectory(prefix="surety-l1-") as temporary_name:
+    with tempfile.TemporaryDirectory(prefix="future-l1-") as temporary_name:
         temporary = Path(temporary_name)
         env = environment(temporary)
         root = Path(run(["git", "rev-parse", "--show-toplevel"], Path.cwd(), env, deadline, capture=True).strip())

@@ -1,5 +1,5 @@
-import { buildRenewalCalendarData, type PolicyForRenewal } from "@surety/api/renewal-calendar";
-import { isEffectivelyActive, type PolicyDbStatus } from "@surety/db/types";
+import { buildRenewalCalendarData, type PolicyForRenewal } from "@future/api/renewal-calendar";
+import { isEffectivelyActive, type PolicyDbStatus } from "@future/db/types";
 import { Hono } from "hono";
 
 import type { AppEnv } from "../lib/types";

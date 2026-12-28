@@ -8,7 +8,7 @@ import { jsonInputArgs, requireJsonInput } from "./json-input.js";
 export interface CrudDef<T extends Record<string, unknown>> {
 	/** Command name, e.g. "members" */
 	name: string;
-	/** Short description shown in `surety --help` */
+	/** Short description shown in `future --help` */
 	description: string;
 	/** Base path on the Worker, e.g. "/api/members" (no trailing slash) */
 	basePath: string;

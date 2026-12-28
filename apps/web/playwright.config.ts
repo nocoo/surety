@@ -1,13 +1,13 @@
 import { defineConfig } from "@playwright/test";
 
-if (process.env.SURETY_E2E_OWNED !== "true" || !process.env.L3_PORT)
+if (process.env.FUTURE_E2E_OWNED !== "true" || !process.env.L3_PORT)
 	throw new Error("Use bun run test:e2e:browser; an owned E2E runtime is required");
 const PORT = Number(process.env.L3_PORT);
 const BASE_URL = `http://127.0.0.1:${PORT}`;
 
 export default defineConfig({
 	testDir: "./tests/playwright",
-	outputDir: process.env.SURETY_TEST_OUTPUT ?? "test-results",
+	outputDir: process.env.FUTURE_TEST_OUTPUT ?? "test-results",
 	globalSetup: "./tests/playwright/global-setup.ts",
 	globalTeardown: "./tests/playwright/global-teardown.ts",
 	fullyParallel: false,

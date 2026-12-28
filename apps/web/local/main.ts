@@ -18,7 +18,7 @@ if (initial && !["demo", "e2e", "prod"].includes(initial)) throw new Error("Inva
 const automated = args.includes("--automated");
 if (automated) {
 	for (const key of Object.keys(process.env))
-		if (/SURETY_.*(?:TOKEN|SECRET|URL)|CLOUDFLARE_.*(?:TOKEN|KEY|ID)/.test(key))
+		if (/FUTURE_.*(?:TOKEN|SECRET|URL)|CLOUDFLARE_.*(?:TOKEN|KEY|ID)/.test(key))
 			delete process.env[key];
 }
 const gateway = await localGateway({

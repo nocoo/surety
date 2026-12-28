@@ -8,7 +8,7 @@ export default defineConfig((ctx) => {
 
 	return {
 		worker: {
-			name: isLocal ? "surety-local" : "surety",
+			name: isLocal ? "future-local" : "surety",
 			compatibilityDate: WORKER_COMPATIBILITY_DATE,
 			compatibilityFlags: [...WORKER_COMPATIBILITY_FLAGS],
 			entrypoint: "src/index.ts",
@@ -22,19 +22,19 @@ export default defineConfig((ctx) => {
 			env: isLocal
 				? {
 						ENVIRONMENT: bindings.text("local"),
-						LOCAL_MODE: bindings.text(process.env.SURETY_LOCAL_MODE ?? "e2e"),
-						LOCAL_EXTERNAL_ORIGIN: bindings.text(process.env.SURETY_LOCAL_EXTERNAL_ORIGIN ?? ""),
-						LOCAL_ACCESS_JWKS: bindings.text(process.env.SURETY_LOCAL_ACCESS_JWKS ?? ""),
+						LOCAL_MODE: bindings.text(process.env.FUTURE_LOCAL_MODE ?? "e2e"),
+						LOCAL_EXTERNAL_ORIGIN: bindings.text(process.env.FUTURE_LOCAL_EXTERNAL_ORIGIN ?? ""),
+						LOCAL_ACCESS_JWKS: bindings.text(process.env.FUTURE_LOCAL_ACCESS_JWKS ?? ""),
 						CF_ACCESS_TEAM_DOMAIN: bindings.text(
-							process.env.SURETY_CF_ACCESS_TEAM_DOMAIN ?? "surety-fixture.invalid",
+							process.env.FUTURE_CF_ACCESS_TEAM_DOMAIN ?? "future-fixture.invalid",
 						),
-						CF_ACCESS_AUD: bindings.text(process.env.SURETY_CF_ACCESS_AUD ?? ""),
+						CF_ACCESS_AUD: bindings.text(process.env.FUTURE_CF_ACCESS_AUD ?? ""),
 						DB: bindings.d1({
-							name: "surety-local",
+							name: "future-local",
 							id: "00000000-0000-4000-8000-000000000001",
 						}),
 						ATTACHMENTS: bindings.r2({
-							name: "surety-local",
+							name: "future-local",
 						}),
 						ASSETS: bindings.assets(),
 					}

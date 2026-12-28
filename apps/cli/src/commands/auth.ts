@@ -72,7 +72,7 @@ const whoami = defineCommand({
 		const apiUrl = resolveApiUrl(config);
 		const token = resolveToken(config);
 		if (!token) {
-			emitError("not logged in — run `surety login`");
+			emitError("not logged in — run `future login`");
 		}
 		const client = new ApiClient({ apiUrl, token });
 		const me = await client.get<{ email: string; authenticated: boolean }>("/api/me");

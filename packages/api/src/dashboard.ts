@@ -1,6 +1,6 @@
-import { parseLocalDate } from "@surety/db/lib/date-utils";
-import type { AllRepos } from "@surety/db/repositories";
-import { isEffectivelyActive, type PolicyDbStatus } from "@surety/db/types";
+import { parseLocalDate } from "@future/db/lib/date-utils";
+import type { AllRepos } from "@future/db/repositories";
+import { isEffectivelyActive, type PolicyDbStatus } from "@future/db/types";
 
 import { isSavingsPolicy } from "./renewal-calendar";
 

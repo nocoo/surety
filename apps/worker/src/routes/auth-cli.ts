@@ -73,7 +73,7 @@ const SAFE_FETCH_MODES = new Set(["navigate"]);
 const SAFE_FETCH_DESTS = new Set(["document"]);
 // Only the entry points that actually drive `/api/auth/cli` produce these
 // values: `none` for CLI openBrowser / address-bar / bookmark, and
-// `same-origin` for a click from the surety SPA itself. `same-site` is not
+// `same-origin` for a click from the future SPA itself. `same-site` is not
 // enumerated because there is no legitimate same-site initiator (no other
 // hexly.ai subdomain links here), and admitting it would widen the surface
 // to whatever cousin host an attacker could plant on the registrable

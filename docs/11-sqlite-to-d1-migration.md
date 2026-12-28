@@ -5,13 +5,13 @@
 > Next.js was replaced by a Vite SPA + Hono Worker, and the Worker now talks
 > to D1 via direct binding (no more sqlite-proxy). MCP server references are
 > also outdated — `packages/mcp` was removed and replaced by the
-> `@nocoo/surety` CLI. References to 2FA/TOTP are likewise outdated. See
+> `@nocoo/future` CLI. References to 2FA/TOTP are likewise outdated. See
 > CLAUDE.md and [docs/16-cli-replace-mcp.md](./16-cli-replace-mcp.md) for the
 > current state.
 
 ## Overview
 
-将 Surety 的数据库从本地 SQLite 文件迁移到 Cloudflare D1，通过 **Cloudflare Worker proxy** 访问 D1。部署架构（Railway）保持不变。
+将 Future 的数据库从本地 SQLite 文件迁移到 Cloudflare D1，通过 **Cloudflare Worker proxy** 访问 D1。部署架构（Railway）保持不变。
 
 - **运行时访问**：Next.js → Worker proxy → D1 binding（推荐路径，无需账户级 Token）
 - **管理面访问**：`drizzle-kit` + `d1-http` driver 做 schema push/migrate（账户级 API Token，仅开发时使用）
@@ -39,7 +39,7 @@
 ┌─ Railway (Node.js) ──────────┐     ┌─ Local Dev (Bun) ──────────┐
 │  Next.js App                  │     │  Next.js App                │
 │    ↓ bun:sqlite / better-sql  │     │    ↓ bun:sqlite             │
-│  database/surety.db (Volume)  │     │  database/surety.db (local) │
+│  database/future.db (Volume)  │     │  database/future.db (local) │
 └───────────────────────────────┘     └─────────────────────────────┘
 ```
 
@@ -87,7 +87,7 @@
 | Runtime access path   | `sqlite-proxy` → Worker proxy → D1 binding             | 应用不持有账户级 D1 Token；Worker 层可鉴权/限流/日志；符合 CF 推荐用法；后续换实现应用层改动最小 |
 | Schema management     | `drizzle-kit` with `driver: "d1-http"`                 | 仅开发时用账户级 API Token 做 push/migrate/studio                                                |
 | Database count        | 1 production + 3 isolated E2E                          | 生产数据安全隔离；不同类型 E2E 不互相干扰                                                        |
-| Multi-db switching    | **Request-scoped**：每个请求通过 header 显式指定目标库 | 消除全局可变状态 `process.env.SURETY_DB`；并发安全                                               |
+| Multi-db switching    | **Request-scoped**：每个请求通过 header 显式指定目标库 | 消除全局可变状态 `process.env.FUTURE_DB`；并发安全                                               |
 | Unit test DB          | `:memory:` SQLite (本地 `bun:sqlite`)                  | 单元测试不走网络，保持极速                                                                       |
 | Transaction support   | Worker 内部 D1 `batch()`                               | D1 binding 的 `batch()` 是原子操作；Worker proxy 暴露 `/batch` 端点                              |
 | MCP Server            | 通过 Worker proxy 访问                                 | 与主应用共享同一 Worker，无需独立 D1 Token                                                       |
@@ -308,7 +308,7 @@ worker/
 Authorization: Bearer <WORKER_SHARED_SECRET>
 ```
 
-Worker 的 `WORKER_SHARED_SECRET` 通过 `wrangler secret put` 设置。应用侧通过环境变量 `SURETY_WORKER_SECRET` 持有同一值。
+Worker 的 `WORKER_SHARED_SECRET` 通过 `wrangler secret put` 设置。应用侧通过环境变量 `FUTURE_WORKER_SECRET` 持有同一值。
 
 ### 多库路由
 
@@ -375,9 +375,9 @@ WorkerDbClient
 
 | Variable               | Purpose                                                                  | Required                 |
 | ---------------------- | ------------------------------------------------------------------------ | ------------------------ |
-| `SURETY_WORKER_URL`    | Worker proxy URL (e.g., `https://surety-db-proxy.<account>.workers.dev`) | Yes                      |
-| `SURETY_WORKER_SECRET` | Shared secret for Worker auth                                            | Yes                      |
-| `SURETY_TARGET_DB`     | Override target DB (用于 E2E 测试启动 dev server)                        | No, default `production` |
+| `FUTURE_WORKER_URL`    | Worker proxy URL (e.g., `https://surety-db-proxy.<account>.workers.dev`) | Yes                      |
+| `FUTURE_WORKER_SECRET` | Shared secret for Worker auth                                            | Yes                      |
+| `FUTURE_TARGET_DB`     | Override target DB (用于 E2E 测试启动 dev server)                        | No, default `production` |
 
 管理面（仅 `drizzle-kit` 使用）：
 
@@ -403,7 +403,7 @@ getDbForRequest(request | targetDb)
 
 **关键变化**：
 
-- **移除全局可变状态**：不再有 `process.env.SURETY_DB`、`currentDbFile`、全局 `sqlite`/`dbInstance` 变量
+- **移除全局可变状态**：不再有 `process.env.FUTURE_DB`、`currentDbFile`、全局 `sqlite`/`dbInstance` 变量
 - **Request-scoped**：API route 通过 `getDbForRequest(request)` 获取 db instance
 - **移除**：`resolveDbPath()`, `DATABASE_FILES`, `PROTECTED_FILES`, `getRawSqlite()`, `switchDatabase()`
 - **保留 `createTestDb()`**：单元测试继续用本地 `:memory:` SQLite（`bun:sqlite`），保持极速
@@ -456,7 +456,7 @@ function createRemoteDb(client: WorkerDbClient) {
 | `src/db/index.ts`   | **Rewrite** | 移除本地 SQLite driver；移除全局可变状态；request-scoped client via `sqlite-proxy` + Worker proxy |
 | `src/db/backup.ts`  | **Rewrite** | `getRawSqlite()` 不再可用；改用 Drizzle ORM 查询 + Worker `/batch` 端点                           |
 | `drizzle.config.ts` | **Update**  | `driver: "d1-http"` + Cloudflare management credentials                                           |
-| `.env.example`      | **Update**  | 新增 `SURETY_WORKER_URL`, `SURETY_WORKER_SECRET`；管理面变量                                      |
+| `.env.example`      | **Update**  | 新增 `FUTURE_WORKER_URL`, `FUTURE_WORKER_SECRET`；管理面变量                                      |
 
 ### Repository layer (9 files — global singleton → factory + async)
 
@@ -518,7 +518,7 @@ function createRemoteDb(client: WorkerDbClient) {
 | `src/lib/api-helpers.ts`    | `ensureDbFromRequest()` → return request-scoped client           | 移除全局 env 切换                     |
 | `src/lib/health.ts`         | `SELECT 1` → async via Worker proxy                              | No more raw SQLite                    |
 | `src/services/backy.ts`     | `buildBackup()` call → `await`                                   | Backup async                          |
-| `src/proxy.ts`              | 移除 `process.env.SURETY_DB` 切换                                | Request-scoped; DB routing via header |
+| `src/proxy.ts`              | 移除 `process.env.FUTURE_DB` 切换                                | Request-scoped; DB routing via header |
 
 ### MCP Server
 
@@ -538,7 +538,7 @@ function createRemoteDb(client: WorkerDbClient) {
 | `src/db/seed.ts`         | seed functions → async                                                          |
 | `src/db/seed-example.ts` | seed functions → async (**后续清理中已删除**)                                   |
 | `scripts/seed-e2e.ts`    | 改为通过 Worker proxy 清空 + 种子 (**后续清理中已删除，合并入 seed-remote.ts**) |
-| `scripts/run-e2e.ts`     | 设置 `SURETY_TARGET_DB` 而非 `SURETY_DB`                                        |
+| `scripts/run-e2e.ts`     | 设置 `FUTURE_TARGET_DB` 而非 `FUTURE_DB`                                        |
 | `scripts/run-e2e-ui.ts`  | 同上                                                                            |
 | `scripts/e2e-utils.ts`   | 移除 WAL/SHM 文件清理逻辑                                                       |
 | `scripts/import-csv.ts`  | **后续清理中已删除**（本地 SQLite 离线迁移工具，迁移完成后不再需要）            |
@@ -620,7 +620,7 @@ Worker 内部使用 D1 binding 的 `batch()` 方法——这是真正的原子�
 
 ### E2E Tests — 按类型隔离到独立 D1 数据库
 
-| Test Type         | D1 Database         | `SURETY_TARGET_DB` | Port |
+| Test Type         | D1 Database         | `FUTURE_TARGET_DB` | Port |
 | ----------------- | ------------------- | ------------------ | ---- |
 | API E2E           | `surety-db-api-e2e` | `api-e2e`          | 7016 |
 | Playwright UI E2E | `surety-db-ui-e2e`  | `ui-e2e`           | 7017 |
@@ -691,10 +691,10 @@ CLOUDFLARE_DATABASE_ID=<mcp-e2e-id> bun drizzle-kit push
 
 ```bash
 # Export production data (schema + data)
-sqlite3 database/surety.db .dump > /tmp/surety-prod-dump.sql
+sqlite3 database/future.db .dump > /tmp/future-prod-dump.sql
 
 # Export example data (for E2E seed reference)
-sqlite3 database/surety.example.db .dump > /tmp/surety-example-dump.sql
+sqlite3 database/future.example.db .dump > /tmp/future-example-dump.sql
 ```
 
 **导入前预处理**（critical）：
@@ -705,14 +705,14 @@ sqlite3 database/surety.example.db .dump > /tmp/surety-example-dump.sql
 
 ```bash
 # Strip transaction wrappers and DDL, keep only INSERT statements
-grep '^INSERT' /tmp/surety-prod-dump.sql > /tmp/surety-prod-data.sql
+grep '^INSERT' /tmp/future-prod-dump.sql > /tmp/future-prod-data.sql
 ```
 
 ### Phase 4: Import to D1
 
 ```bash
 # Import production data
-wrangler d1 execute surety-db --remote --file=/tmp/surety-prod-data.sql
+wrangler d1 execute surety-db --remote --file=/tmp/future-prod-data.sql
 ```
 
 ### Phase 5: Verify (not just COUNT)
@@ -737,7 +737,7 @@ wrangler d1 execute surety-db --remote --command="SELECT key FROM settings"
 
 Railway 环境需要配置新的环境变量并部署新版本代码。
 
-1. 在 Railway 中设置 `SURETY_WORKER_URL` 和 `SURETY_WORKER_SECRET`
+1. 在 Railway 中设置 `FUTURE_WORKER_URL` 和 `FUTURE_WORKER_SECRET`
 2. 部署新版本代码
 3. 验证线上服务正常（全功能回归）
 4. 移除 Railway Volume mount（`/data` 目录）
@@ -765,7 +765,7 @@ Railway 环境需要配置新的环境变量并部署新版本代码。
 
 - New: `src/db/worker-db-client.ts`
 - New: `src/db/worker-db-client.test.ts`
-- Update: `.env.example` (add `SURETY_WORKER_URL`, `SURETY_WORKER_SECRET`)
+- Update: `.env.example` (add `FUTURE_WORKER_URL`, `FUTURE_WORKER_SECRET`)
 
 **Test**: Unit test for WorkerDbClient (mock fetch, verify request/response format)
 
@@ -874,7 +874,7 @@ Railway 环境需要配置新的环境变量并部署新版本代码。
 
 **Files**:
 
-- Update: `src/proxy.ts` (remove `process.env.SURETY_DB`; pass `targetDb` via request context)
+- Update: `src/proxy.ts` (remove `process.env.FUTURE_DB`; pass `targetDb` via request context)
 - Update: `src/lib/api-helpers.ts` (`ensureDbFromRequest()` → `getDbForRequest()`)
 - Update: `src/app/api/database/switch/route.ts` (cookie sets `targetDb` name, no global state)
 - Update: `src/components/layout/db-selector.tsx` (UI: production / api-e2e / ui-e2e / mcp-e2e)
@@ -900,8 +900,8 @@ Railway 环境需要配置新的环境变量并部署新版本代码。
 - Update: `src/db/seed-example.ts` → async
 - Update: `scripts/seed-e2e.ts` → Worker proxy based reset
 - Update: `scripts/e2e-utils.ts` (remove WAL/SHM cleanup)
-- Update: `scripts/run-e2e.ts` (set `SURETY_TARGET_DB=api-e2e`)
-- Update: `scripts/run-e2e-ui.ts` (set `SURETY_TARGET_DB=ui-e2e`)
+- Update: `scripts/run-e2e.ts` (set `FUTURE_TARGET_DB=api-e2e`)
+- Update: `scripts/run-e2e-ui.ts` (set `FUTURE_TARGET_DB=ui-e2e`)
 
 **Test**: Seed scripts execute successfully
 
@@ -918,9 +918,9 @@ Railway 环境需要配置新的环境变量并部署新版本代码。
 
 **Files**:
 
-- Update: `src/__tests__/e2e/*.test.ts` → `SURETY_TARGET_DB=api-e2e`
-- Update: `e2e/tests/*.spec.ts` → `SURETY_TARGET_DB=ui-e2e`
-- Update: `mcp/__tests__/mcp.e2e.test.ts` → `SURETY_TARGET_DB=mcp-e2e`
+- Update: `src/__tests__/e2e/*.test.ts` → `FUTURE_TARGET_DB=api-e2e`
+- Update: `e2e/tests/*.spec.ts` → `FUTURE_TARGET_DB=ui-e2e`
+- Update: `mcp/__tests__/mcp.e2e.test.ts` → `FUTURE_TARGET_DB=mcp-e2e`
 
 **Test**: Full test suite pass (`bun run test:all`)
 
@@ -948,7 +948,7 @@ Railway 环境需要配置新的环境变量并部署新版本代码。
 
 ## Open Questions
 
-1. **Worker proxy 延迟**：每次查询经过一次额外 HTTP 往返（应用 → Worker → D1）。Worker 到 D1 的延迟约 1ms（同 Colo），主要延迟在应用到 Worker 的网络往返（取决于 Railway 和 Worker 的地理位置，预估 50-200ms）。Surety 页面通常触发 1-3 次查询——是否可接受？
+1. **Worker proxy 延迟**：每次查询经过一次额外 HTTP 往返（应用 → Worker → D1）。Worker 到 D1 的延迟约 1ms（同 Colo），主要延迟在应用到 Worker 的网络往返（取决于 Railway 和 Worker 的地理位置，预估 50-200ms）。Future 页面通常触发 1-3 次查询——是否可接受？
 2. **D1 Free Plan 配额**：每天 5 million 行读取 / 100,000 行写入（[官方 Pricing](https://developers.cloudflare.com/d1/platform/pricing/)）。家庭工具流量极低，绰绰有余。4 个 D1 数据库 + 频繁 E2E 测试需关注写入消耗。
 3. **D1 batch 规模限制**：官方文档未给出固定的 batch statement 数量上限。已知限制为：单条 SQL 最大 100KB、最多 100 个 bound parameter、每次 Worker invocation 最多 1000 次查询（Paid）/ 50 次（Free）、单次查询最长 30 秒（[官方 Limits](https://developers.cloudflare.com/d1/platform/limits/)）。`restoreBackup()` 的实际 batch 规模需按这些限制验证，不应假设固定上限。
 4. **`sqlite_sequence` 在 D1 中的行为**：`DELETE FROM sqlite_sequence` 用于重置自增 ID——需验证 D1 是否支持。

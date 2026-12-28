@@ -15,6 +15,7 @@ import {
 } from "./backup";
 import { SqliteD1 } from "./d1";
 import { createFixtureAuth, FIXTURE_TEAM_DOMAIN } from "./fixture-auth";
+import { DATABASE_FILENAME, migrateLegacyDatabase } from "./migrate";
 import { LocalR2 } from "./r2";
 import { applyPendingRestore, MAX_RESTORE_BYTES, RESTORE_EXIT_CODE, stageRestore } from "./restore";
 import { DESKTOP_VERSION } from "./version";
@@ -71,16 +72,31 @@ function hardenResponse(response: Response): Response {
 	});
 }
 
+function migrateLegacyMigrationsTable(db: Database): void {
+	const tables = new Set(
+		(
+			db
+				.query(
+					"SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('_future_migrations', '_surety_migrations')",
+				)
+				.all() as Array<{ name: string }>
+		).map((row) => row.name),
+	);
+	if (tables.has("_surety_migrations") && !tables.has("_future_migrations"))
+		db.exec("ALTER TABLE _surety_migrations RENAME TO _future_migrations");
+}
+
 function applyMigrations(db: Database): void {
+	migrateLegacyMigrationsTable(db);
 	db.exec(
-		"CREATE TABLE IF NOT EXISTS _surety_migrations (name TEXT PRIMARY KEY, applied_at INTEGER NOT NULL)",
+		"CREATE TABLE IF NOT EXISTS _future_migrations (name TEXT PRIMARY KEY, applied_at INTEGER NOT NULL)",
 	);
 	const applied = new Set(
-		(db.query("SELECT name FROM _surety_migrations").all() as { name: string }[]).map(
+		(db.query("SELECT name FROM _future_migrations").all() as { name: string }[]).map(
 			(row) => row.name,
 		),
 	);
-	const insert = db.query("INSERT INTO _surety_migrations (name, applied_at) VALUES (?, ?)");
+	const insert = db.query("INSERT INTO _future_migrations (name, applied_at) VALUES (?, ?)");
 	for (const [name, sql] of MIGRATIONS) {
 		if (applied.has(name)) continue;
 		db.exec("BEGIN");
@@ -109,7 +125,7 @@ function fixtureBoundary(request: Request, url: URL): Response | null {
 	if (url.pathname === "/webhook") {
 		if (request.method === "GET")
 			return Response.json({
-				project_name: "Surety Demo",
+				project_name: "Future Demo",
 				environment: "demo",
 				total_backups: 1,
 				recent_backups: [
@@ -226,7 +242,8 @@ export async function startDesktopRuntime(options: DesktopRuntimeOptions): Promi
 
 	await mkdir(dataDir, { recursive: true });
 	await applyPendingRestore(dataDir);
-	const databasePath = join(dataDir, "surety.sqlite");
+	await migrateLegacyDatabase(dataDir);
+	const databasePath = join(dataDir, DATABASE_FILENAME);
 	const attachmentsDir = join(dataDir, "attachments");
 	const backupsDir = join(dataDir, "backups");
 	const logsDir = join(dataDir, "logs");
@@ -350,13 +367,13 @@ export async function startDesktopRuntime(options: DesktopRuntimeOptions): Promi
 						"content-type": "application/zip",
 						"content-disposition": `attachment; filename="${backup.filename}"`,
 						"cache-control": "no-store",
-						"x-surety-backup": backup.filename,
+						"x-future-backup": backup.filename,
 						"content-length": String(backup.size),
 					});
 					if (request.method === "HEAD") return new Response(null, { headers });
 					return new Response(Bun.file(backup.path), { headers });
 				} catch (error) {
-					console.error("[surety-runtime] backup failed:", error);
+					console.error("[future-runtime] backup failed:", error);
 					return json(
 						{ error: error instanceof Error ? error.message : "Backup failed" },
 						{ status: 500 },
@@ -435,7 +452,7 @@ export async function startDesktopRuntime(options: DesktopRuntimeOptions): Promi
 			return hardenResponse(await handler(request));
 		},
 		error(error) {
-			console.error("[surety-runtime]", error);
+			console.error("[future-runtime]", error);
 			return hardenResponse(new Response("Internal Server Error", { status: 500 }));
 		},
 	});
@@ -471,7 +488,7 @@ export async function startDesktopRuntime(options: DesktopRuntimeOptions): Promi
 		try {
 			await createAutomaticSnapshot(db, dataDir);
 		} catch (error) {
-			console.error("[surety-runtime] automatic snapshot failed:", error);
+			console.error("[future-runtime] automatic snapshot failed:", error);
 		}
 	} catch (error) {
 		await close();

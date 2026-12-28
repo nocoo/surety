@@ -6,7 +6,10 @@ import { createBrowserRouter, Link as RouterLink, RouterProvider } from "react-r
 
 import { App } from "./App";
 import { initializeEnvironment } from "./hooks/local-environment";
+import { migrateLegacyStorageKeys } from "./hooks/use-persisted-state";
 import "./globals.css";
+
+migrateLegacyStorageKeys();
 
 try {
 	await initializeEnvironment();

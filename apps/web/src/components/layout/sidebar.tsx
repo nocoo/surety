@@ -28,7 +28,7 @@ import {
 	UserRound,
 	Users,
 } from "@nocoo/basalt/icons";
-import { APP_VERSION } from "@surety/api/lib/version";
+import { APP_VERSION } from "@future/api/lib/version";
 import { Link, useLocation } from "react-router";
 
 import { isDesktopEnvironment } from "@/hooks/local-environment";
@@ -93,7 +93,7 @@ interface SidebarProps {
 	onDismiss?: () => void;
 }
 
-function SuretySidebarBody({
+function FutureSidebarBody({
 	variant,
 	onNavigate,
 	onDismiss,
@@ -131,11 +131,11 @@ function SuretySidebarBody({
 			<SidebarHeader>
 				<SidebarBrand
 					logo={
-						<Link to="/" aria-label="Surety 首页">
+						<Link to="/" aria-label="Future 首页">
 							<img src="/logo-80.png" alt="" />
 						</Link>
 					}
-					name="surety"
+					name="future"
 					version={`v${APP_VERSION}`}
 					action={
 						variant === "mobile" ? (
@@ -203,7 +203,7 @@ function SuretySidebarBody({
 export function Sidebar({ ariaLabel, variant = "desktop", onNavigate, onDismiss }: SidebarProps) {
 	return (
 		<BasaltSidebar aria-label={ariaLabel} resizable={false}>
-			<SuretySidebarBody
+			<FutureSidebarBody
 				variant={variant}
 				{...(onNavigate ? { onNavigate } : {})}
 				{...(onDismiss ? { onDismiss } : {})}

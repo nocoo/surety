@@ -9,7 +9,7 @@ import {
 	AlertDialogTitle,
 	Button,
 } from "@nocoo/basalt";
-import type { Attachment } from "@surety/db/schema";
+import type { Attachment } from "@future/db/schema";
 import { useCallback, useEffect, useState } from "react";
 
 import { apiFetch as fetch } from "@/hooks/local-environment";

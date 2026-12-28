@@ -20,11 +20,11 @@ async function start(): Promise<DesktopRuntime> {
 }
 
 beforeAll(async () => {
-	root = await mkdtemp(join(tmpdir(), "surety-desktop-test-"));
+	root = await mkdtemp(join(tmpdir(), "future-desktop-test-"));
 	const web = join(root, "web");
 	await mkdir(join(web, "assets"), { recursive: true });
 	await writeFile(join(web, "index.html"), '<!doctype html><div id="root"></div>');
-	await writeFile(join(web, "assets", "app.js"), "console.log('surety');");
+	await writeFile(join(web, "assets", "app.js"), "console.log('future');");
 	runtime = await start();
 });
 
@@ -42,7 +42,7 @@ describe("desktop runtime gateway", () => {
 
 		const asset = await fetch(`${runtime.url}/assets/app.js`);
 		expect(asset.status).toBe(200);
-		expect(await asset.text()).toContain("surety");
+		expect(await asset.text()).toContain("future");
 		expect(asset.headers.get("cache-control")).toContain("immutable");
 
 		const missing = await fetch(`${runtime.url}/assets/missing.js`);

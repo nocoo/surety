@@ -1,5 +1,5 @@
 {
-	"name": "@surety/api",
+	"name": "@future/api",
 	"version": "0.0.0",
 	"private": true,
 	"exports": {
@@ -14,6 +14,6 @@
 		"./lib/version": "./src/lib/version.ts"
 	},
 	"dependencies": {
-		"@surety/db": "workspace:*"
+		"@future/db": "workspace:*"
 	}
 }

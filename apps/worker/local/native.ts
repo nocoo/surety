@@ -8,7 +8,7 @@ import { exportJWK, generateKeyPair, SignJWT } from "jose";
 import { WORKER_COMPATIBILITY_DATE, WORKER_COMPATIBILITY_FLAGS } from "../cloudflare.config";
 
 export const ROOT = resolve(import.meta.dirname, "../../..");
-const STORE = resolve(ROOT, ".surety-local");
+const STORE = resolve(ROOT, ".future-local");
 const WORKER = resolve(ROOT, "apps/worker");
 const CF = resolve(ROOT, "node_modules/.bin/cf");
 const LOCAL_DB_ID = "00000000-0000-4000-8000-000000000001";
@@ -40,9 +40,9 @@ async function own(path: string, create: boolean) {
 		throw new Error("Foreign storage owner");
 	const marker = resolve(path, "owner.json");
 	if (create)
-		await writeFile(marker, JSON.stringify({ app: "surety", root: ROOT, path }), { mode: 0o600 });
+		await writeFile(marker, JSON.stringify({ app: "future", root: ROOT, path }), { mode: 0o600 });
 	const record = JSON.parse(await readFile(marker, "utf8"));
-	if (record.app !== "surety" || record.root !== ROOT || record.path !== path)
+	if (record.app !== "future" || record.root !== ROOT || record.path !== path)
 		throw new Error("Invalid storage marker");
 }
 
@@ -100,7 +100,7 @@ export async function startNative(mode: "demo" | "e2e", store = STORE) {
 				return Response.json(
 					request.method === "GET"
 						? {
-								project_name: "Surety Demo",
+								project_name: "Future Demo",
 								environment: mode,
 								total_backups: 1,
 								recent_backups: [
@@ -123,18 +123,18 @@ export async function startNative(mode: "demo" | "e2e", store = STORE) {
 	const jwk = await exportJWK(publicKey);
 
 	const config = {
-		name: "surety-local",
+		name: "future-local",
 		compatibilityDate: WORKER_COMPATIBILITY_DATE,
 		compatibilityFlags: [...WORKER_COMPATIBILITY_FLAGS],
 	};
 	const localEnv = {
 		...cleanEnvironment(),
-		SURETY_PERSIST_TO: path,
-		SURETY_LOCAL_MODE: mode,
-		SURETY_LOCAL_EXTERNAL_ORIGIN: `http://127.0.0.1:${boundary.port}`,
-		SURETY_LOCAL_ACCESS_JWKS: JSON.stringify({ keys: [jwk] }),
-		SURETY_CF_ACCESS_TEAM_DOMAIN: "surety-fixture.invalid",
-		SURETY_CF_ACCESS_AUD: id,
+		FUTURE_PERSIST_TO: path,
+		FUTURE_LOCAL_MODE: mode,
+		FUTURE_LOCAL_EXTERNAL_ORIGIN: `http://127.0.0.1:${boundary.port}`,
+		FUTURE_LOCAL_ACCESS_JWKS: JSON.stringify({ keys: [jwk] }),
+		FUTURE_CF_ACCESS_TEAM_DOMAIN: "future-fixture.invalid",
+		FUTURE_CF_ACCESS_AUD: id,
 	};
 	let proc: ReturnType<typeof Bun.spawn> | undefined;
 	let stopped = false;
@@ -212,7 +212,7 @@ export async function startNative(mode: "demo" | "e2e", store = STORE) {
 					email: mode === "demo" ? "demo@example.invalid" : `e2e-${id}@example.invalid`,
 				})
 					.setProtectedHeader({ alg: "RS256" })
-					.setIssuer("https://surety-fixture.invalid")
+					.setIssuer("https://future-fixture.invalid")
 					.setAudience(id)
 					.setIssuedAt()
 					.setExpirationTime("1h")

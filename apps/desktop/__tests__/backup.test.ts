@@ -38,7 +38,7 @@ async function info(): Promise<BackupInfo> {
 }
 
 beforeAll(async () => {
-	root = await mkdtemp(join(tmpdir(), "surety-desktop-backup-"));
+	root = await mkdtemp(join(tmpdir(), "future-desktop-backup-"));
 	dataDir = join(root, "data");
 	const web = join(root, "web");
 	await mkdir(web, { recursive: true });
@@ -57,14 +57,14 @@ describe("desktop backup", () => {
 		expect(payload.desktop).toBe(true);
 		expect(payload.version).toBe(DESKTOP_VERSION);
 		expect(payload.dataDir).toBe(resolve(dataDir));
-		expect(payload.databasePath).toBe(join(resolve(dataDir), "surety.sqlite"));
+		expect(payload.databasePath).toBe(join(resolve(dataDir), "future.sqlite"));
 		expect(payload.attachmentsDir).toBe(join(resolve(dataDir), "attachments"));
 		expect(payload.backupsDir).toBe(join(resolve(dataDir), "backups"));
 		expect(payload.logsDir).toBe(join(resolve(dataDir), "logs"));
 		expect(payload.backup.automaticRetention).toBe(7);
 		expect(payload.backup.manualRetention).toBe(5);
 		expect(payload.backup.automaticSnapshots).toHaveLength(1);
-		expect(payload.backup.automaticSnapshots[0]).toMatch(/^surety-\d{4}-\d{2}-\d{2}\.sqlite$/);
+		expect(payload.backup.automaticSnapshots[0]).toMatch(/^future-\d{4}-\d{2}-\d{2}\.sqlite$/);
 		const snapshot = await stat(
 			join(payload.backupsDir, payload.backup.automaticSnapshots[0] ?? ""),
 		);
@@ -94,8 +94,8 @@ describe("desktop backup", () => {
 		});
 		expect(response.status).toBe(200);
 		expect(response.headers.get("content-type")).toBe("application/zip");
-		const filename = response.headers.get("x-surety-backup");
-		expect(filename).toMatch(/^Surety-backup-\d{8}-\d{6}(?:_\d+)?\.zip$/);
+		const filename = response.headers.get("x-future-backup");
+		expect(filename).toMatch(/^Future-backup-\d{8}-\d{6}(?:_\d+)?\.zip$/);
 		expect(response.headers.get("content-disposition")).toBe(`attachment; filename="${filename}"`);
 		const bytes = new Uint8Array(await response.arrayBuffer());
 		expect(bytes.byteLength).toBe(Number(response.headers.get("content-length")));
@@ -108,16 +108,16 @@ describe("desktop backup", () => {
 		if (!manifestFile) throw new Error("manifest.json missing from backup");
 		const manifest = JSON.parse(await manifestFile.text()) as Record<string, unknown>;
 		expect(manifest).toMatchObject({
-			app: "surety",
+			app: "future",
 			formatVersion: 1,
 			version: DESKTOP_VERSION,
-			database: "surety.sqlite",
+			database: "future.sqlite",
 			attachments: "attachments/",
 		});
 		expect(Number.isNaN(Date.parse(String(manifest.createdAt)))).toBe(false);
 
 		const keys = [...files.keys()];
-		expect(keys).toContain("surety.sqlite");
+		expect(keys).toContain("future.sqlite");
 		expect(keys).toContain("catalog.json");
 		expect(keys.some((key) => /^attachments\/policies\/\d+\/.+\.png$/.test(key))).toBe(true);
 		expect(keys.some((key) => /^attachments\/policies\/\d+\/.+\.pdf$/.test(key))).toBe(true);
@@ -131,9 +131,9 @@ describe("desktop backup", () => {
 			expect((await entry?.arrayBuffer())?.byteLength ?? 0).toBeGreaterThan(0);
 		}
 
-		const sqliteFile = files.get("surety.sqlite");
+		const sqliteFile = files.get("future.sqlite");
 		expect(sqliteFile).toBeDefined();
-		if (!sqliteFile) throw new Error("surety.sqlite missing from backup");
+		if (!sqliteFile) throw new Error("future.sqlite missing from backup");
 		const sqlite = new Uint8Array(await sqliteFile.arrayBuffer());
 		expect(new TextDecoder().decode(sqlite.subarray(0, 15))).toBe("SQLite format 3");
 		const snapshotPath = join(root, `verify-${Date.now()}.sqlite`);
@@ -161,14 +161,14 @@ describe("desktop backup", () => {
 		const head = await fetch(`${runtime.url}/__local/backup`, { method: "HEAD" });
 		expect(head.status).toBe(200);
 		expect(head.headers.get("content-type")).toBe("application/zip");
-		expect(head.headers.get("x-surety-backup")).toMatch(/^Surety-backup-/);
+		expect(head.headers.get("x-future-backup")).toMatch(/^Future-backup-/);
 		expect((await head.arrayBuffer()).byteLength).toBe(0);
 
 		const backupsDir = join(dataDir, "backups");
 		const names = await readdir(backupsDir);
-		const manual = names.filter((name) => /^Surety-backup-.*\.zip$/.test(name));
+		const manual = names.filter((name) => /^Future-backup-.*\.zip$/.test(name));
 		expect(manual).toHaveLength(5);
-		expect(names.some((name) => /^surety-\d{4}-\d{2}-\d{2}\.sqlite$/.test(name))).toBe(true);
+		expect(names.some((name) => /^future-\d{4}-\d{2}-\d{2}\.sqlite$/.test(name))).toBe(true);
 		expect(names.some((name) => name.startsWith("."))).toBe(false);
 	});
 
@@ -186,20 +186,20 @@ describe("desktop backup", () => {
 		await mkdir(dir, { recursive: true });
 		for (let day = 1; day <= 9; day++) {
 			await writeFile(
-				join(dir, `surety-2026-01-${String(day).padStart(2, "0")}.sqlite`),
+				join(dir, `future-2026-01-${String(day).padStart(2, "0")}.sqlite`),
 				"snapshot",
 			);
 		}
-		await writeFile(join(dir, "surety-notes.sqlite"), "keep me");
-		await writeFile(join(dir, "Surety-backup-20260101-000000.zip"), "keep me");
+		await writeFile(join(dir, "future-notes.sqlite"), "keep me");
+		await writeFile(join(dir, "Future-backup-20260101-000000.zip"), "keep me");
 		await pruneAutomaticSnapshots(dir);
 		const names = (await readdir(dir)).sort();
 		expect(names).toHaveLength(9);
-		expect(names).not.toContain("surety-2026-01-01.sqlite");
-		expect(names).not.toContain("surety-2026-01-02.sqlite");
-		expect(names).toContain("surety-2026-01-03.sqlite");
-		expect(names).toContain("surety-2026-01-09.sqlite");
-		expect(names).toContain("surety-notes.sqlite");
-		expect(names).toContain("Surety-backup-20260101-000000.zip");
+		expect(names).not.toContain("future-2026-01-01.sqlite");
+		expect(names).not.toContain("future-2026-01-02.sqlite");
+		expect(names).toContain("future-2026-01-03.sqlite");
+		expect(names).toContain("future-2026-01-09.sqlite");
+		expect(names).toContain("future-notes.sqlite");
+		expect(names).toContain("Future-backup-20260101-000000.zip");
 	});
 });

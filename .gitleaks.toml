@@ -1,7 +1,7 @@
 # gitleaks configuration
 # https://github.com/gitleaks/gitleaks
 
-title = "Surety gitleaks config"
+title = "Future gitleaks config"
 
 [allowlist]
   description = "Test fixtures and false positives"

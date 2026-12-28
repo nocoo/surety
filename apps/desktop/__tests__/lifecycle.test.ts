@@ -11,7 +11,7 @@ afterAll(async () => {
 });
 
 test("runtime prints ready, serves live, and shuts down cleanly from stdin", async () => {
-	root = await mkdtemp(join(tmpdir(), "surety-desktop-lifecycle-"));
+	root = await mkdtemp(join(tmpdir(), "future-desktop-lifecycle-"));
 	const webRoot = join(root, "web");
 	const dataDir = join(root, "data");
 	await mkdir(webRoot, { recursive: true });
@@ -69,7 +69,7 @@ test("runtime prints ready, serves live, and shuts down cleanly from stdin", asy
 	expect(log).toContain("stdin shutdown received, shutting down");
 	expect(log).toContain("Stopped cleanly");
 
-	const wal = await stat(join(dataDir, "surety.sqlite-wal")).catch(() => null);
+	const wal = await stat(join(dataDir, "future.sqlite-wal")).catch(() => null);
 	expect(wal === null ? 0 : wal.size).toBe(0);
 
 	const stderr = await new Response(proc.stderr).text();

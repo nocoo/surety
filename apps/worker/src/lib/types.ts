@@ -1,5 +1,5 @@
-import type { DbInstance } from "@surety/db";
-import type { AllRepos } from "@surety/db/repositories";
+import type { DbInstance } from "@future/db";
+import type { AllRepos } from "@future/db/repositories";
 
 export type Bindings = {
 	DB: D1Database;

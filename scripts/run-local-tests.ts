@@ -12,7 +12,7 @@ portProbe.stop(true);
 const base = `http://127.0.0.1:${port}`;
 const evidence = resolve(ROOT, "test-results", `local-${lane}-${crypto.randomUUID()}`);
 await mkdir(evidence, { recursive: true });
-if (process.env.SURETY_SKIP_BUILD !== "true") {
+if (process.env.FUTURE_SKIP_BUILD !== "true") {
 	const build = Bun.spawn(["bun", "--no-env-file", "run", "build"], {
 		cwd: ROOT,
 		env,
@@ -21,7 +21,7 @@ if (process.env.SURETY_SKIP_BUILD !== "true") {
 	});
 	if (await build.exited) throw new Error("Build failed");
 } else if (!(await Bun.file(resolve(ROOT, "apps/worker/static/index.html")).exists())) {
-	throw new Error("SURETY_SKIP_BUILD=true requires built apps/worker/static/index.html");
+	throw new Error("FUTURE_SKIP_BUILD=true requires built apps/worker/static/index.html");
 }
 const runtime = Bun.spawn(
 	[
@@ -97,8 +97,8 @@ try {
 			...env,
 			L2_HTTP_BASE_URL: base,
 			L3_PORT: String(port),
-			SURETY_E2E_OWNED: "true",
-			SURETY_TEST_OUTPUT: evidence,
+			FUTURE_E2E_OWNED: "true",
+			FUTURE_TEST_OUTPUT: evidence,
 		},
 		stdout: "inherit",
 		stderr: "inherit",
@@ -109,7 +109,7 @@ try {
 	await runtime.exited;
 	if (
 		resourceId &&
-		(await Bun.file(resolve(ROOT, ".surety-local/runs", resourceId, "owner.json")).exists())
+		(await Bun.file(resolve(ROOT, ".future-local/runs", resourceId, "owner.json")).exists())
 	) {
 		console.error("E2E cleanup failed: owned store still exists");
 		process.exitCode = 1;

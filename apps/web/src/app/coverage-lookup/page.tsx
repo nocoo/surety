@@ -7,7 +7,7 @@ import {
 	type CoverageLookupData,
 	groupPoliciesByCategory,
 	type SelectionType,
-} from "@surety/api/coverage-lookup";
+} from "@future/api/coverage-lookup";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 

@@ -3,7 +3,7 @@
  * Pure functions for calculating renewal data - testable without API calls
  */
 
-import { formatLocalDate, parseLocalDate } from "@surety/db/lib/date-utils";
+import { formatLocalDate, parseLocalDate } from "@future/db/lib/date-utils";
 
 // Category labels
 export const CATEGORY_LABELS: Record<string, string> = {

@@ -1,4 +1,4 @@
-import { APP_VERSION } from "@surety/api/lib/version";
+import { APP_VERSION } from "@future/api/lib/version";
 import { Hono } from "hono";
 
 import type { AppEnv } from "../lib/types";

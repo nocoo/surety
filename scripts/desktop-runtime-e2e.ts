@@ -27,7 +27,7 @@ function parseOptions(): Options {
 	const runtimeDefault = join(
 		REPO_ROOT,
 		"apps/desktop/src-tauri/target/release",
-		process.platform === "win32" ? "surety-runtime.exe" : "surety-runtime",
+		process.platform === "win32" ? "future-runtime.exe" : "future-runtime",
 	);
 	const webRootDefault = join(REPO_ROOT, "apps/desktop/src-tauri/target/release/static");
 	let runtime = runtimeDefault;
@@ -47,7 +47,7 @@ function parseOptions(): Options {
 			webRoot = resolve(value);
 		} else if (arg === "--help" || arg === "-h") {
 			console.log(
-				"Usage: bun scripts/desktop-runtime-e2e.ts [--runtime <surety-runtime>] [--web-root <static dir>] [--keep]",
+				"Usage: bun scripts/desktop-runtime-e2e.ts [--runtime <future-runtime>] [--web-root <static dir>] [--keep]",
 			);
 			process.exit(0);
 		} else {
@@ -217,7 +217,7 @@ async function main(): Promise<void> {
 		`web root has no index.html: ${options.webRoot}`,
 	);
 
-	const root = await mkdtemp(join(tmpdir(), "surety-desktop-e2e-"));
+	const root = await mkdtemp(join(tmpdir(), "future-desktop-e2e-"));
 	const dataDir = join(root, "data");
 	let runtime: RuntimeProcess | undefined;
 	let failure: unknown;
@@ -303,24 +303,24 @@ async function main(): Promise<void> {
 			assert(disposition.startsWith("attachment;"), `backup disposition: ${disposition}`);
 			const filename = /filename="([^"]+)"/.exec(disposition)?.[1] ?? "";
 			assert(
-				/^Surety-backup-\d{8}-\d{6}(?:_\d+)?\.zip$/.test(filename),
+				/^Future-backup-\d{8}-\d{6}(?:_\d+)?\.zip$/.test(filename),
 				`unexpected backup filename ${filename}`,
 			);
-			if (res.headers.get("x-surety-backup")) {
-				assert(res.headers.get("x-surety-backup") === filename, "X-Surety-Backup header mismatch");
+			if (res.headers.get("x-future-backup")) {
+				assert(res.headers.get("x-future-backup") === filename, "X-Future-Backup header mismatch");
 			}
 			backupFilename = filename;
 			const buffer = new Uint8Array(await res.arrayBuffer());
 			assert(buffer.byteLength > 0, "backup zip empty");
 			const files = await new Bun.Archive(buffer).files();
 			assert(files.has("manifest.json"), "manifest.json missing");
-			assert(files.has("surety.sqlite"), "surety.sqlite missing");
+			assert(files.has("future.sqlite"), "future.sqlite missing");
 			const manifest = JSON.parse(await files.get("manifest.json")!.text()) as Record<
 				string,
 				unknown
 			>;
-			assert(manifest.app === "surety" && manifest.formatVersion === 1, "manifest mismatch");
-			const sqlite = new Uint8Array(await files.get("surety.sqlite")!.arrayBuffer());
+			assert(manifest.app === "future" && manifest.formatVersion === 1, "manifest mismatch");
+			const sqlite = new Uint8Array(await files.get("future.sqlite")!.arrayBuffer());
 			assert(sqlite.byteLength > 0, "sqlite snapshot empty");
 			assert(
 				new TextDecoder().decode(sqlite.subarray(0, 15)) === "SQLite format 3",

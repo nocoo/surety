@@ -9,7 +9,7 @@ import {
 	Label,
 } from "@nocoo/basalt";
 import { Textarea } from "@nocoo/basalt/components/textarea";
-import { formatLocalDate, parseLocalDate, todayInTimeZone } from "@surety/db/lib/date-utils";
+import { formatLocalDate, parseLocalDate, todayInTimeZone } from "@future/db/lib/date-utils";
 import { useEffect, useState } from "react";
 
 import { apiFetch as fetch } from "@/hooks/local-environment";
