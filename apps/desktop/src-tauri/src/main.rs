@@ -434,9 +434,34 @@ fn install_update(handle: AppHandle, update: Update) {
 			&task_handle,
 			&format!("downloading and installing update v{}", update.version),
 		);
-		let result = update
-			.download_and_install(|_chunk, _total| {}, || {})
-			.await;
+		let mut downloaded: Option<Vec<u8>> = None;
+		let mut last_error = String::new();
+		for attempt in 1..=4 {
+			log(
+				&task_handle,
+				&format!("update download attempt {attempt}/4 (v{})", update.version),
+			);
+			match update.download(|_chunk, _total| {}, || {}).await {
+				Ok(bytes) => {
+					downloaded = Some(bytes);
+					break;
+				}
+				Err(error) => {
+					last_error = format!("{error}");
+					log(
+						&task_handle,
+						&format!("update download attempt {attempt}/4 failed: {last_error}"),
+					);
+					if attempt < 4 {
+						std::thread::sleep(Duration::from_secs(attempt * 2));
+					}
+				}
+			}
+		}
+		let result: Result<(), String> = match downloaded {
+			Some(bytes) => update.install(bytes).map_err(|error| format!("{error}")),
+			None => Err(last_error),
+		};
 		match result {
 			Ok(()) => {
 				log(
@@ -460,10 +485,20 @@ fn install_update(handle: AppHandle, update: Update) {
 						);
 					}
 				}
+				let message = if error.contains("error sending request")
+					|| error.contains("error decoding response")
+					|| error.contains("connection")
+				{
+					format!(
+						"下载或安装更新失败：网络连接异常，无法从更新服务器下载安装包。\n请检查网络后重试。\n\n详细信息：{error}"
+					)
+				} else {
+					format!("下载或安装更新失败：{error}")
+				};
 				show_dialog(
 					&task_handle,
 					"检查更新",
-					&format!("下载或安装更新失败：{error}"),
+					&message,
 					MessageDialogKind::Error,
 				);
 			}

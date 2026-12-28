@@ -1,6 +1,6 @@
 [package]
 name = "surety-desktop"
-version = "2.3.20"
+version = "2.3.21"
 description = "Surety desktop shell"
 edition = "2021"
 
