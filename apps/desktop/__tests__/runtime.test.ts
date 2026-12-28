@@ -51,7 +51,15 @@ describe("desktop runtime gateway", () => {
 
 	test("exposes a locked local capability and starts only the demo session", async () => {
 		const capability = await fetch(`${runtime.url}/__local/capability`).then((res) => res.json());
-		expect(capability).toMatchObject({ local: true, locked: true, initial: "demo" });
+		expect(capability).toMatchObject({
+			local: true,
+			locked: true,
+			initial: "demo",
+			desktop: true,
+		});
+		expect((await fetch(`${runtime.url}/`)).headers.get("content-security-policy")).toContain(
+			"default-src 'self'",
+		);
 
 		const denied = await fetch(`${runtime.url}/__local/start`, {
 			method: "POST",
@@ -69,6 +77,7 @@ describe("desktop runtime gateway", () => {
 		const session = (await response.json()) as { id: string; mode: string; locked: boolean };
 		expect(session.mode).toBe("demo");
 		expect(session.locked).toBe(true);
+		expect((session as { desktop?: boolean }).desktop).toBe(true);
 		sessionId = session.id;
 	});
 

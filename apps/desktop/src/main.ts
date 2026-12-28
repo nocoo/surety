@@ -1,3 +1,4 @@
+import { appendFileSync, mkdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 
@@ -48,25 +49,43 @@ const webRoot =
 	resolve(import.meta.dirname, "../../worker/static");
 const rawPort = optionValue(args, "--port") ?? process.env.SURETY_DESKTOP_PORT ?? "0";
 const port = Number(rawPort);
+const logPath = join(dataDir, "logs", "runtime.log");
+function log(message: string): void {
+	const line = `${new Date().toISOString()} ${message}\n`;
+	console.error(`[surety-runtime] ${message}`);
+	try {
+		mkdirSync(join(dataDir, "logs"), { recursive: true });
+		appendFileSync(logPath, line);
+	} catch {
+		// File logging is best-effort; stderr remains available.
+	}
+}
 if (!Number.isInteger(port) || port < 0 || port > 65535) {
-	console.error(`[surety-runtime] Invalid port: ${rawPort}`);
+	log(`Invalid port: ${rawPort}`);
 	process.exit(2);
 }
 
-const runtime = await startDesktopRuntime({
-	dataDir,
-	webRoot,
-	port,
-	seed: !args.includes("--no-seed"),
-});
+let runtime: Awaited<ReturnType<typeof startDesktopRuntime>>;
+try {
+	runtime = await startDesktopRuntime({
+		dataDir,
+		webRoot,
+		port,
+		seed: !args.includes("--no-seed"),
+	});
+} catch (error) {
+	log(`Startup failed: ${error instanceof Error ? (error.stack ?? error.message) : String(error)}`);
+	process.exit(1);
+}
 
 let stopping = false;
-async function shutdown(signal: string): Promise<void> {
+async function shutdown(reason: string): Promise<void> {
 	if (stopping) return;
 	stopping = true;
-	console.error(`[surety-runtime] ${signal} received, shutting down`);
+	log(`${reason} received, shutting down`);
 	try {
 		await runtime.close();
+		log("Stopped cleanly");
 	} finally {
 		process.exit(0);
 	}
@@ -75,6 +94,22 @@ process.on("SIGINT", () => void shutdown("SIGINT"));
 process.on("SIGTERM", () => void shutdown("SIGTERM"));
 process.on("SIGHUP", () => void shutdown("SIGHUP"));
 
+let inputBuffer = "";
+process.stdin.setEncoding("utf8");
+process.stdin.on("data", (chunk: string) => {
+	inputBuffer += chunk;
+	for (let newline = inputBuffer.indexOf("\n"); newline >= 0; newline = inputBuffer.indexOf("\n")) {
+		const line = inputBuffer.slice(0, newline).trim();
+		inputBuffer = inputBuffer.slice(newline + 1);
+		if (line === "shutdown") void shutdown("stdin shutdown");
+	}
+});
+process.stdin.on("end", () => {
+	if (inputBuffer.trim() === "shutdown") void shutdown("stdin shutdown");
+});
+process.stdin.on("error", () => {});
+
+log(`Ready on ${runtime.url} (version 2.3.18, data ${runtime.dataDir})`);
 console.log(
 	JSON.stringify({
 		event: "ready",

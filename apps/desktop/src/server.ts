@@ -32,6 +32,35 @@ const MIGRATIONS: ReadonlyArray<readonly [name: string, sql: string]> = [
 	["0001_initial", migration0001],
 ];
 
+const CONTENT_SECURITY_POLICY = [
+	"default-src 'self'",
+	"script-src 'self' 'unsafe-inline'",
+	"style-src 'self' 'unsafe-inline'",
+	"img-src 'self' data: blob:",
+	"font-src 'self' data:",
+	"connect-src 'self'",
+	"object-src 'none'",
+	"base-uri 'self'",
+	"form-action 'self'",
+	"frame-ancestors 'none'",
+].join("; ");
+
+function hardenResponse(response: Response): Response {
+	const headers = new Headers(response.headers);
+	if (!headers.has("content-security-policy"))
+		headers.set("content-security-policy", CONTENT_SECURITY_POLICY);
+	if (!headers.has("x-content-type-options")) headers.set("x-content-type-options", "nosniff");
+	if (!headers.has("referrer-policy")) headers.set("referrer-policy", "no-referrer");
+	if (!headers.has("x-frame-options")) headers.set("x-frame-options", "DENY");
+	if (!headers.has("permissions-policy"))
+		headers.set("permissions-policy", "camera=(), microphone=(), geolocation=()");
+	return new Response(response.body, {
+		status: response.status,
+		statusText: response.statusText,
+		headers,
+	});
+}
+
 function applyMigrations(db: Database): void {
 	db.exec(
 		"CREATE TABLE IF NOT EXISTS _surety_migrations (name TEXT PRIMARY KEY, applied_at INTEGER NOT NULL)",
@@ -214,7 +243,7 @@ export async function startDesktopRuntime(options: DesktopRuntimeOptions): Promi
 					return new Response("Same-origin request required", { status: 403 });
 			}
 			if (pathname === "/__local/capability")
-				return json({ local: true, locked: true, initial: "demo", visible: false });
+				return json({ local: true, locked: true, initial: "demo", visible: false, desktop: true });
 			if (pathname === "/__local/start") {
 				if (request.method !== "POST") return new Response("Method Not Allowed", { status: 405 });
 				return json({
@@ -222,6 +251,7 @@ export async function startDesktopRuntime(options: DesktopRuntimeOptions): Promi
 					mode: "demo",
 					locked: true,
 					visible: false,
+					desktop: true,
 					fixtureVersion: FIXTURE_VERSION,
 				});
 			}
@@ -254,10 +284,12 @@ export async function startDesktopRuntime(options: DesktopRuntimeOptions): Promi
 	const server = Bun.serve({
 		hostname: "127.0.0.1",
 		port: options.port ?? 0,
-		fetch: handler,
+		async fetch(request) {
+			return hardenResponse(await handler(request));
+		},
 		error(error) {
 			console.error("[surety-runtime]", error);
-			return new Response("Internal Server Error", { status: 500 });
+			return hardenResponse(new Response("Internal Server Error", { status: 500 }));
 		},
 	});
 	origin = `http://127.0.0.1:${server.port}`;
@@ -269,6 +301,11 @@ export async function startDesktopRuntime(options: DesktopRuntimeOptions): Promi
 		if (closed) return;
 		closed = true;
 		await server.stop(true);
+		try {
+			db.exec("PRAGMA wal_checkpoint(TRUNCATE)");
+		} catch {
+			// Closing the database still checkpoints; ignore a busy checkpoint here.
+		}
 		db.close();
 	};
 
