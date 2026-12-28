@@ -8,11 +8,14 @@ use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
 use std::sync::Mutex;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
-use tauri::menu::{MenuBuilder, MenuItemBuilder};
+use tauri::menu::{CheckMenuItem, MenuBuilder, MenuItemBuilder};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Manager, RunEvent, Url, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
+use tauri_plugin_autostart::ManagerExt as AutostartManagerExt;
+use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind, MessageDialogResult};
 use tauri_plugin_shell::process::{CommandChild, CommandEvent};
 use tauri_plugin_shell::ShellExt;
+use tauri_plugin_updater::{Update, UpdaterExt};
 
 const READY_TIMEOUT: Duration = Duration::from_secs(20);
 const SHUTDOWN_TIMEOUT: Duration = Duration::from_secs(3);
@@ -61,6 +64,7 @@ struct RuntimeState {
 	generation: AtomicU64,
 	setup_required: AtomicBool,
 	setup_started: AtomicBool,
+	update_checking: AtomicBool,
 }
 
 #[derive(serde::Serialize)]
@@ -385,24 +389,189 @@ fn open_directory(handle: &AppHandle, logs: bool) {
 	}
 }
 
+fn show_dialog(handle: &AppHandle, title: &str, message: &str, kind: MessageDialogKind) {
+	handle
+		.dialog()
+		.message(message)
+		.title(title)
+		.kind(kind)
+		.buttons(MessageDialogButtons::Ok)
+		.show(|_| {});
+}
+
+async fn check_update(handle: &AppHandle) -> Result<Option<Update>, String> {
+	let mut builder = handle.updater_builder();
+	if let Ok(endpoint) = std::env::var("SURETY_UPDATE_ENDPOINT") {
+		let endpoint = endpoint.trim();
+		if !endpoint.is_empty() {
+			let url = Url::parse(endpoint).map_err(|error| format!("更新地址无效: {error}"))?;
+			builder = builder
+				.endpoints(vec![url])
+				.map_err(|error| format!("更新地址无效: {error}"))?;
+		}
+	}
+	let updater = builder
+		.build()
+		.map_err(|error| format!("无法初始化更新器: {error}"))?;
+	updater
+		.check()
+		.await
+		.map_err(|error| format!("{error}"))
+}
+
+fn install_update(handle: AppHandle, update: Update) {
+	let task_handle = handle.clone();
+	tauri::async_runtime::spawn(async move {
+		log(
+			&task_handle,
+			&format!("downloading and installing update v{}", update.version),
+		);
+		let result = update
+			.download_and_install(|_chunk, _total| {}, || {})
+			.await;
+		match result {
+			Ok(()) => {
+				log(
+					&task_handle,
+					"update installer launched; application is restarting",
+				);
+				#[cfg(not(target_os = "windows"))]
+				{
+					task_handle.restart();
+				}
+			}
+			Err(error) => {
+				log(&task_handle, &format!("update install failed: {error}"));
+				show_dialog(
+					&task_handle,
+					"检查更新",
+					&format!("下载或安装更新失败：{error}"),
+					MessageDialogKind::Error,
+				);
+			}
+		}
+	});
+}
+
+fn check_for_updates(handle: AppHandle) {
+	let state = handle.state::<RuntimeState>();
+	if state.update_checking.swap(true, Ordering::SeqCst) {
+		log(&handle, "update check already in progress");
+		return;
+	}
+	log(&handle, "checking for updates");
+	let task_handle = handle.clone();
+	tauri::async_runtime::spawn(async move {
+		let result = check_update(&task_handle).await;
+		task_handle
+			.state::<RuntimeState>()
+			.update_checking
+			.store(false, Ordering::SeqCst);
+		match result {
+			Ok(None) => {
+				let current = task_handle.package_info().version.to_string();
+				log(
+					&task_handle,
+					&format!("update check: already up to date (v{current})"),
+				);
+				show_dialog(
+					&task_handle,
+					"检查更新",
+					&format!("当前已是最新版本（v{current}）。"),
+					MessageDialogKind::Info,
+				);
+			}
+			Ok(Some(update)) => {
+				let current = update.current_version.clone();
+				let next = update.version.clone();
+				log(
+					&task_handle,
+					&format!("update available: v{next} (current v{current})"),
+				);
+				let dialog_handle = task_handle.clone();
+				task_handle
+					.dialog()
+					.message(format!(
+						"发现新版本 v{next}（当前 v{current}）。\n\n是否立即下载并安装？安装完成后应用将自动重启。"
+					))
+					.title("检查更新")
+					.kind(MessageDialogKind::Info)
+					.buttons(MessageDialogButtons::OkCancel)
+					.show_with_result(move |result| match result {
+						MessageDialogResult::Ok => {
+							log(&dialog_handle, "update install confirmed");
+							install_update(dialog_handle.clone(), update);
+						}
+						_ => log(&dialog_handle, "update install cancelled"),
+					});
+			}
+			Err(error) => {
+				log(&task_handle, &format!("update check failed: {error}"));
+				show_dialog(
+					&task_handle,
+					"检查更新",
+					&format!("检查更新失败：{error}"),
+					MessageDialogKind::Error,
+				);
+			}
+		}
+	});
+}
+
+fn apply_autostart(handle: &AppHandle, target: bool) -> (Result<(), String>, bool) {
+	let manager = handle.autolaunch();
+	let result = if target {
+		manager.enable()
+	} else {
+		manager.disable()
+	};
+	let actual = manager.is_enabled().unwrap_or(false);
+	match &result {
+		Ok(()) => log(
+			handle,
+			&format!("autostart requested={target}, now_enabled={actual}"),
+		),
+		Err(error) => log(
+			handle,
+			&format!(
+				"autostart toggle failed (requested={target}, now_enabled={actual}): {error}"
+			),
+		),
+	}
+	(result.map_err(|error| error.to_string()), actual)
+}
+
 fn create_tray(app: &tauri::App) -> tauri::Result<()> {
 	let show = MenuItemBuilder::with_id("tray-show", "显示 Surety").build(app)?;
 	let open_data = MenuItemBuilder::with_id("tray-open-data", "打开数据目录").build(app)?;
 	let open_logs = MenuItemBuilder::with_id("tray-open-logs", "打开日志目录").build(app)?;
+	let check_update_item = MenuItemBuilder::with_id("tray-check-update", "检查更新…").build(app)?;
+	let autostart_enabled = app.autolaunch().is_enabled().unwrap_or(false);
+	let autostart = CheckMenuItem::with_id(
+		app,
+		"tray-autostart",
+		"开机自动启动",
+		true,
+		autostart_enabled,
+		None::<&str>,
+	)?;
 	let quit = MenuItemBuilder::with_id("tray-quit", "退出 Surety").build(app)?;
 	let menu = MenuBuilder::new(app)
 		.item(&show)
 		.item(&open_data)
 		.item(&open_logs)
+		.item(&check_update_item)
+		.item(&autostart)
 		.separator()
 		.item(&quit)
 		.build()?;
 
+	let autostart_item = autostart.clone();
 	let mut tray = TrayIconBuilder::with_id("surety-tray")
 		.tooltip("Surety — 家庭保单管理")
 		.menu(&menu)
 		.show_menu_on_left_click(false)
-		.on_menu_event(|handle, event| match event.id().as_ref() {
+		.on_menu_event(move |handle, event| match event.id().as_ref() {
 			"tray-show" => {
 				log(handle, "tray show requested");
 				focus_main_window(handle);
@@ -415,6 +584,16 @@ fn create_tray(app: &tauri::App) -> tauri::Result<()> {
 				log(handle, "tray open log directory requested");
 				open_directory(handle, true);
 			}
+			"tray-check-update" => {
+				log(handle, "tray check update requested");
+				check_for_updates(handle.clone());
+			}
+			"tray-autostart" => {
+				let currently = handle.autolaunch().is_enabled().unwrap_or(false);
+				let target = !currently;
+				let (_, actual) = apply_autostart(handle, target);
+				let _ = autostart_item.set_checked(actual);
+			}
 			"tray-quit" => {
 				log(handle, "tray quit requested");
 				handle.exit(0);
@@ -425,7 +604,7 @@ fn create_tray(app: &tauri::App) -> tauri::Result<()> {
 			if let TrayIconEvent::Click {
 				button: MouseButton::Left,
 				button_state: MouseButtonState::Up,
-				..
+				.. 
 			} = event
 			{
 				let handle = tray.app_handle();
@@ -644,6 +823,13 @@ fn run() {
 			log(app, "second instance launched; focusing the existing window");
 			focus_main_window(app);
 		}))
+		.plugin(
+			tauri_plugin_autostart::Builder::new()
+				.app_name("Surety")
+				.build(),
+		)
+		.plugin(tauri_plugin_dialog::init())
+		.plugin(tauri_plugin_updater::Builder::new().build())
 		.plugin(tauri_plugin_shell::init())
 		.invoke_handler(tauri::generate_handler![get_setup_state, complete_setup])
 		.setup(|app| {
@@ -664,6 +850,7 @@ fn run() {
 				generation: AtomicU64::new(0),
 				setup_required: AtomicBool::new(false),
 				setup_started: AtomicBool::new(false),
+				update_checking: AtomicBool::new(false),
 			});
 			create_tray(app)?;
 
