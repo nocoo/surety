@@ -1,6 +1,6 @@
 import { Database } from "bun:sqlite";
 import { randomUUID } from "node:crypto";
-import { mkdir, stat } from "node:fs/promises";
+import { mkdir, open, rm, stat } from "node:fs/promises";
 import { isAbsolute, join, relative, resolve } from "node:path";
 
 import { FIXTURE_VERSION, seedCatalog, type SeedTarget } from "../../worker/local/fixtures";
@@ -16,6 +16,7 @@ import {
 import { SqliteD1 } from "./d1";
 import { createFixtureAuth, FIXTURE_TEAM_DOMAIN } from "./fixture-auth";
 import { LocalR2 } from "./r2";
+import { applyPendingRestore, MAX_RESTORE_BYTES, RESTORE_EXIT_CODE, stageRestore } from "./restore";
 import { DESKTOP_VERSION } from "./version";
 
 type WorkerEnv = Parameters<typeof workerApp.fetch>[1];
@@ -25,6 +26,7 @@ export interface DesktopRuntimeOptions {
 	webRoot: string;
 	port?: number;
 	seed?: boolean;
+	onRestartRequested?: (code: number) => void;
 }
 
 export interface DesktopRuntime {
@@ -184,6 +186,37 @@ function json(data: unknown, init?: ResponseInit): Response {
 	return Response.json(data, { ...init, headers });
 }
 
+async function receiveUpload(
+	request: Request,
+	uploadPath: string,
+): Promise<{ ok: true; bytes: number } | { ok: false; status: number; error: string }> {
+	if (!request.body) return { ok: false, status: 400, error: "请求体为空" };
+	const handle = await open(uploadPath, "w");
+	let total = 0;
+	try {
+		const reader = request.body.getReader();
+		for (;;) {
+			const { done, value } = await reader.read();
+			if (done) break;
+			total += value.byteLength;
+			if (total > MAX_RESTORE_BYTES) {
+				await reader.cancel().catch(() => {});
+				return { ok: false, status: 413, error: "备份文件超过 512 MiB 限制" };
+			}
+			await handle.write(value);
+		}
+		return { ok: true, bytes: total };
+	} catch (error) {
+		return {
+			ok: false,
+			status: 400,
+			error: `上传备份失败: ${error instanceof Error ? error.message : String(error)}`,
+		};
+	} finally {
+		await handle.close().catch(() => {});
+	}
+}
+
 export async function startDesktopRuntime(options: DesktopRuntimeOptions): Promise<DesktopRuntime> {
 	const dataDir = resolve(options.dataDir);
 	const webRoot = resolve(options.webRoot);
@@ -192,6 +225,7 @@ export async function startDesktopRuntime(options: DesktopRuntimeOptions): Promi
 		throw new Error(`SPA build not found at ${webRoot}; run "bun run build" first`);
 
 	await mkdir(dataDir, { recursive: true });
+	await applyPendingRestore(dataDir);
 	const databasePath = join(dataDir, "surety.sqlite");
 	const attachmentsDir = join(dataDir, "attachments");
 	const backupsDir = join(dataDir, "backups");
@@ -258,7 +292,11 @@ export async function startDesktopRuntime(options: DesktopRuntimeOptions): Promi
 		const pathname = url.pathname;
 
 		if (pathname.startsWith("/__local/")) {
-			if (request.method !== "GET" && request.method !== "HEAD") {
+			if (
+				request.method !== "GET" &&
+				request.method !== "HEAD" &&
+				pathname !== "/__local/restore"
+			) {
 				if ((request.headers.get("origin") ?? "") !== origin)
 					return new Response("Same-origin request required", { status: 403 });
 			}
@@ -325,6 +363,51 @@ export async function startDesktopRuntime(options: DesktopRuntimeOptions): Promi
 					);
 				}
 			}
+			if (pathname === "/__local/restore") {
+				if (request.method !== "POST") return new Response("Method Not Allowed", { status: 405 });
+				if (!isSameOrigin(request))
+					return json({ error: "Cross-origin request rejected" }, { status: 403 });
+				const contentType = (request.headers.get("content-type") ?? "")
+					.split(";")[0]
+					?.trim()
+					.toLowerCase();
+				if (contentType !== "application/zip" && contentType !== "application/octet-stream")
+					return json(
+						{ error: "Content-Type must be application/zip or application/octet-stream" },
+						{ status: 415 },
+					);
+				const declared = Number(request.headers.get("content-length") ?? "");
+				if (Number.isFinite(declared) && declared > MAX_RESTORE_BYTES)
+					return json({ error: "备份文件超过 512 MiB 限制" }, { status: 413 });
+				const uploadPath = join(dataDir, `.restore-upload-${randomUUID()}.zip`);
+				const upload = await receiveUpload(request, uploadPath);
+				if (!upload.ok) {
+					await rm(uploadPath, { force: true }).catch(() => {});
+					return json({ error: upload.error }, { status: upload.status });
+				}
+				let staged: Awaited<ReturnType<typeof stageRestore>>;
+				try {
+					staged = await stageRestore(dataDir, uploadPath);
+				} catch (error) {
+					await rm(uploadPath, { force: true }).catch(() => {});
+					return json(
+						{ error: error instanceof Error ? error.message : "Restore validation failed" },
+						{ status: 400 },
+					);
+				}
+				await rm(uploadPath, { force: true }).catch(() => {});
+				setTimeout(() => {
+					options.onRestartRequested?.(RESTORE_EXIT_CODE);
+				}, 100);
+				return json({
+					ok: true,
+					restartRequired: true,
+					exitCode: RESTORE_EXIT_CODE,
+					message: "备份已验证，正在恢复...",
+					version: staged.version,
+					attachments: staged.attachments,
+				});
+			}
 			return new Response("Not Found", { status: 404 });
 		}
 
@@ -347,6 +430,7 @@ export async function startDesktopRuntime(options: DesktopRuntimeOptions): Promi
 	const server = Bun.serve({
 		hostname: "127.0.0.1",
 		port: options.port ?? 0,
+		maxRequestBodySize: MAX_RESTORE_BYTES + 1024 * 1024,
 		async fetch(request) {
 			return hardenResponse(await handler(request));
 		},

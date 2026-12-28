@@ -166,6 +166,9 @@ export async function createFullBackup(
 			"surety.sqlite": new Uint8Array(await Bun.file(snapshot).arrayBuffer()),
 			...attachments,
 		};
+		const catalogPath = join(dataDir, "catalog.json");
+		if (await exists(catalogPath))
+			files["catalog.json"] = new Uint8Array(await Bun.file(catalogPath).arrayBuffer());
 		await Bun.Archive.write(tempZip, files);
 		await rename(tempZip, target);
 		await pruneManualBackups(backupsDir);

@@ -73,6 +73,9 @@ try {
 		webRoot,
 		port,
 		seed: !args.includes("--no-seed"),
+		onRestartRequested: (code) => {
+			void shutdown("restore requested", code);
+		},
 	});
 } catch (error) {
 	log(`Startup failed: ${error instanceof Error ? (error.stack ?? error.message) : String(error)}`);
@@ -80,15 +83,15 @@ try {
 }
 
 let stopping = false;
-async function shutdown(reason: string): Promise<void> {
+async function shutdown(reason: string, exitCode = 0): Promise<void> {
 	if (stopping) return;
 	stopping = true;
-	log(`${reason} received, shutting down`);
+	log(`${reason} received, shutting down (exit=${exitCode})`);
 	try {
 		await runtime.close();
 		log("Stopped cleanly");
 	} finally {
-		process.exit(0);
+		process.exit(exitCode);
 	}
 }
 process.on("SIGINT", () => void shutdown("SIGINT"));

@@ -117,6 +117,7 @@ describe("desktop backup", () => {
 
 		const keys = [...files.keys()];
 		expect(keys).toContain("surety.sqlite");
+		expect(keys).toContain("catalog.json");
 		expect(keys.some((key) => /^attachments\/policies\/\d+\/.+\.png$/.test(key))).toBe(true);
 		expect(keys.some((key) => /^attachments\/policies\/\d+\/.+\.pdf$/.test(key))).toBe(true);
 		expect(keys.some((key) => key.endsWith(".png.metadata.json"))).toBe(true);

@@ -18,6 +18,7 @@ Tauri 2 外壳 + Bun 进程内本地运行时（方案 B）。不需要 Cloudfla
 
 - `GET /__local/info`：返回 `desktop`、`version`、`dataDir`、`databasePath`、`attachmentsDir`、`backupsDir`、`logsDir`，以及 `backup.automaticRetention`（7）、`backup.manualRetention`（5）和按新到旧排序的 `backup.automaticSnapshots`。
 - `GET /__local/backup`：即时生成并下载完整备份 zip。包含 `manifest.json`、由 `VACUUM INTO` 生成的独立 `surety.sqlite` 快照，以及 `attachments/` 下全部附件和 `.metadata.json` 侧车。响应带 `Content-Disposition: attachment` 与 `X-Surety-Backup: <文件名>`；zip 先写临时文件再原子改名，不暴露半成品。
+- `POST /__local/restore`：上传 `application/zip`（也接受 `application/octet-stream`，最大 512 MiB）恢复完整备份。运行时流式接收上传，校验 manifest（`app:"surety", formatVersion:1`）、条目白名单/路径、附件总大小和 `PRAGMA integrity_check` 后写入 `dataDir/.restore-staging`，返回 `{ ok:true, restartRequired:true, exitCode:42 }` 并以退出码 **42** 优雅退出；外壳检测 42 后重启 sidecar，新进程在打开数据库前应用恢复。
 
 ## 数据
 
@@ -27,6 +28,7 @@ Windows 默认数据目录由 Tauri 的 `app_local_data_dir()` 决定：`%LOCALA
 - `attachments/`
 - `catalog.json`（首次建库写入 Demo 数据后的标记；之后重启不会重复灌入）
 - `backups/`：每个本地自然日首次启动时生成 `surety-YYYY-MM-DD.sqlite` 自动快照（最多保留 7 份，同日重启不重复）；按需完整备份保存为 `Surety-backup-YYYYMMDD-HHMMSS.zip`（最多保留 5 份）
+- `backups/pre-restore-YYYYMMDD-HHMMSS/`：应用恢复前自动保存的原 `surety.sqlite`、`-wal/-shm`、`attachments/`、`catalog.json`，最多保留最近 2 份；恢复失败会自动尝试回滚，不完整的 staging 在下次启动时丢弃
 - `logs/runtime.log`（运行时启动、关闭日志；壳日志在 `%LOCALAPPDATA%\ai.hexly.surety\logs\surety-shell.log`，超过 5 MiB 轮转）
 
 删除该目录即可得到全新的首次启动体验。数据库结构版本记录在 `_surety_migrations` 表。
@@ -76,6 +78,6 @@ bun test apps/desktop/__tests__
 ## 当前边界
 
 - 安装包未签名（无 Authenticode 证书，SmartScreen 可能提示）；未配置自动更新。
-- 未做开机自启和内置自动更新；完整备份 zip 的一键恢复/导入尚未实现（恢复需关闭应用后手动用备份内容替换数据目录，详见发布文档或后续版本）。
+- 未做开机自启和内置自动更新；恢复仅支持 Surety 生成的完整备份 zip（`formatVersion:1`），恢复会替换当前数据并把原数据保留到 `backups/pre-restore-*`。
 - 仅验证了 Windows x64 构建；macOS 需签名/公证，Linux 需 WebKitGTK 依赖。
 - 仅实现 Worker 实际使用的 D1/R2 表面；`D1Database.dump()`、R2 列表/分片读取等未实现。
