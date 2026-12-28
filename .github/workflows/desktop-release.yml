@@ -108,7 +108,7 @@ jobs:
             "source=ephemeral" >> $env:GITHUB_OUTPUT
           }
           # tauri build expects the private key content in TAURI_SIGNING_PRIVATE_KEY (not a path).
-          $keyContent = [IO.File]::ReadAllText($keyPath)
+          $keyContent = [IO.File]::ReadAllText($keyPath).Trim()
           $delimiter = "SIGNING_KEY_EOF_" + [Guid]::NewGuid().ToString("N")
           "TAURI_SIGNING_PRIVATE_KEY<<$delimiter" >> $env:GITHUB_ENV
           $keyContent >> $env:GITHUB_ENV
