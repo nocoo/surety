@@ -123,6 +123,11 @@ describe("desktop backup", () => {
 		expect(keys.some((key) => key.endsWith(".pdf.metadata.json"))).toBe(true);
 		expect(keys.some((key) => /(?:^|\/)(?:\.snapshot|\.tmp|.*\.tmp)/.test(key))).toBe(false);
 		expect(keys.every((key) => !key.includes("\\"))).toBe(true);
+		for (const key of keys.filter((key) => key !== "manifest.json")) {
+			const entry = files.get(key);
+			expect(entry).toBeDefined();
+			expect((await entry?.arrayBuffer())?.byteLength ?? 0).toBeGreaterThan(0);
+		}
 
 		const sqliteFile = files.get("surety.sqlite");
 		expect(sqliteFile).toBeDefined();

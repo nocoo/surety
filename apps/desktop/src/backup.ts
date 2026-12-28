@@ -97,8 +97,8 @@ export async function createAutomaticSnapshot(
 async function collectAttachmentEntries(
 	attachmentsDir: string,
 	relative = "",
-	entries: Record<string, Bun.BunFile> = {},
-): Promise<Record<string, Bun.BunFile>> {
+	entries: Record<string, Uint8Array> = {},
+): Promise<Record<string, Uint8Array>> {
 	const dir = relative ? join(attachmentsDir, relative) : attachmentsDir;
 	const children = await readdir(dir, { withFileTypes: true }).catch(() => []);
 	for (const child of children) {
@@ -106,9 +106,8 @@ async function collectAttachmentEntries(
 		if (child.isDirectory()) {
 			await collectAttachmentEntries(attachmentsDir, childRelative, entries);
 		} else if (child.isFile()) {
-			entries[`attachments/${childRelative}`] = Bun.file(
-				join(attachmentsDir, relative, child.name),
-			);
+			const bytes = await Bun.file(join(attachmentsDir, relative, child.name)).arrayBuffer();
+			entries[`attachments/${childRelative}`] = new Uint8Array(bytes);
 		}
 	}
 	return entries;
@@ -151,7 +150,7 @@ export async function createFullBackup(
 	try {
 		await vacuumInto(db, snapshot);
 		const attachments = await collectAttachmentEntries(join(dataDir, "attachments"));
-		const files: Record<string, string | Bun.BunFile> = {
+		const files: Record<string, string | Uint8Array> = {
 			"manifest.json": JSON.stringify(
 				{
 					app: "surety",
@@ -164,7 +163,7 @@ export async function createFullBackup(
 				null,
 				2,
 			),
-			"surety.sqlite": Bun.file(snapshot),
+			"surety.sqlite": new Uint8Array(await Bun.file(snapshot).arrayBuffer()),
 			...attachments,
 		};
 		await Bun.Archive.write(tempZip, files);
