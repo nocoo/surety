@@ -121,7 +121,7 @@ describe("desktop runtime gateway", () => {
 			(res) => res.json() as Promise<{ name: string; authenticated: boolean }>,
 		);
 		expect(me.authenticated).toBe(true);
-		expect(me.name).toBe("云杉示范家庭");
+		expect(me.name).toBe("本地用户");
 	});
 
 	test("forwards same-origin writes and multipart attachment uploads", async () => {

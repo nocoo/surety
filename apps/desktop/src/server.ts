@@ -103,7 +103,7 @@ const AUTHOR_AVATAR =
 
 function fixtureBoundary(request: Request, url: URL): Response | null {
 	if (url.pathname === "/api/authors/profile")
-		return Response.json({ name: "云杉示范家庭", avatar: AUTHOR_AVATAR });
+		return Response.json({ name: "本地用户", avatar: AUTHOR_AVATAR });
 	if (url.pathname === "/webhook/failure")
 		return Response.json({ error: "Synthetic provider unavailable" }, { status: 503 });
 	if (url.pathname === "/webhook") {
