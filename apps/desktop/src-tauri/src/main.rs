@@ -65,6 +65,7 @@ struct RuntimeState {
 	setup_required: AtomicBool,
 	setup_started: AtomicBool,
 	update_checking: AtomicBool,
+	updating: AtomicBool,
 }
 
 #[derive(serde::Serialize)]
@@ -422,6 +423,13 @@ async fn check_update(handle: &AppHandle) -> Result<Option<Update>, String> {
 fn install_update(handle: AppHandle, update: Update) {
 	let task_handle = handle.clone();
 	tauri::async_runtime::spawn(async move {
+		let state = task_handle.state::<RuntimeState>();
+		state.updating.store(true, Ordering::SeqCst);
+		log(
+			&task_handle,
+			"stopping local runtime before installing update",
+		);
+		stop_sidecar_blocking(&task_handle);
 		log(
 			&task_handle,
 			&format!("downloading and installing update v{}", update.version),
@@ -441,7 +449,17 @@ fn install_update(handle: AppHandle, update: Update) {
 				}
 			}
 			Err(error) => {
+				state.updating.store(false, Ordering::SeqCst);
 				log(&task_handle, &format!("update install failed: {error}"));
+				let paths = state.paths.lock().ok().and_then(|guard| guard.clone());
+				if let Some(paths) = paths {
+					if let Err(message) = launch_runtime(&task_handle, &paths) {
+						log(
+							&task_handle,
+							&format!("failed to restart runtime after update error: {message}"),
+						);
+					}
+				}
 				show_dialog(
 					&task_handle,
 					"检查更新",
@@ -741,6 +759,10 @@ fn launch_runtime(handle: &AppHandle, paths: &RuntimePaths) -> Result<(), String
 					if state.shutdown_started.load(Ordering::SeqCst) {
 						break;
 					}
+					if state.updating.load(Ordering::SeqCst) {
+						log(&event_handle, "runtime stopped for update install");
+						break;
+					}
 					if payload.code == Some(RESTORE_RESTART_CODE) {
 						let attempt = state.restart_count.fetch_add(1, Ordering::SeqCst) + 1;
 						if attempt > MAX_RESTORE_RESTARTS {
@@ -851,6 +873,7 @@ fn run() {
 				setup_required: AtomicBool::new(false),
 				setup_started: AtomicBool::new(false),
 				update_checking: AtomicBool::new(false),
+				updating: AtomicBool::new(false),
 			});
 			create_tray(app)?;
 
