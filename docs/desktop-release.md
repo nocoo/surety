@@ -60,7 +60,7 @@ Tauri `productName` 为 `Surety`，安装包文件名因此为 `Surety_<version>
 - 普通分支 / PR 构建（非 `desktop-v*` tag）：若仓库未配置 `TAURI_SIGNING_PRIVATE_KEY`，`Prepare updater signing key` 步骤会用 `tauri signer generate` 生成一次性临时密钥并写入 `RUNNER_TEMP`，仅用于让启用了 `createUpdaterArtifacts` 的 `tauri build` 成功产出；该模式**不会生成或上传 `latest.json`**，临时签名不会被发布。
 - Release tag 构建（`desktop-v*`）：必须具备仓库 secret `TAURI_SIGNING_PRIVATE_KEY`（私钥文件内容；若密钥设置了密码还需 `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`），缺失时工作流明确失败。构建后用正式私钥产生的 `.sig` 生成 `latest.json`，随安装包发布到 GitHub Release。
 - tag 构建 / 发布还需要 `contents: write` 权限（release job 已声明）与仓库 Actions 启用；`GH_TOKEN` 使用内置 `github.token`。若单个 tag 触发重复构建，`gh release upload --clobber` 覆盖同名资产。
-- **工作流尚未在 GitHub runner 上实际运行过**；普通分支临时 key 路径与 tag 正式签名路径均需首次实跑验证。本地验证情况见下方"验证状态"。
+- **非 tag 分支构建已在 GitHub runner 实际跑通**（2026-12-28，run `52241277166`，分支 `feat/desktop-integration`，commit `abe9a68`）：Prepare updater signing key（一次性临时 key）、构建、NSIS 打包、runtime E2E、静默安装冒烟、artifact 上传全部成功。**tag 正式签名/Release 发布路径尚未实跑**（需要在仓库配置正式 secret 后推送 `desktop-v*` tag），本地验证情况见下方"验证状态"。
 
 ## 编译后运行时 E2E
 
@@ -150,6 +150,6 @@ CI 在每次桌面工作流构建后自动执行该脚本；本地可按上述�
 
 尚未执行：
 
-- GitHub Actions 实际运行（runner 上的 NSIS/WebView2 下载、构建耗时、tag 发布流程）。
+- GitHub Actions tag 正式签名/Release 发布流程（非 tag 分支构建已实际成功；tag 的 `latest.json` 上传/Release job/正式签名尚未实跑）。
 - 真实 updater 的 `createUpdaterArtifacts` 产物命名/签名文件、tag 发布 `latest.json` 流程、应用检查更新并下载安装新版本的完整链路。
 - 签名后的安装包验证（Authenticode 证书尚未配置）。
