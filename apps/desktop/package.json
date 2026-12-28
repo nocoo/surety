@@ -1,0 +1,13 @@
+{
+	"name": "@surety/desktop",
+	"version": "2.3.18",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"start": "bun src/main.ts",
+		"test": "bun test __tests__"
+	},
+	"dependencies": {
+		"jose": "6.3.1"
+	}
+}

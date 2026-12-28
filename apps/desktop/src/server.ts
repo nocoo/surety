@@ -1,0 +1,299 @@
+import { Database } from "bun:sqlite";
+import { randomUUID } from "node:crypto";
+import { mkdir, stat } from "node:fs/promises";
+import { isAbsolute, join, relative, resolve } from "node:path";
+
+import { FIXTURE_VERSION, seedCatalog, type SeedTarget } from "../../worker/local/fixtures";
+import migration0001 from "../../worker/migrations/0001_initial.sql" with { type: "text" };
+import workerApp from "../../worker/src/index";
+import { SqliteD1 } from "./d1";
+import { createFixtureAuth, FIXTURE_TEAM_DOMAIN } from "./fixture-auth";
+import { LocalR2 } from "./r2";
+
+type WorkerEnv = Parameters<typeof workerApp.fetch>[1];
+
+export interface DesktopRuntimeOptions {
+	dataDir: string;
+	webRoot: string;
+	port?: number;
+	seed?: boolean;
+}
+
+export interface DesktopRuntime {
+	url: string;
+	port: number;
+	id: string;
+	dataDir: string;
+	webRoot: string;
+	close(): Promise<void>;
+}
+
+const MIGRATIONS: ReadonlyArray<readonly [name: string, sql: string]> = [
+	["0001_initial", migration0001],
+];
+
+function applyMigrations(db: Database): void {
+	db.exec(
+		"CREATE TABLE IF NOT EXISTS _surety_migrations (name TEXT PRIMARY KEY, applied_at INTEGER NOT NULL)",
+	);
+	const applied = new Set(
+		(db.query("SELECT name FROM _surety_migrations").all() as { name: string }[]).map(
+			(row) => row.name,
+		),
+	);
+	const insert = db.query("INSERT INTO _surety_migrations (name, applied_at) VALUES (?, ?)");
+	for (const [name, sql] of MIGRATIONS) {
+		if (applied.has(name)) continue;
+		db.exec("BEGIN");
+		try {
+			db.exec(sql);
+			insert.run(name, Date.now());
+			db.exec("COMMIT");
+		} catch (error) {
+			db.exec("ROLLBACK");
+			throw error;
+		}
+	}
+}
+
+const AUTHOR_AVATAR =
+	"data:image/svg+xml," +
+	encodeURIComponent(
+		'<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><rect width="96" height="96" rx="48" fill="#dce9dc"/><path d="M48 16 20 64h20v16h16V64h20Z" fill="#37634c"/></svg>',
+	);
+
+function fixtureBoundary(request: Request, url: URL): Response | null {
+	if (url.pathname === "/api/authors/profile")
+		return Response.json({ name: "云杉示范家庭", avatar: AUTHOR_AVATAR });
+	if (url.pathname === "/webhook/failure")
+		return Response.json({ error: "Synthetic provider unavailable" }, { status: 503 });
+	if (url.pathname === "/webhook") {
+		if (request.method === "GET")
+			return Response.json({
+				project_name: "Surety Demo",
+				environment: "demo",
+				total_backups: 1,
+				recent_backups: [
+					{
+						id: "fixture-1",
+						tag: "Synthetic family catalog",
+						environment: "demo",
+						file_size: 18432,
+						is_single_json: 1,
+						created_at: "2026-09-28T00:00:00Z",
+					},
+				],
+			});
+		return Response.json({ id: "demo-backup", success: true });
+	}
+	return null;
+}
+
+function contentTypeFor(path: string): string {
+	const file = Bun.file(path);
+	return file.type || "application/octet-stream";
+}
+
+async function serveStatic(request: Request, url: URL, webRoot: string): Promise<Response> {
+	if (request.method !== "GET" && request.method !== "HEAD")
+		return new Response("Method Not Allowed", { status: 405 });
+	let pathname: string;
+	try {
+		pathname = decodeURIComponent(url.pathname);
+	} catch {
+		return new Response("Bad Request", { status: 400 });
+	}
+	const relativePath = pathname.replace(/^\/+/, "");
+	if (relativePath) {
+		const target = resolve(webRoot, relativePath);
+		const rel = relative(webRoot, target);
+		if (rel && !rel.startsWith("..") && !isAbsolute(rel)) {
+			const info = await stat(target).catch(() => null);
+			if (info?.isFile()) {
+				const headers = new Headers({
+					"content-type": contentTypeFor(target),
+					"cache-control": relativePath.startsWith("assets/")
+						? "public, max-age=31536000, immutable"
+						: "no-cache",
+				});
+				if (request.method === "HEAD") {
+					headers.set("content-length", String(info.size));
+					return new Response(null, { headers });
+				}
+				return new Response(Bun.file(target), { headers });
+			}
+		}
+		const lastSegment = relativePath.split("/").pop() ?? "";
+		if (lastSegment.includes(".")) return new Response("Not Found", { status: 404 });
+	}
+	const index = join(webRoot, "index.html");
+	const indexInfo = await stat(index).catch(() => null);
+	if (!indexInfo?.isFile()) return new Response("SPA build missing", { status: 500 });
+	const headers = new Headers({
+		"content-type": "text/html; charset=utf-8",
+		"cache-control": "no-store",
+	});
+	if (request.method === "HEAD") {
+		headers.set("content-length", String(indexInfo.size));
+		return new Response(null, { headers });
+	}
+	return new Response(Bun.file(index), { headers });
+}
+
+function json(data: unknown, init?: ResponseInit): Response {
+	const headers = new Headers(init?.headers);
+	headers.set("content-type", "application/json; charset=utf-8");
+	headers.set("cache-control", "no-store");
+	return Response.json(data, { ...init, headers });
+}
+
+export async function startDesktopRuntime(options: DesktopRuntimeOptions): Promise<DesktopRuntime> {
+	const dataDir = resolve(options.dataDir);
+	const webRoot = resolve(options.webRoot);
+	const indexInfo = await stat(join(webRoot, "index.html")).catch(() => null);
+	if (!indexInfo?.isFile())
+		throw new Error(`SPA build not found at ${webRoot}; run "bun run build" first`);
+
+	await mkdir(dataDir, { recursive: true });
+	const db = new Database(join(dataDir, "surety.sqlite"), { create: true });
+	db.exec("PRAGMA journal_mode = WAL");
+	db.exec("PRAGMA foreign_keys = ON");
+	db.exec("PRAGMA busy_timeout = 5000");
+	applyMigrations(db);
+
+	const d1 = new SqliteD1(db);
+	const r2 = new LocalR2(join(dataDir, "attachments"));
+	const fixture = await createFixtureAuth();
+	const sessionId = randomUUID();
+
+	let origin = "";
+	let hostHeader = "";
+	const makeEnv = (): WorkerEnv =>
+		({
+			DB: d1,
+			ATTACHMENTS: r2,
+			ENVIRONMENT: "local",
+			LOCAL_MODE: "demo",
+			LOCAL_ACCESS_JWKS: fixture.jwks,
+			LOCAL_EXTERNAL_ORIGIN: origin,
+			CF_ACCESS_TEAM_DOMAIN: FIXTURE_TEAM_DOMAIN,
+			CF_ACCESS_AUD: fixture.audience,
+		}) as unknown as WorkerEnv;
+	let env = makeEnv();
+
+	async function forwardApi(request: Request, apiPathAndSearch: string): Promise<Response> {
+		const headers = new Headers(request.headers);
+		headers.set("host", hostHeader);
+		headers.delete("cookie");
+		headers.set("Cf-Access-Jwt-Assertion", await fixture.sign());
+		const init: RequestInit = { method: request.method, headers, redirect: "manual" };
+		if (request.method !== "GET" && request.method !== "HEAD")
+			init.body = await request.arrayBuffer();
+		return workerApp.fetch(new Request(`${origin}${apiPathAndSearch}`, init), env);
+	}
+
+	async function callWorker(pathname: string, init?: RequestInit): Promise<Response> {
+		const headers = new Headers(init?.headers);
+		headers.set("host", hostHeader);
+		headers.delete("cookie");
+		headers.set("origin", origin);
+		headers.set("Cf-Access-Jwt-Assertion", await fixture.sign());
+		const request = new Request(`${origin}${pathname}`, { ...(init ?? {}), headers });
+		return workerApp.fetch(request, env);
+	}
+
+	const handler = async (request: Request): Promise<Response> => {
+		const url = new URL(request.url);
+		if (url.hostname !== "127.0.0.1" && url.hostname !== "localhost")
+			return new Response("Invalid local host", { status: 403 });
+		const pathname = url.pathname;
+
+		if (pathname.startsWith("/__local/")) {
+			if (request.method !== "GET" && request.method !== "HEAD") {
+				if ((request.headers.get("origin") ?? "") !== origin)
+					return new Response("Same-origin request required", { status: 403 });
+			}
+			if (pathname === "/__local/capability")
+				return json({ local: true, locked: true, initial: "demo", visible: false });
+			if (pathname === "/__local/start") {
+				if (request.method !== "POST") return new Response("Method Not Allowed", { status: 405 });
+				return json({
+					id: sessionId,
+					mode: "demo",
+					locked: true,
+					visible: false,
+					fixtureVersion: FIXTURE_VERSION,
+				});
+			}
+			if (pathname === "/__local/switch")
+				return json(
+					{ error: "Environment switching is disabled in the desktop runtime" },
+					{
+						status: 403,
+					},
+				);
+			return new Response("Not Found", { status: 404 });
+		}
+
+		const boundary = fixtureBoundary(request, url);
+		if (boundary) return boundary;
+
+		if (pathname.startsWith("/__instance/")) {
+			const match = /^\/__instance\/([^/]+)(\/api(?:\/.*)?)$/.exec(pathname);
+			if (!match) return new Response("Not Found", { status: 404 });
+			if (match[1] !== sessionId)
+				return new Response("Instance expired; reload the application", { status: 410 });
+			return forwardApi(request, `${match[2]}${url.search}`);
+		}
+		if (pathname === "/api" || pathname.startsWith("/api/"))
+			return forwardApi(request, `${pathname}${url.search}`);
+		return serveStatic(request, url, webRoot);
+	};
+
+	const server = Bun.serve({
+		hostname: "127.0.0.1",
+		port: options.port ?? 0,
+		fetch: handler,
+		error(error) {
+			console.error("[surety-runtime]", error);
+			return new Response("Internal Server Error", { status: 500 });
+		},
+	});
+	origin = `http://127.0.0.1:${server.port}`;
+	hostHeader = `127.0.0.1:${server.port}`;
+	env = makeEnv();
+
+	let closed = false;
+	const close = async (): Promise<void> => {
+		if (closed) return;
+		closed = true;
+		await server.stop(true);
+		db.close();
+	};
+
+	try {
+		if (options.seed !== false) {
+			const target: SeedTarget = {
+				path: dataDir,
+				fixtureVersion: FIXTURE_VERSION,
+				request: (pathname, init) => callWorker(pathname, init),
+				seedSql: async (sql) => {
+					db.exec(sql);
+				},
+			};
+			await seedCatalog(target, true);
+		}
+	} catch (error) {
+		await close();
+		throw error;
+	}
+
+	return {
+		url: origin,
+		port: server.port ?? options.port ?? 0,
+		id: sessionId,
+		dataDir,
+		webRoot,
+		close,
+	};
+}
