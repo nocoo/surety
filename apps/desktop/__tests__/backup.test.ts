@@ -6,6 +6,7 @@ import { join, resolve } from "node:path";
 
 import { pruneAutomaticSnapshots } from "../src/backup";
 import { type DesktopRuntime, startDesktopRuntime } from "../src/server";
+import { DESKTOP_VERSION } from "../src/version";
 
 interface BackupInfo {
 	desktop: boolean;
@@ -54,7 +55,7 @@ describe("desktop backup", () => {
 	test("creates one automatic snapshot per day and reports info", async () => {
 		const payload = await info();
 		expect(payload.desktop).toBe(true);
-		expect(payload.version).toBe("2.3.18");
+		expect(payload.version).toBe(DESKTOP_VERSION);
 		expect(payload.dataDir).toBe(resolve(dataDir));
 		expect(payload.databasePath).toBe(join(resolve(dataDir), "surety.sqlite"));
 		expect(payload.attachmentsDir).toBe(join(resolve(dataDir), "attachments"));
@@ -109,7 +110,7 @@ describe("desktop backup", () => {
 		expect(manifest).toMatchObject({
 			app: "surety",
 			formatVersion: 1,
-			version: "2.3.18",
+			version: DESKTOP_VERSION,
 			database: "surety.sqlite",
 			attachments: "attachments/",
 		});

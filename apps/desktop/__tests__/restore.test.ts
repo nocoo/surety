@@ -11,6 +11,7 @@ import {
 	stageRestore,
 } from "../src/restore";
 import { type DesktopRuntime, startDesktopRuntime } from "../src/server";
+import { DESKTOP_VERSION } from "../src/version";
 
 let root: string;
 let dataDir: string;
@@ -136,7 +137,7 @@ describe("desktop restore", () => {
 			/^surety-\d{4}-\d{2}-\d{2}\.sqlite$/.test(name),
 		);
 		const staged = await stageRestore(dataDir, initialBackupPath);
-		expect(staged).toEqual({ version: "2.3.18", attachments: backupAttachmentCount });
+		expect(staged).toEqual({ version: DESKTOP_VERSION, attachments: backupAttachmentCount });
 		expect(await stat(join(dataDir, ".restore-staging")).then((info) => info.isDirectory())).toBe(
 			true,
 		);
@@ -144,7 +145,7 @@ describe("desktop restore", () => {
 
 		const applied = await applyPendingRestore(dataDir);
 		expect(applied.applied).toBe(true);
-		expect(applied.version).toBe("2.3.18");
+		expect(applied.version).toBe(DESKTOP_VERSION);
 		expect(await stat(join(dataDir, ".restore-staging")).catch(() => null)).toBeNull();
 		expect(await countMembers(join(dataDir, "surety.sqlite"))).toBe(4);
 		expect(await stat(join(dataDir, "attachments", "extra-note.txt")).catch(() => null)).toBeNull();
@@ -241,7 +242,7 @@ describe("desktop restore", () => {
 			ok: true,
 			restartRequired: true,
 			exitCode: RESTORE_EXIT_CODE,
-			version: "2.3.18",
+			version: DESKTOP_VERSION,
 			attachments: backupAttachmentCount,
 		});
 		expect(RESTORE_EXIT_CODE).toBe(42);

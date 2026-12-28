@@ -208,8 +208,8 @@ jobs:
           fi
           tag="$GITHUB_REF_NAME"
           version="${tag#desktop-v}"
-          if gh release view "$tag" >/dev/null 2>&1; then
-            gh release upload "$tag" "${assets[@]}" --clobber
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$tag" "${assets[@]}" --clobber --repo "$GITHUB_REPOSITORY"
           else
-            gh release create "$tag" "${assets[@]}" --verify-tag --title "Surety $version" --generate-notes
+            gh release create "$tag" "${assets[@]}" --repo "$GITHUB_REPOSITORY" --verify-tag --title "Surety $version" --generate-notes
           fi
