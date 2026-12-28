@@ -2,6 +2,8 @@
 
 Future Desktop 使用 Tauri 2 外壳 + Bun 编译的 `future-runtime` sidecar，当前目标只有 Windows x64（NSIS，用户级安装）。
 
+> 改名说明：产品与安装包已由 Surety 改为 Future（3.0.0）。GitHub 仓库 slug 仍为 `wuwuzhazha/surety`（fork）与 `nocoo/surety`（上游），更新端点、签名公钥、Secrets 名与 release 资产名 `latest.json` 均未改变，因此已有安装仍可从同一 Release 检查更新。旧版 Surety 的数据与备份兼容策略见 [apps/desktop/README.md](../apps/desktop/README.md#数据)。
+
 ## 本地构建
 
 前置条件：Bun 1.5.0、Node.js 22.12+、Rust stable MSVC 工具链（`x86_64-pc-windows-msvc`）、WebView2（Windows 11 自带；安装器会检测/引导安装）。
@@ -122,7 +124,7 @@ CI 在每次桌面工作流构建后自动执行该脚本；本地可按上述�
    # 只有密钥设置了密码时才需要：
    gh secret set TAURI_SIGNING_PRIVATE_KEY_PASSWORD --repo wuwuzhazha/surety
    ```
-3. 推送 tag 触发 `Desktop` 工作流。build job 启用 `createUpdaterArtifacts` 后产出安装包及对应的 `.exe.sig`；`Package installer and checksum` 步骤调用 `bun scripts/generate-update-manifest.ts --version <v> --installer <exe> --signature <exe>.sig --out .../latest.json` 生成更新清单（结构：`version` / `notes` / `pub_date` / `platforms["windows-x86_64"].{signature,url}`，URL 指向该 tag 的 GitHub Release 安装包）。release job 将 `Future_<v>_x64-setup.exe`、`.sha256` 与 `latest.json` 发布；`latest.json` 的资产名必须正好是 `latest.json`，与 `releases/latest/download/latest.json` 端点对应。
+3. 推送 tag 触发 `Desktop` 工作流。若需要为改名前的旧安装包（`Surety_<v>_x64-setup.exe`）生成清单，可给 `generate-update-manifest.ts` 传 `--legacy-installer`；默认只接受 `Future_<v>_x64-setup.exe`。build job 启用 `createUpdaterArtifacts` 后产出安装包及对应的 `.exe.sig`；`Package installer and checksum` 步骤调用 `bun scripts/generate-update-manifest.ts --version <v> --installer <exe> --signature <exe>.sig --out .../latest.json` 生成更新清单（结构：`version` / `notes` / `pub_date` / `platforms["windows-x86_64"].{signature,url}`，URL 指向该 tag 的 GitHub Release 安装包）。release job 将 `Future_<v>_x64-setup.exe`、`.sha256` 与 `latest.json` 发布；`latest.json` 的资产名必须正好是 `latest.json`，与 `releases/latest/download/latest.json` 端点对应。
 4. 私钥用于给更新包签名，**丢失或泄露都必须视为严重事件**：丢失后老客户端无法验证新更新（需要让用户手动重装/轮换公钥版本）；泄露可能被伪造更新。请离线备份私钥并把密码单独保存；不要把私钥提交到仓库或写进日志。公钥在 `apps/desktop/src-tauri/tauri.conf.json` 的 `plugins.updater.pubkey`，不要与私钥混淆。
 
 本地调试更新检查：应用支持环境变量 `FUTURE_UPDATE_ENDPOINT` 覆盖更新端点。可用 `bun` 临时 HTTP 服务托管 `latest.json`，将 `FUTURE_UPDATE_ENDPOINT=http://127.0.0.1:<port>/latest.json` 后启动桌面程序，再从托盘点击“检查更新…”。`latest.json` 里的 `signature` 必须来自同一把私钥且与 `url` 指向的安装包版本绑定；仅验证“已是最新版本/检查失败”分支时可返回当前版本或错误响应。真实下载安装需要一个版本号更高且用正式私钥签名的新安装包，尚未完成端到端验证。

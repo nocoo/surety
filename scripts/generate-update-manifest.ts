@@ -10,6 +10,7 @@ interface ManifestOptions {
 	tag: string;
 	notes: string;
 	notesFile: string | null;
+	legacyInstaller: boolean;
 	pubDate: string;
 	out: string | null;
 }
@@ -27,6 +28,7 @@ function usage(): string {
 		"  --repo <owner/repo>      GitHub repository (default: wuwuzhazha/surety)",
 		"  --tag <tag>              Git tag (default: desktop-v<version>)",
 		"  --notes <text>           Release notes shown by the updater",
+		"  --legacy-installer       Accept the pre-rename Surety_<v>_x64-setup.exe name",
 		"  --notes-file <path>      Read release notes from a UTF-8 file",
 		"  --pub-date <iso>         Override pub_date (default: current UTC time)",
 		"  --out <path>             Write JSON atomically to this path (default: stdout)",
@@ -43,6 +45,11 @@ function parseArgs(argv: string[]): ManifestOptions {
 			process.exit(0);
 		}
 		if (!raw.startsWith("--")) throw new Error(`Unexpected argument: ${raw}`);
+		if (raw === "--legacy-installer") {
+			if (values.has(raw)) throw new Error(`Duplicate option: ${raw}`);
+			values.set(raw, "true");
+			continue;
+		}
 		const equals = raw.indexOf("=");
 		const name = equals >= 0 ? raw.slice(0, equals) : raw;
 		let value: string | undefined;
@@ -63,6 +70,7 @@ function parseArgs(argv: string[]): ManifestOptions {
 		"--tag",
 		"--notes",
 		"--notes-file",
+		"--legacy-installer",
 		"--pub-date",
 		"--out",
 	]);
@@ -84,6 +92,7 @@ function parseArgs(argv: string[]): ManifestOptions {
 	const tag = values.get("--tag") ?? `desktop-v${version}`;
 	if (!/^[A-Za-z0-9._/-]+$/.test(tag) || tag.startsWith("/") || tag.includes(".."))
 		throw new Error(`Invalid tag: ${tag}`);
+	const legacyInstaller = values.has("--legacy-installer");
 	const pubDate = values.get("--pub-date") ?? new Date().toISOString();
 	if (Number.isNaN(Date.parse(pubDate))) throw new Error(`Invalid --pub-date: ${pubDate}`);
 	const notes = values.get("--notes") ?? `Future ${version}`;
@@ -97,6 +106,7 @@ function parseArgs(argv: string[]): ManifestOptions {
 		tag,
 		notes,
 		notesFile: notesFileValue ? resolve(notesFileValue) : null,
+		legacyInstaller,
 		pubDate: new Date(pubDate).toISOString(),
 		out: out ? resolve(out) : null,
 	};
@@ -107,10 +117,13 @@ async function main(): Promise<void> {
 	const installerInfo = await stat(options.installer).catch(() => null);
 	if (!installerInfo?.isFile()) throw new Error(`Installer not found: ${options.installer}`);
 	const installerName = basename(options.installer);
-	const match = /^Future_([^_]+)_x64-setup\.exe$/.exec(installerName);
+	const pattern = options.legacyInstaller
+		? /^(?:Future|Surety)_([^_]+)_x64-setup\.exe$/
+		: /^Future_([^_]+)_x64-setup\.exe$/;
+	const match = pattern.exec(installerName);
 	if (!match?.[1])
 		throw new Error(
-			`Unexpected installer filename (expected Future_<version>_x64-setup.exe): ${installerName}`,
+			`Unexpected installer filename (expected ${options.legacyInstaller ? "Future|Surety" : "Future"}_<version>_x64-setup.exe): ${installerName}`,
 		);
 	if (match[1] !== options.version)
 		throw new Error(`Installer version ${match[1]} does not match --version ${options.version}`);

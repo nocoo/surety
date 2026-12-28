@@ -208,7 +208,7 @@ fn copy_dir_recursive(from: &Path, to: &Path) -> std::io::Result<()> {
 /// Copies a pre-rename Surety data directory into the Future location on first
 /// launch. The legacy directory is left untouched so the old app still works.
 fn migrate_legacy_data_dir(app: &tauri::App, data_dir: &Path) -> Result<bool, String> {
-	if has_workspace_data(data_dir) {
+	if has_workspace_data(data_dir) || data_dir.join(".migrated-from-surety").exists() {
 		return Ok(false);
 	}
 	if env_data_dir("FUTURE_DESKTOP_DATA_DIR").is_some() || env_data_dir("SURETY_DESKTOP_DATA_DIR").is_some() {
