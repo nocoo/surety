@@ -12,6 +12,11 @@ Tauri 2 外壳 + Bun 进程内本地运行时（方案 B）。不需要 Cloudfla
 
 `/__local/capability` 与 `/__local/start` 返回 `locked: true, desktop: true`，前端因此隐藏环境切换、Cloudflare Access 退出登录、开发者/CLI、Backy 推送和 hexly.ai 链接，只保留本地数据标识与 JSON 导出；Windows/Linux 搜索快捷键提示为 `Ctrl+K`。API 只通过带每次启动随机 UUID 的 `/__instance/<uuid>/api/*` 暴露，`/api/*` 仅保留公开健康检查 `/api/live`。所有响应带 CSP 与基础安全头；本地模式下的 Backy webhook 和作者头像由同一进程的确定性 fixture 边界应答。桌面模式仅提供本地 Demo/个人数据，不包含 Cloudflare Access 登录或 CLI bearer 登录流程。
 
+数据安全接口（要求本机同源，跨站 `Origin`/`Referer` 返回 403）：
+
+- `GET /__local/info`：返回 `desktop`、`version`、`dataDir`、`databasePath`、`attachmentsDir`、`backupsDir`、`logsDir`，以及 `backup.automaticRetention`（7）、`backup.manualRetention`（5）和按新到旧排序的 `backup.automaticSnapshots`。
+- `GET /__local/backup`：即时生成并下载完整备份 zip。包含 `manifest.json`、由 `VACUUM INTO` 生成的独立 `surety.sqlite` 快照，以及 `attachments/` 下全部附件和 `.metadata.json` 侧车。响应带 `Content-Disposition: attachment` 与 `X-Surety-Backup: <文件名>`；zip 先写临时文件再原子改名，不暴露半成品。
+
 ## 数据
 
 Windows 默认数据目录由 Tauri 的 `app_local_data_dir()` 决定：`%LOCALAPPDATA%\ai.hexly.surety\data`。
@@ -19,6 +24,7 @@ Windows 默认数据目录由 Tauri 的 `app_local_data_dir()` 决定：`%LOCALA
 - `surety.sqlite`（WAL，首次启动自动执行 `apps/worker/migrations/` 中已内嵌的迁移）
 - `attachments/`
 - `catalog.json`（首次建库写入 Demo 数据后的标记；之后重启不会重复灌入）
+- `backups/`：每个本地自然日首次启动时生成 `surety-YYYY-MM-DD.sqlite` 自动快照（最多保留 7 份，同日重启不重复）；按需完整备份保存为 `Surety-backup-YYYYMMDD-HHMMSS.zip`（最多保留 5 份）
 - `logs/runtime.log`（运行时启动、关闭日志；壳日志在 `%LOCALAPPDATA%\ai.hexly.surety\logs\surety-shell.log`，超过 5 MiB 轮转）
 
 删除该目录即可得到全新的首次启动体验。数据库结构版本记录在 `_surety_migrations` 表。
@@ -60,7 +66,8 @@ bun test apps/desktop/__tests__
 ```
 
 覆盖 SPA 静态/回退、锁定会话、Demo 数据读写、同源校验、作者 profile fixture 边界、multipart 附件上传下载、重启后数据与附件持久化及不重复灌入。
-`lifecycle.test.ts` 另外验证运行时就绪输出、安全响应头、stdin `shutdown` 优雅退出、日志落盘与 WAL checkpoint。
+`lifecycle.test.ts` 验证运行时就绪输出、安全响应头、stdin `shutdown` 优雅退出、日志落盘与 WAL checkpoint。
+`backup.test.ts` 验证每日自动快照去重与 7 份保留、`/__local/info` 字段、完整 zip 的 manifest/一致性 SQLite 快照/附件及元数据、5 份手动备份保留与跨站拒绝。
 
 版本一致性、Windows CI/Release 工作流、静默安装冒烟脚本和发布注意事项见 [`docs/desktop-release.md`](../../docs/desktop-release.md)。
 
