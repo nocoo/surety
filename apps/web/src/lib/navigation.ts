@@ -16,6 +16,8 @@ export interface NavGroupDef {
 	label: string;
 	items: NavItemDef[];
 	defaultOpen?: boolean;
+	/** Developer-only entry points that depend on hosted Access/CLI infrastructure. */
+	desktopHidden?: boolean;
 }
 
 export const NAV_GROUPS: NavGroupDef[] = [
@@ -58,6 +60,7 @@ export const NAV_GROUPS: NavGroupDef[] = [
 		// collapsed group so the sidebar stays focused on core tasks.
 		label: "开发者",
 		defaultOpen: false,
+		desktopHidden: true,
 		items: [{ href: "/cli", label: "CLI", icon: "Terminal" }],
 	},
 ];

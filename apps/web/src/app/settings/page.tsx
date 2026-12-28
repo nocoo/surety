@@ -12,7 +12,7 @@ import { AlertCircle, Bell, Save, Shield } from "@nocoo/basalt/icons";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useBlocker } from "react-router";
 
-import { apiFetch as fetch } from "@/hooks/local-environment";
+import { apiFetch as fetch, isDesktopEnvironment } from "@/hooks/local-environment";
 
 import { BackySettings, DatabaseSettings } from "./components";
 
@@ -295,7 +295,7 @@ export default function SettingsPage() {
 				<DatabaseSettings />
 
 				{/* Backy Remote Backup */}
-				<BackySettings />
+				{!isDesktopEnvironment() && <BackySettings />}
 			</div>
 
 			<div className="flex flex-col items-end gap-2">

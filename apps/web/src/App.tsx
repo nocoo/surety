@@ -1,8 +1,9 @@
 import { lazy, Suspense } from "react";
-import { Route, Routes } from "react-router";
+import { Navigate, Route, Routes } from "react-router";
 
 import { AppFrame } from "@/components/layout";
 import LoadingScreen from "@/components/loading-screen";
+import { isDesktopEnvironment } from "@/hooks/local-environment";
 
 const Dashboard = lazy(() => import("@/app/dashboard"));
 const Members = lazy(() => import("@/app/members/page"));
@@ -19,6 +20,7 @@ const Settings = lazy(() => import("@/app/settings/page"));
 const Cli = lazy(() => import("@/app/cli/page"));
 
 export function App() {
+	const desktop = isDesktopEnvironment();
 	return (
 		<AppFrame>
 			<Suspense fallback={<LoadingScreen />}>
@@ -35,7 +37,7 @@ export function App() {
 					<Route path="/coverage-lookup" element={<CoverageLookup />} />
 					<Route path="/renewal-calendar" element={<RenewalCalendar />} />
 					<Route path="/settings" element={<Settings />} />
-					<Route path="/cli" element={<Cli />} />
+					<Route path="/cli" element={desktop ? <Navigate to="/" replace /> : <Cli />} />
 				</Routes>
 			</Suspense>
 		</AppFrame>
