@@ -38,6 +38,13 @@ apps\desktop\src-tauri\target\debug\surety-desktop.exe
 
 `bun scripts/verify-desktop-version.ts` 会检查前四项（存在 `Cargo.lock` 时一并检查第五项），不一致时以非 0 退出并列出差异。可用 `--root <dir>` 指向另一份仓库副本。
 
+发布前可用脚本一次同步以上位置，再提交并由校验脚本复核：
+
+```powershell
+bun scripts/bump-desktop-version.ts 2.3.19
+bun scripts/verify-desktop-version.ts
+```
+
 Tauri `productName` 为 `Surety`，安装包文件名因此为 `Surety_<version>_x64-setup.exe`；发布 tag 使用 `desktop-v<version>`，工作流会校验 tag 与 `package.json` 版本一致。
 
 ## GitHub Actions

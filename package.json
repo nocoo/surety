@@ -13,6 +13,7 @@
 		"demo:reset": "bun --no-env-file apps/web/local/main.ts --reset-demo",
 		"build": "cd apps/web && bun run build && cd ../worker && bun run build",
 		"build:desktop": "bun scripts/build-desktop.ts",
+		"version:desktop": "bun scripts/bump-desktop-version.ts",
 		"lint": "bun lint --no-script --max-warnings=0",
 		"lint:fix": "bun lint --no-script --fix",
 		"format": "bun fmt --check --no-script",
