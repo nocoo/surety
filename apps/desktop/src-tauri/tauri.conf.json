@@ -9,7 +9,7 @@
 	"app": {
 		"windows": [],
 		"security": {
-			"csp": null
+			"csp": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; frame-src 'none'"
 		}
 	},
 	"bundle": {
