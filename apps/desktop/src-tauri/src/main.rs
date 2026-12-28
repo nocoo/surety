@@ -4,7 +4,7 @@ use std::fs::OpenOptions;
 use std::io::Write;
 use std::path::PathBuf;
 use std::process::Command;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
 use std::sync::Mutex;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
@@ -16,6 +16,8 @@ use tauri_plugin_shell::ShellExt;
 
 const READY_TIMEOUT: Duration = Duration::from_secs(20);
 const SHUTDOWN_TIMEOUT: Duration = Duration::from_secs(3);
+const RESTORE_RESTART_CODE: i32 = 42;
+const MAX_RESTORE_RESTARTS: u32 = 3;
 const LOG_MAX_BYTES: u64 = 5 * 1024 * 1024;
 const ERROR_SCRIPT: &str = r#"(function () {
 	var message = __MSG__;
@@ -31,13 +33,31 @@ const ERROR_SCRIPT: &str = r#"(function () {
 	box.textContent = "Surety 遇到问题\n\n" + message + "\n\n请关闭窗口后重新打开 Surety。";
 	document.body.appendChild(box);
 })();"#;
+const RESTORE_SCRIPT: &str = r#"(function () {
+	var old = document.getElementById("surety-restore-overlay");
+	if (old) old.remove();
+	var box = document.createElement("div");
+	box.id = "surety-restore-overlay";
+	box.style.cssText = "position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:32px;background:rgba(244,247,245,.96);color:#1f2a24;font:15px/1.7 'Segoe UI','Microsoft YaHei',sans-serif;text-align:center;";
+	box.textContent = "正在恢复备份，请稍候…";
+	document.body.appendChild(box);
+})();"#;
+
+#[derive(Clone)]
+struct RuntimePaths {
+	data_dir: PathBuf,
+	web_root: PathBuf,
+}
 
 struct RuntimeState {
 	child: Mutex<Option<CommandChild>>,
+	paths: Mutex<Option<RuntimePaths>>,
 	ready: AtomicBool,
 	terminated: AtomicBool,
 	failed: AtomicBool,
 	shutdown_started: AtomicBool,
+	restart_count: AtomicU32,
+	generation: AtomicU64,
 }
 
 fn log(handle: &AppHandle, message: &str) {
@@ -316,32 +336,61 @@ fn create_main_window(app: &tauri::App) -> Result<WebviewWindow, tauri::Error> {
 		.build()
 }
 
-fn spawn_runtime(
-	app: &tauri::App,
-	data_dir: &PathBuf,
-	web_root: &PathBuf,
-) -> Result<CommandChild, String> {
-	let (mut rx, child) = app
+fn show_restore_overlay(handle: &AppHandle) {
+	if let Some(window) = handle.get_webview_window("main") {
+		if let Err(error) = window.eval(RESTORE_SCRIPT) {
+			log(
+				handle,
+				&format!("failed to display restore overlay: {error}"),
+			);
+		}
+	}
+}
+
+fn launch_runtime(handle: &AppHandle, paths: &RuntimePaths) -> Result<(), String> {
+	let (mut rx, child) = handle
 		.shell()
 		.sidecar("surety-runtime")
 		.map_err(|error| format!("无法定位本地服务组件: {error}"))?
 		.args([
 			"--data-dir",
-			&data_dir.to_string_lossy(),
+			&paths.data_dir.to_string_lossy(),
 			"--web-root",
-			&web_root.to_string_lossy(),
+			&paths.web_root.to_string_lossy(),
 			"--port",
 			"0",
 		])
 		.spawn()
 		.map_err(|error| format!("无法启动本地服务: {error}"))?;
-	let handle = app.handle().clone();
+
+	let state = handle.state::<RuntimeState>();
+	let generation = state.generation.fetch_add(1, Ordering::SeqCst) + 1;
+	state.ready.store(false, Ordering::SeqCst);
+	state.terminated.store(false, Ordering::SeqCst);
+	state.failed.store(false, Ordering::SeqCst);
+	if let Ok(mut guard) = state.child.lock() {
+		*guard = Some(child);
+	}
+	log(
+		handle,
+		&format!(
+			"runtime spawned (generation={generation}, data_dir={}, web_root={})",
+			paths.data_dir.display(),
+			paths.web_root.display()
+		),
+	);
+	start_ready_timeout(handle, generation);
+
+	let event_handle = handle.clone();
 	tauri::async_runtime::spawn(async move {
 		while let Some(event) = rx.recv().await {
 			match event {
 				CommandEvent::Stdout(bytes) => {
-					log_sidecar_line(&handle, "stdout", &bytes);
-					if handle.state::<RuntimeState>().failed.load(Ordering::SeqCst) {
+					log_sidecar_line(&event_handle, "stdout", &bytes);
+					let state = event_handle.state::<RuntimeState>();
+					if state.generation.load(Ordering::SeqCst) != generation
+						|| state.failed.load(Ordering::SeqCst)
+					{
 						continue;
 					}
 					let text = String::from_utf8_lossy(&bytes);
@@ -352,65 +401,110 @@ fn spawn_runtime(
 						let parsed = match url.parse::<Url>() {
 							Ok(parsed) if is_loopback_url(&parsed) => parsed,
 							Ok(_) => {
-								fail_startup(&handle, "本地服务返回了非回环地址，已拒绝加载。");
+								fail_startup(&event_handle, "本地服务返回了非回环地址，已拒绝加载。");
 								continue;
 							}
 							Err(error) => {
-								fail_startup(&handle, &format!("本地服务返回的地址无效: {error}"));
+								fail_startup(&event_handle, &format!("本地服务返回的地址无效: {error}"));
 								continue;
 							}
 						};
-						let Some(window) = handle.get_webview_window("main") else {
+						let Some(window) = event_handle.get_webview_window("main") else {
 							continue;
 						};
 						match window.navigate(parsed) {
 							Ok(()) => {
-								handle.state::<RuntimeState>().ready.store(true, Ordering::SeqCst);
-								log(&handle, &format!("application ready at {url}"));
+								state.ready.store(true, Ordering::SeqCst);
+								state.restart_count.store(0, Ordering::SeqCst);
+								log(&event_handle, &format!("application ready at {url}"));
 							}
 							Err(error) => {
-								fail_startup(&handle, &format!("无法加载应用界面: {error}"));
+								fail_startup(&event_handle, &format!("无法加载应用界面: {error}"));
 							}
 						}
 					}
 				}
-				CommandEvent::Stderr(bytes) => log_sidecar_line(&handle, "stderr", &bytes),
+				CommandEvent::Stderr(bytes) => log_sidecar_line(&event_handle, "stderr", &bytes),
 				CommandEvent::Error(error) => {
-					log(&handle, &format!("runtime stream error: {error}"));
+					log(&event_handle, &format!("runtime stream error: {error}"));
 				}
 				CommandEvent::Terminated(payload) => {
-					let state = handle.state::<RuntimeState>();
+					let state = event_handle.state::<RuntimeState>();
+					if state.generation.load(Ordering::SeqCst) != generation {
+						break;
+					}
 					state.terminated.store(true, Ordering::SeqCst);
 					log(
-						&handle,
+						&event_handle,
 						&format!(
 							"runtime exited (code: {:?}, signal: {:?})",
 							payload.code, payload.signal
 						),
 					);
-					if !state.shutdown_started.load(Ordering::SeqCst) {
-						let message = format!(
-							"本地服务意外退出（code: {:?}, signal: {:?}）。",
-							payload.code, payload.signal
-						);
-						state.failed.store(true, Ordering::SeqCst);
-						show_error(&handle, &message);
+					if state.shutdown_started.load(Ordering::SeqCst) {
+						break;
 					}
+					if payload.code == Some(RESTORE_RESTART_CODE) {
+						let attempt = state.restart_count.fetch_add(1, Ordering::SeqCst) + 1;
+						if attempt > MAX_RESTORE_RESTARTS {
+							state.failed.store(true, Ordering::SeqCst);
+							log(
+								&event_handle,
+								&format!("restore restart limit exceeded (attempt {attempt})"),
+							);
+							show_error(
+								&event_handle,
+								"本地服务连续多次请求重启，已停止自动恢复。请检查日志并重新打开 Surety。",
+							);
+							break;
+						}
+						log(
+							&event_handle,
+							&format!("runtime requested restart after restore (code 42, attempt {attempt})"),
+						);
+						if let Ok(mut guard) = state.child.lock() {
+							let _ = guard.take();
+						}
+						show_restore_overlay(&event_handle);
+						let paths = state.paths.lock().ok().and_then(|guard| guard.clone());
+						match paths {
+							Some(paths) => {
+								if let Err(message) = launch_runtime(&event_handle, &paths) {
+									fail_startup(
+										&event_handle,
+										&format!("恢复备份后重启本地服务失败: {message}"),
+									);
+								}
+							}
+							None => fail_startup(
+								&event_handle,
+								"恢复备份后无法确定本地数据目录，无法重启本地服务。",
+							),
+						}
+						break;
+					}
+					let message = format!(
+						"本地服务意外退出（code: {:?}, signal: {:?}）。",
+						payload.code, payload.signal
+					);
+					state.failed.store(true, Ordering::SeqCst);
+					show_error(&event_handle, &message);
 					break;
 				}
 				_ => {}
 			}
 		}
 	});
-	Ok(child)
+	Ok(())
 }
 
-fn start_ready_timeout(handle: &AppHandle) {
+fn start_ready_timeout(handle: &AppHandle, generation: u64) {
 	let handle = handle.clone();
 	std::thread::spawn(move || {
 		std::thread::sleep(READY_TIMEOUT);
 		let state = handle.state::<RuntimeState>();
-		if state.ready.load(Ordering::SeqCst)
+		if state.generation.load(Ordering::SeqCst) != generation
+			|| state.ready.load(Ordering::SeqCst)
 			|| state.failed.load(Ordering::SeqCst)
 			|| state.shutdown_started.load(Ordering::SeqCst)
 			|| state.terminated.load(Ordering::SeqCst)
@@ -442,10 +536,13 @@ fn run() {
 
 			app.manage(RuntimeState {
 				child: Mutex::new(None),
+				paths: Mutex::new(None),
 				ready: AtomicBool::new(false),
 				terminated: AtomicBool::new(false),
 				failed: AtomicBool::new(false),
 				shutdown_started: AtomicBool::new(false),
+				restart_count: AtomicU32::new(0),
+				generation: AtomicU64::new(0),
 			});
 			create_tray(app)?;
 
@@ -459,7 +556,6 @@ fn run() {
 					&handle,
 					&format!("无法创建本地数据目录 {}: {error}", data_dir.display()),
 				);
-				start_ready_timeout(&handle);
 				return Ok(());
 			}
 
@@ -467,32 +563,21 @@ fn run() {
 				Ok(path) => path,
 				Err(message) => {
 					fail_startup(&handle, &message);
-					start_ready_timeout(&handle);
 					return Ok(());
 				}
 			};
 
-			match spawn_runtime(app, &data_dir, &web_root) {
-				Ok(child) => {
-					if let Some(state) = app.try_state::<RuntimeState>() {
-						if let Ok(mut guard) = state.child.lock() {
-							*guard = Some(child);
-						}
-					}
-					log(
-						&handle,
-						&format!(
-							"runtime spawned (data_dir={}, web_root={})",
-							data_dir.display(),
-							web_root.display()
-						),
-					);
-					start_ready_timeout(&handle);
+			let paths = RuntimePaths {
+				data_dir,
+				web_root,
+			};
+			if let Some(state) = app.try_state::<RuntimeState>() {
+				if let Ok(mut guard) = state.paths.lock() {
+					*guard = Some(paths.clone());
 				}
-				Err(message) => {
-					fail_startup(&handle, &message);
-					start_ready_timeout(&handle);
-				}
+			}
+			if let Err(message) = launch_runtime(&handle, &paths) {
+				fail_startup(&handle, &message);
 			}
 
 			Ok(())
