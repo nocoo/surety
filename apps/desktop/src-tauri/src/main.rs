@@ -3,10 +3,13 @@
 use std::fs::OpenOptions;
 use std::io::Write;
 use std::path::PathBuf;
+use std::process::Command;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
+use tauri::menu::{MenuBuilder, MenuItemBuilder};
+use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Manager, RunEvent, Url, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 use tauri_plugin_shell::process::{CommandChild, CommandEvent};
 use tauri_plugin_shell::ShellExt;
@@ -147,6 +150,7 @@ fn stop_sidecar_blocking(handle: &AppHandle) {
 	let state = handle.state::<RuntimeState>();
 	let child = state.child.lock().ok().and_then(|mut guard| guard.take());
 	let Some(mut child) = child else {
+		state.terminated.store(true, Ordering::SeqCst);
 		return;
 	};
 	if state.terminated.load(Ordering::SeqCst) {
@@ -193,6 +197,114 @@ fn focus_main_window(handle: &AppHandle) {
 		let _ = window.show();
 		let _ = window.set_focus();
 	}
+}
+
+fn open_directory(handle: &AppHandle, logs: bool) {
+	let directory = if logs {
+		handle.path().app_log_dir()
+	} else {
+		handle.path().app_local_data_dir().map(|dir| dir.join("data"))
+	};
+	let directory = match directory {
+		Ok(directory) => directory,
+		Err(error) => {
+			log(handle, &format!("cannot resolve directory to open: {error}"));
+			return;
+		}
+	};
+	if let Err(error) = std::fs::create_dir_all(&directory) {
+		log(
+			handle,
+			&format!("cannot create directory {}: {error}", directory.display()),
+		);
+		return;
+	}
+	let result = {
+		#[cfg(target_os = "windows")]
+		{
+			Command::new("explorer.exe").arg(&directory).spawn()
+		}
+		#[cfg(target_os = "macos")]
+		{
+			Command::new("open").arg(&directory).spawn()
+		}
+		#[cfg(all(unix, not(target_os = "macos")))]
+		{
+			Command::new("xdg-open").arg(&directory).spawn()
+		}
+		#[cfg(not(any(target_os = "windows", target_os = "macos", unix)))]
+		{
+			Err(std::io::Error::new(
+				std::io::ErrorKind::Unsupported,
+				"opening directories is unsupported on this platform",
+			))
+		}
+	};
+	match result {
+		Ok(_) => log(
+			handle,
+			&format!("opened directory {}", directory.display()),
+		),
+		Err(error) => log(
+			handle,
+			&format!("cannot open directory {}: {error}", directory.display()),
+		),
+	}
+}
+
+fn create_tray(app: &tauri::App) -> tauri::Result<()> {
+	let show = MenuItemBuilder::with_id("tray-show", "显示 Surety").build(app)?;
+	let open_data = MenuItemBuilder::with_id("tray-open-data", "打开数据目录").build(app)?;
+	let open_logs = MenuItemBuilder::with_id("tray-open-logs", "打开日志目录").build(app)?;
+	let quit = MenuItemBuilder::with_id("tray-quit", "退出 Surety").build(app)?;
+	let menu = MenuBuilder::new(app)
+		.item(&show)
+		.item(&open_data)
+		.item(&open_logs)
+		.separator()
+		.item(&quit)
+		.build()?;
+
+	let mut tray = TrayIconBuilder::with_id("surety-tray")
+		.tooltip("Surety — 家庭保单管理")
+		.menu(&menu)
+		.show_menu_on_left_click(false)
+		.on_menu_event(|handle, event| match event.id().as_ref() {
+			"tray-show" => {
+				log(handle, "tray show requested");
+				focus_main_window(handle);
+			}
+			"tray-open-data" => {
+				log(handle, "tray open data directory requested");
+				open_directory(handle, false);
+			}
+			"tray-open-logs" => {
+				log(handle, "tray open log directory requested");
+				open_directory(handle, true);
+			}
+			"tray-quit" => {
+				log(handle, "tray quit requested");
+				handle.exit(0);
+			}
+			_ => {}
+		})
+		.on_tray_icon_event(|tray, event| {
+			if let TrayIconEvent::Click {
+				button: MouseButton::Left,
+				button_state: MouseButtonState::Up,
+				..
+			} = event
+			{
+				let handle = tray.app_handle();
+				log(handle, "tray icon clicked");
+				focus_main_window(handle);
+			}
+		});
+	if let Some(icon) = app.default_window_icon() {
+		tray = tray.icon(icon.clone());
+	}
+	tray.build(app)?;
+	Ok(())
 }
 
 fn create_main_window(app: &tauri::App) -> Result<WebviewWindow, tauri::Error> {
@@ -335,6 +447,7 @@ fn run() {
 				failed: AtomicBool::new(false),
 				shutdown_started: AtomicBool::new(false),
 			});
+			create_tray(app)?;
 
 			let data_dir = app
 				.path()
@@ -388,21 +501,18 @@ fn run() {
 		.expect("error while building Surety desktop shell");
 
 	app.run(|app_handle, event| match event {
-		RunEvent::ExitRequested { api, code, .. } => {
-			if code.is_none() {
-				let state = app_handle.state::<RuntimeState>();
-				if !state.terminated.load(Ordering::SeqCst) {
-					api.prevent_exit();
-					if !state.shutdown_started.swap(true, Ordering::SeqCst) {
-						let handle = app_handle.clone();
-						std::thread::spawn(move || {
-							stop_sidecar_blocking(&handle);
-							handle.exit(0);
-						});
-					}
-				}
-			} else {
-				kill_sidecar_now(app_handle);
+		RunEvent::ExitRequested { api, .. } => {
+			let state = app_handle.state::<RuntimeState>();
+			if state.terminated.load(Ordering::SeqCst) {
+				return;
+			}
+			api.prevent_exit();
+			if !state.shutdown_started.swap(true, Ordering::SeqCst) {
+				let handle = app_handle.clone();
+				std::thread::spawn(move || {
+					stop_sidecar_blocking(&handle);
+					handle.exit(0);
+				});
 			}
 		}
 		RunEvent::Exit => kill_sidecar_now(app_handle),
