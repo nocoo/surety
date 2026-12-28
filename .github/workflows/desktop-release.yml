@@ -14,6 +14,7 @@ on:
       - "scripts/build-desktop.ts"
       - "scripts/desktop-runtime-e2e.ts"
       - "scripts/verify-desktop-version.ts"
+      - "scripts/generate-update-manifest.ts"
       - "scripts/desktop-install-smoke.ps1"
       - "package.json"
       - "bun.lock"
@@ -80,6 +81,36 @@ jobs:
       - name: Test desktop runtime
         run: bun test apps/desktop/__tests__
 
+      - name: Prepare updater signing key
+        id: updater_signing
+        shell: pwsh
+        env:
+          RELEASE_SIGNING_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          RELEASE_SIGNING_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          $isRelease = "${{ startsWith(github.ref, 'refs/tags/desktop-v') }}" -eq "true"
+          $keyPath = Join-Path $env:RUNNER_TEMP "surety-updater.key"
+          $password = if ($null -eq $env:RELEASE_SIGNING_KEY_PASSWORD) { "" } else { [string]$env:RELEASE_SIGNING_KEY_PASSWORD }
+          if (-not [string]::IsNullOrWhiteSpace($env:RELEASE_SIGNING_KEY)) {
+            # The repository secret stores the private key file content, not a path.
+            [IO.File]::WriteAllText($keyPath, $env:RELEASE_SIGNING_KEY.Trim() + "`n", [Text.UTF8Encoding]::new($false))
+            "mode=configured" >> $env:GITHUB_OUTPUT
+            "source=secret" >> $env:GITHUB_OUTPUT
+          } elseif ($isRelease) {
+            throw "TAURI_SIGNING_PRIVATE_KEY repository secret is required for desktop-v* tag builds"
+          } else {
+            & .\apps\desktop\node_modules\.bin\tauri.exe signer generate --ci --password "" --write-keys $keyPath
+            if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $keyPath -PathType Leaf)) {
+              throw "Failed to generate ephemeral updater signing key"
+            }
+            $password = ""
+            "mode=ephemeral" >> $env:GITHUB_OUTPUT
+            "source=ephemeral" >> $env:GITHUB_OUTPUT
+          }
+          # For the build/bundle commands TAURI_SIGNING_PRIVATE_KEY accepts a path to the key file.
+          "TAURI_SIGNING_PRIVATE_KEY=$keyPath" >> $env:GITHUB_ENV
+          "TAURI_SIGNING_PRIVATE_KEY_PASSWORD=$password" >> $env:GITHUB_ENV
+
       - name: Build desktop runtime and NSIS installer
         run: bun run build:desktop
 
@@ -90,6 +121,7 @@ jobs:
         id: package
         shell: pwsh
         run: |
+          $isRelease = "${{ startsWith(github.ref, 'refs/tags/desktop-v') }}" -eq "true"
           $version = (Get-Content -Raw package.json | ConvertFrom-Json).version
           $installer = "apps/desktop/src-tauri/target/release/bundle/nsis/Surety_${version}_x64-setup.exe"
           if (-not (Test-Path -LiteralPath $installer -PathType Leaf)) {
@@ -98,10 +130,32 @@ jobs:
           $sha256 = (Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash.ToLowerInvariant()
           $checksumPath = "$installer.sha256"
           "$sha256  $(Split-Path -Leaf $installer)" | Set-Content -LiteralPath $checksumPath -Encoding ascii
+          $artifactPaths = @($installer, $checksumPath)
+          if ($isRelease) {
+            $signature = "$installer.sig"
+            if (-not (Test-Path -LiteralPath $signature -PathType Leaf)) {
+              throw "Expected updater signature was not produced: $signature"
+            }
+            $latestJson = Join-Path (Split-Path -Parent $installer) "latest.json"
+            bun scripts/generate-update-manifest.ts `
+              --version $version `
+              --installer $installer `
+              --signature $signature `
+              --notes "Surety $version" `
+              --out $latestJson
+            if ($LASTEXITCODE -ne 0) {
+              throw "Failed to generate latest.json"
+            }
+            $artifactPaths += $latestJson
+            "latest_json=$latestJson" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          }
           "version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
           "installer=$installer" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
           "checksum_path=$checksumPath" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
           "sha256=$sha256" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "artifact_paths<<ARTIFACT_PATHS_EOF" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          $artifactPaths | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "ARTIFACT_PATHS_EOF" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
           Get-Content -LiteralPath $checksumPath
 
       - name: Silent install / uninstall smoke test
@@ -111,13 +165,11 @@ jobs:
           -InstallerPath "${{ steps.package.outputs.installer }}"
           -ExpectedSha256 "${{ steps.package.outputs.sha256 }}"
 
-      - name: Upload installer artifact
+      - name: Upload desktop artifacts
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: surety-desktop-windows-x64
-          path: |
-            ${{ steps.package.outputs.installer }}
-            ${{ steps.package.outputs.checksum_path }}
+          path: ${{ steps.package.outputs.artifact_paths }}
           if-no-files-found: error
           retention-days: 14
 
@@ -142,9 +194,9 @@ jobs:
         run: |
           set -euo pipefail
           shopt -s nullglob
-          assets=(release-assets/*.exe release-assets/*.sha256)
-          if [ "${#assets[@]}" -ne 2 ]; then
-            echo "Expected exactly one installer and one checksum, found: ${assets[*]}" >&2
+          assets=(release-assets/*.exe release-assets/*.sha256 release-assets/latest.json)
+          if [ "${#assets[@]}" -ne 3 ]; then
+            echo "Expected installer, checksum and latest.json, found: ${assets[*]}" >&2
             exit 1
           fi
           tag="$GITHUB_REF_NAME"
