@@ -245,8 +245,9 @@ export async function startDesktopRuntime(options: DesktopRuntimeOptions): Promi
 				return new Response("Instance expired; reload the application", { status: 410 });
 			return forwardApi(request, `${match[2]}${url.search}`);
 		}
+		if (pathname === "/api/live") return forwardApi(request, `${pathname}${url.search}`);
 		if (pathname === "/api" || pathname.startsWith("/api/"))
-			return forwardApi(request, `${pathname}${url.search}`);
+			return new Response("Instance identifier required", { status: 404 });
 		return serveStatic(request, url, webRoot);
 	};
 

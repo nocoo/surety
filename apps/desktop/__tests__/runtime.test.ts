@@ -98,6 +98,9 @@ describe("desktop runtime gateway", () => {
 		const live = await fetch(`${runtime.url}/api/live`);
 		expect(live.status).toBe(200);
 
+		const direct = await fetch(`${runtime.url}/api/members`);
+		expect(direct.status).toBe(404);
+
 		const expired = await fetch(
 			`${runtime.url}/__instance/00000000-0000-0000-0000-000000000000/api/members`,
 		);
