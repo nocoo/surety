@@ -2,7 +2,7 @@
 
 use std::fs::OpenOptions;
 use std::io::Write;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
 use std::sync::Mutex;
@@ -47,6 +47,7 @@ const RESTORE_SCRIPT: &str = r#"(function () {
 struct RuntimePaths {
 	data_dir: PathBuf,
 	web_root: PathBuf,
+	seed_demo: bool,
 }
 
 struct RuntimeState {
@@ -58,6 +59,14 @@ struct RuntimeState {
 	shutdown_started: AtomicBool,
 	restart_count: AtomicU32,
 	generation: AtomicU64,
+	setup_required: AtomicBool,
+	setup_started: AtomicBool,
+}
+
+#[derive(serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+struct SetupState {
+	needs_setup: bool,
 }
 
 fn log(handle: &AppHandle, message: &str) {
@@ -137,6 +146,104 @@ fn resolve_web_root(app: &tauri::App) -> Result<PathBuf, String> {
 			.collect::<Vec<_>>()
 			.join(", ")
 	))
+}
+
+fn resolve_data_dir(app: &tauri::App) -> Result<PathBuf, String> {
+	if let Ok(value) = std::env::var("SURETY_DESKTOP_DATA_DIR") {
+		let value = value.trim();
+		if !value.is_empty() {
+			return Ok(PathBuf::from(value));
+		}
+	}
+	app.path()
+		.app_local_data_dir()
+		.map(|dir| dir.join("data"))
+		.map_err(|error| format!("cannot resolve app data directory: {error}"))
+}
+
+fn needs_onboarding(data_dir: &Path) -> bool {
+	["surety.sqlite", "catalog.json", "setup.json"]
+		.iter()
+		.all(|name| !data_dir.join(name).exists())
+}
+
+fn setup_choice(data_dir: &Path) -> Option<String> {
+	let text = std::fs::read_to_string(data_dir.join("setup.json")).ok()?;
+	let value: serde_json::Value = serde_json::from_str(&text).ok()?;
+	value
+		.get("choice")
+		.and_then(|choice| choice.as_str())
+		.map(str::to_owned)
+}
+
+fn write_setup_marker(data_dir: &Path, seed: bool) -> Result<(), String> {
+	std::fs::create_dir_all(data_dir)
+		.map_err(|error| format!("cannot create data directory {}: {error}", data_dir.display()))?;
+	let millis = SystemTime::now()
+		.duration_since(UNIX_EPOCH)
+		.map(|duration| duration.as_millis())
+		.unwrap_or_default();
+	let content = serde_json::json!({
+		"version": 1,
+		"choice": if seed { "demo" } else { "empty" },
+		"completedAt": millis,
+	});
+	let temp = data_dir.join(format!(".setup-{}.tmp", std::process::id()));
+	std::fs::write(&temp, content.to_string())
+		.map_err(|error| format!("cannot write setup marker: {error}"))?;
+	std::fs::rename(&temp, data_dir.join("setup.json")).map_err(|error| {
+		let _ = std::fs::remove_file(&temp);
+		format!("cannot write setup marker: {error}")
+	})
+}
+
+#[tauri::command]
+fn get_setup_state(state: tauri::State<RuntimeState>) -> SetupState {
+	SetupState {
+		needs_setup: state.setup_required.load(Ordering::SeqCst),
+	}
+}
+
+#[tauri::command]
+fn complete_setup(app: AppHandle, seed: bool) -> Result<(), String> {
+	let state = app.state::<RuntimeState>();
+	if !state.setup_required.load(Ordering::SeqCst) {
+		return Ok(());
+	}
+	if state.setup_started.swap(true, Ordering::SeqCst) {
+		return Err("正在准备，请稍候…".to_owned());
+	}
+	let Some(mut paths) = state.paths.lock().ok().and_then(|guard| guard.clone()) else {
+		state.setup_started.store(false, Ordering::SeqCst);
+		return Err("无法确定本地数据目录".to_owned());
+	};
+	if let Err(error) = write_setup_marker(&paths.data_dir, seed) {
+		state.setup_started.store(false, Ordering::SeqCst);
+		log(&app, &format!("setup marker failed: {error}"));
+		return Err(error);
+	}
+	log(
+		&app,
+		&format!(
+			"setup marker written choice={}",
+			if seed { "demo" } else { "empty" }
+		),
+	);
+	paths.seed_demo = seed;
+	if let Ok(mut guard) = state.paths.lock() {
+		*guard = Some(paths.clone());
+	}
+	match launch_runtime(&app, &paths) {
+		Ok(()) => {
+			state.setup_required.store(false, Ordering::SeqCst);
+			Ok(())
+		}
+		Err(message) => {
+			state.setup_started.store(false, Ordering::SeqCst);
+			log(&app, &format!("setup launch failed: {message}"));
+			Err(message)
+		}
+	}
 }
 
 fn parse_ready_url(line: &str) -> Option<String> {
@@ -223,7 +330,13 @@ fn open_directory(handle: &AppHandle, logs: bool) {
 	let directory = if logs {
 		handle.path().app_log_dir()
 	} else {
-		handle.path().app_local_data_dir().map(|dir| dir.join("data"))
+		handle
+			.try_state::<RuntimeState>()
+			.and_then(|state| state.paths.lock().ok().and_then(|guard| guard.clone()))
+			.map(|paths| Ok(paths.data_dir))
+			.unwrap_or_else(|| {
+				handle.path().app_local_data_dir().map(|dir| dir.join("data"))
+			})
 	};
 	let directory = match directory {
 		Ok(directory) => directory,
@@ -348,18 +461,22 @@ fn show_restore_overlay(handle: &AppHandle) {
 }
 
 fn launch_runtime(handle: &AppHandle, paths: &RuntimePaths) -> Result<(), String> {
+	let mut args = vec![
+		"--data-dir".to_owned(),
+		paths.data_dir.to_string_lossy().into_owned(),
+		"--web-root".to_owned(),
+		paths.web_root.to_string_lossy().into_owned(),
+		"--port".to_owned(),
+		"0".to_owned(),
+	];
+	if !paths.seed_demo {
+		args.push("--no-seed".to_owned());
+	}
 	let (mut rx, child) = handle
 		.shell()
 		.sidecar("surety-runtime")
 		.map_err(|error| format!("无法定位本地服务组件: {error}"))?
-		.args([
-			"--data-dir",
-			&paths.data_dir.to_string_lossy(),
-			"--web-root",
-			&paths.web_root.to_string_lossy(),
-			"--port",
-			"0",
-		])
+		.args(args)
 		.spawn()
 		.map_err(|error| format!("无法启动本地服务: {error}"))?;
 
@@ -374,9 +491,10 @@ fn launch_runtime(handle: &AppHandle, paths: &RuntimePaths) -> Result<(), String
 	log(
 		handle,
 		&format!(
-			"runtime spawned (generation={generation}, data_dir={}, web_root={})",
+			"runtime spawned (generation={generation}, data_dir={}, web_root={}, seed_demo={})",
 			paths.data_dir.display(),
-			paths.web_root.display()
+			paths.web_root.display(),
+			paths.seed_demo
 		),
 	);
 	start_ready_timeout(handle, generation);
@@ -527,6 +645,7 @@ fn run() {
 			focus_main_window(app);
 		}))
 		.plugin(tauri_plugin_shell::init())
+		.invoke_handler(tauri::generate_handler![get_setup_state, complete_setup])
 		.setup(|app| {
 			rotate_log(app.handle());
 			log(app.handle(), "starting Surety desktop shell");
@@ -543,14 +662,12 @@ fn run() {
 				shutdown_started: AtomicBool::new(false),
 				restart_count: AtomicU32::new(0),
 				generation: AtomicU64::new(0),
+				setup_required: AtomicBool::new(false),
+				setup_started: AtomicBool::new(false),
 			});
 			create_tray(app)?;
 
-			let data_dir = app
-				.path()
-				.app_local_data_dir()
-				.map_err(|error| format!("cannot resolve app data directory: {error}"))?
-				.join("data");
+			let data_dir = resolve_data_dir(app)?;
 			if let Err(error) = std::fs::create_dir_all(&data_dir) {
 				fail_startup(
 					&handle,
@@ -567,14 +684,30 @@ fn run() {
 				}
 			};
 
+			let onboarding = needs_onboarding(&data_dir);
+			let seed_demo = setup_choice(&data_dir).as_deref() != Some("empty");
 			let paths = RuntimePaths {
 				data_dir,
 				web_root,
+				seed_demo,
 			};
 			if let Some(state) = app.try_state::<RuntimeState>() {
 				if let Ok(mut guard) = state.paths.lock() {
 					*guard = Some(paths.clone());
 				}
+				state
+					.setup_required
+					.store(onboarding, Ordering::SeqCst);
+			}
+			if onboarding {
+				log(
+					&handle,
+					&format!(
+						"onboarding required (data_dir={})",
+						paths.data_dir.display()
+					),
+				);
+				return Ok(());
 			}
 			if let Err(message) = launch_runtime(&handle, &paths) {
 				fail_startup(&handle, &message);
