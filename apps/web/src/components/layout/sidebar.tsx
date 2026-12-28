@@ -31,6 +31,7 @@ import {
 import { APP_VERSION } from "@surety/api/lib/version";
 import { Link, useLocation } from "react-router";
 
+import { isDesktopEnvironment } from "@/hooks/local-environment";
 import { useMe } from "@/hooks/use-me";
 import { ACCESS_LOGOUT_URL } from "@/lib/access";
 import {
@@ -40,6 +41,7 @@ import {
 	type NavItemDef,
 	shouldGroupBeOpenOnMount,
 } from "@/lib/navigation";
+import { searchShortcutLabel } from "@/lib/platform";
 import { getDisplayName } from "@/lib/user";
 import { cn, getAvatarColor } from "@/lib/utils";
 
@@ -78,6 +80,7 @@ const NAV_GROUPS = NAV_GROUPS_DEF.map((group: NavGroupDef) => ({
 	label: group.label,
 	items: group.items.map(resolveNavItem),
 	...(group.defaultOpen !== undefined ? { defaultOpen: group.defaultOpen } : {}),
+	...(group.desktopHidden ? { desktopHidden: true } : {}),
 }));
 
 interface SidebarProps {
@@ -101,6 +104,10 @@ function SuretySidebarBody({
 }) {
 	const { pathname } = useLocation();
 	const openCommandPalette = useOpenCommandPalette();
+	const desktop = isDesktopEnvironment();
+	const visibleNavGroups = desktop
+		? NAV_GROUPS.filter((group) => !("desktopHidden" in group))
+		: NAV_GROUPS;
 
 	const { data: user } = useMe();
 	const {
@@ -145,7 +152,7 @@ function SuretySidebarBody({
 			</SidebarHeader>
 			<SidebarNav>
 				<SidebarSearch
-					shortcut="⌘K"
+					shortcut={searchShortcutLabel()}
 					onClick={(event) => {
 						event.preventDefault();
 						openCommandPalette();
@@ -153,7 +160,7 @@ function SuretySidebarBody({
 				>
 					搜索
 				</SidebarSearch>
-				{NAV_GROUPS.map((group) => (
+				{visibleNavGroups.map((group) => (
 					<SidebarGroup
 						key={group.label}
 						label={group.label}
@@ -177,13 +184,17 @@ function SuretySidebarBody({
 				))}
 			</SidebarNav>
 			<SidebarFooter>
-				<SidebarUser
-					name={userName}
-					email={userEmail ?? undefined}
-					avatar={avatar}
-					signOutHref={ACCESS_LOGOUT_URL}
-					signOutLabel="退出登录"
-				/>
+				{desktop ? (
+					<SidebarUser name={userName} subtitle="本地数据 · 仅本机" avatar={avatar} />
+				) : (
+					<SidebarUser
+						name={userName}
+						email={userEmail ?? undefined}
+						avatar={avatar}
+						signOutHref={ACCESS_LOGOUT_URL}
+						signOutLabel="退出登录"
+					/>
+				)}
 			</SidebarFooter>
 		</>
 	);

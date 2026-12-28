@@ -9,6 +9,7 @@ import { ThemeToggle } from "@nocoo/basalt/components/theme-toggle";
 import { useEffect, useId, useRef } from "react";
 import { useLocation } from "react-router";
 
+import { isDesktopEnvironment } from "@/hooks/local-environment";
 import { useIsMobile } from "@/hooks/use-mobile";
 
 import { CommandPaletteProvider } from "./command-palette";
@@ -46,6 +47,7 @@ function AppFrameInner({ children }: AppFrameProps) {
 	const isMobile = useIsMobile();
 	const { mobileOpen, setMobileOpen } = useMobileNav();
 	const { pathname } = useLocation();
+	const desktop = isDesktopEnvironment();
 	const breadcrumbs = getBreadcrumbs(pathname);
 	const menuButton = useRef<HTMLButtonElement>(null);
 	const drawerId = useId();
@@ -103,7 +105,11 @@ function AppFrameInner({ children }: AppFrameProps) {
 						actions={
 							<>
 								<EnvironmentSelector />
-								<ProjectLinks github="nocoo/surety" hexly="surety" name="Surety" />
+								{desktop ? (
+									<ProjectLinks github="nocoo/surety" />
+								) : (
+									<ProjectLinks github="nocoo/surety" hexly="surety" name="Surety" />
+								)}
 								<ThemeToggle
 									labels={{
 										light: "切换为浅色主题",
