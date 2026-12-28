@@ -8,7 +8,7 @@ Tauri 2 外壳 + Bun 进程内本地运行时（方案 B）。不需要 Cloudfla
 - `src/d1.ts`：基于 `bun:sqlite` 的 D1 最小组件，供 Drizzle D1 driver 使用。
 - `src/r2.ts`：基于本地文件系统的 R2 最小组件（`put/get/head/delete`），附件写入 `<data-dir>/attachments/policies/<policyId>/`。
 - `src/fixture-auth.ts`：每次启动生成的 RS256 fixture issuer，替代 Cloudflare Access；同时复用 `apps/worker/local/fixtures.ts` 的合成 Demo 目录。
-- `src-tauri/`：Tauri 2 壳。启动 `surety-runtime` sidecar（参数 `--data-dir <app_local_data_dir>/data --web-root <resource_dir>/static --port 0`；可用环境变量 `SURETY_DESKTOP_DATA_DIR` 覆盖数据目录）。全新数据目录首次启动显示引导页，由用户选择“从空白开始”（传 `--no-seed`）或“载入示例数据”，选择写入 `setup.json` 后才启动 runtime；已有数据库/标记的数据目录直接启动。窗口先显示打包的加载页；读取到 stdout 的 `{"event":"ready","url":...}` 后导航到回环地址，20 秒未就绪或 sidecar 异常退出时在窗口内显示中文错误；恢复备份后 runtime 以退出码 42 退出时自动重启 sidecar 并导航到新端口。单实例由 `tauri-plugin-single-instance` 保证，二次启动只聚焦已有窗口。系统托盘提供显示主窗口、打开数据目录、打开日志目录和退出。退出时先向 sidecar stdin 写 `shutdown\n` 并等待优雅退出（最多 3 秒），超时才 kill。
+- `src-tauri/`：Tauri 2 壳。启动 `surety-runtime` sidecar（参数 `--data-dir <app_local_data_dir>/data --web-root <resource_dir>/static --port 0`；可用环境变量 `SURETY_DESKTOP_DATA_DIR` 覆盖数据目录）。全新数据目录首次启动显示引导页，由用户选择“从空白开始”（传 `--no-seed`）或“载入示例数据”，选择写入 `setup.json` 后才启动 runtime；已有数据库/标记的数据目录直接启动。窗口先显示打包的加载页；读取到 stdout 的 `{"event":"ready","url":...}` 后导航到回环地址，20 秒未就绪或 sidecar 异常退出时在窗口内显示中文错误；恢复备份后 runtime 以退出码 42 退出时自动重启 sidecar 并导航到新端口。单实例由 `tauri-plugin-single-instance` 保证，二次启动只聚焦已有窗口。系统托盘提供显示主窗口、打开数据目录、打开日志目录、开机自动启动（注册表 Run 项）、检查更新…和退出。退出时先向 sidecar stdin 写 `shutdown\n` 并等待优雅退出（最多 3 秒），超时才 kill。
 
 `/__local/capability` 与 `/__local/start` 返回 `locked: true, desktop: true`，前端因此隐藏环境切换、Cloudflare Access 退出登录、开发者/CLI、Backy 推送和 hexly.ai 链接，只保留本地数据标识与 JSON 导出；Windows/Linux 搜索快捷键提示为 `Ctrl+K`。API 只通过带每次启动随机 UUID 的 `/__instance/<uuid>/api/*` 暴露，`/api/*` 仅保留公开健康检查 `/api/live`。所有响应带 CSP 与基础安全头；本地模式下的 Backy webhook 和作者 profile 由同一进程的确定性 fixture 边界应答（作者名固定为“本地用户”）；`/__local/*` 备份/恢复/信息接口要求同源。桌面空白库首页显示“三步开始使用 Surety”引导卡片，不渲染全零图表。桌面模式仅提供本地 Demo/个人数据，不包含 Cloudflare Access 登录或 CLI bearer 登录流程。
 
@@ -45,11 +45,13 @@ bun run build:desktop
 
 流程：Vite 构建 SPA 到 `apps/worker/static` → `bun build --compile` 生成
 `apps/desktop/src-tauri/binaries/surety-runtime-<target-triple>.exe` → `tauri build`。
+启用自动更新后 `tauri build` 需要 updater 签名私钥：设置 `TAURI_SIGNING_PRIVATE_KEY` 为私钥文件**内容**（不是路径），密码密钥同时设置 `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`；否则构建会报缺少私钥。示例（PowerShell）：`$env:TAURI_SIGNING_PRIVATE_KEY = Get-Content -Raw <私钥文件>`。私钥不要提交到仓库；CI 通过仓库 Secrets 提供，发布 tag 构建需要正式私钥，普通分支构建由工作流临时生成一次性 key。
 产物位于 `apps/desktop/src-tauri/target/release/`：
 
 - `surety-desktop.exe`（主程序）
 - `surety-runtime.exe`、`static/`（未打包运行时的同目录依赖）
 - `bundle/nsis/Surety_2.3.18_x64-setup.exe`（NSIS 安装包）
+- `bundle/nsis/Surety_2.3.18_x64-setup.exe.sig`（updater 签名，随 `latest.json` 发布）
 
 只做快速调试构建（不生成安装包）：
 
@@ -78,7 +80,7 @@ bun test apps/desktop/__tests__
 
 ## 当前边界
 
-- 安装包未签名（无 Authenticode 证书，SmartScreen 可能提示）；未配置自动更新。
+- 安装包未做 Authenticode 签名（无代码签名证书，SmartScreen 可能提示）；自动更新已接入 Tauri updater 与签名校验，但真实下载安装更新依赖发布带签名 `latest.json` 的 GitHub Release（当前 fork 尚未跑发布工作流）。
 - 未做开机自启和内置自动更新；恢复仅支持 Surety 生成的完整备份 zip（`formatVersion:1`），恢复会替换当前数据并把原数据保留到 `backups/pre-restore-*`。
 - 仅验证了 Windows x64 构建；macOS 需签名/公证，Linux 需 WebKitGTK 依赖。
 - 仅实现 Worker 实际使用的 D1/R2 表面；`D1Database.dump()`、R2 列表/分片读取等未实现。
