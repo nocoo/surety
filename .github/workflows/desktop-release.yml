@@ -12,6 +12,7 @@ on:
       - "apps/worker/**"
       - "packages/**"
       - "scripts/build-desktop.ts"
+      - "scripts/desktop-runtime-e2e.ts"
       - "scripts/verify-desktop-version.ts"
       - "scripts/desktop-install-smoke.ps1"
       - "package.json"
@@ -81,6 +82,9 @@ jobs:
 
       - name: Build desktop runtime and NSIS installer
         run: bun run build:desktop
+
+      - name: Desktop runtime backup/restore E2E (compiled sidecar)
+        run: bun scripts/desktop-runtime-e2e.ts
 
       - name: Package installer and checksum
         id: package
