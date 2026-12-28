@@ -1,7 +1,7 @@
 import { Database } from "bun:sqlite";
 import { createHash, randomUUID } from "node:crypto";
 import { mkdir, readdir, readFile, realpath, rm, stat, writeFile } from "node:fs/promises";
-import { resolve } from "node:path";
+import { resolve, sep } from "node:path";
 
 import { exportJWK, generateKeyPair, SignJWT } from "jose";
 
@@ -30,10 +30,13 @@ export function cleanEnvironment(): Record<string, string> {
 async function own(path: string, create: boolean) {
 	await mkdir(STORE, { recursive: true });
 	const canonicalStore = await realpath(STORE);
-	if (canonicalStore !== STORE || !path.startsWith(`${STORE}/`))
+	if (canonicalStore !== STORE || !path.startsWith(`${STORE}${sep}`))
 		throw new Error("Foreign storage root");
 	if (create) await mkdir(path, { recursive: false });
-	if ((await realpath(path)) !== path || (await stat(path)).uid !== process.getuid?.())
+	if (
+		(await realpath(path)) !== path ||
+		(process.getuid && (await stat(path)).uid !== process.getuid())
+	)
 		throw new Error("Foreign storage owner");
 	const marker = resolve(path, "owner.json");
 	if (create)
@@ -67,7 +70,7 @@ async function command(args: string[], cwd: string, env: Record<string, string>)
 }
 
 export async function startNative(mode: "demo" | "e2e", store = STORE) {
-	if (store !== STORE && !store.startsWith(`${STORE}/`)) throw new Error("Foreign storage root");
+	if (store !== STORE && !store.startsWith(`${STORE}${sep}`)) throw new Error("Foreign storage root");
 	const id = randomUUID();
 	const path = resolve(store, mode === "demo" ? "demo" : `runs/${id}`);
 	await mkdir(resolve(store, "runs"), { recursive: true });
