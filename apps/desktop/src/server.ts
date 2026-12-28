@@ -6,6 +6,14 @@ import { isAbsolute, join, relative, resolve } from "node:path";
 import { FIXTURE_VERSION, seedCatalog, type SeedTarget } from "../../worker/local/fixtures";
 import migration0001 from "../../worker/migrations/0001_initial.sql" with { type: "text" };
 import workerApp from "../../worker/src/index";
+import {
+	AUTOMATIC_RETENTION,
+	createAutomaticSnapshot,
+	createFullBackup,
+	DESKTOP_VERSION,
+	listAutomaticSnapshots,
+	MANUAL_RETENTION,
+} from "./backup";
 import { SqliteD1 } from "./d1";
 import { createFixtureAuth, FIXTURE_TEAM_DOMAIN } from "./fixture-auth";
 import { LocalR2 } from "./r2";
@@ -184,14 +192,18 @@ export async function startDesktopRuntime(options: DesktopRuntimeOptions): Promi
 		throw new Error(`SPA build not found at ${webRoot}; run "bun run build" first`);
 
 	await mkdir(dataDir, { recursive: true });
-	const db = new Database(join(dataDir, "surety.sqlite"), { create: true });
+	const databasePath = join(dataDir, "surety.sqlite");
+	const attachmentsDir = join(dataDir, "attachments");
+	const backupsDir = join(dataDir, "backups");
+	const logsDir = join(dataDir, "logs");
+	const db = new Database(databasePath, { create: true });
 	db.exec("PRAGMA journal_mode = WAL");
 	db.exec("PRAGMA foreign_keys = ON");
 	db.exec("PRAGMA busy_timeout = 5000");
 	applyMigrations(db);
 
 	const d1 = new SqliteD1(db);
-	const r2 = new LocalR2(join(dataDir, "attachments"));
+	const r2 = new LocalR2(attachmentsDir);
 	const fixture = await createFixtureAuth();
 	const sessionId = randomUUID();
 
@@ -231,6 +243,14 @@ export async function startDesktopRuntime(options: DesktopRuntimeOptions): Promi
 		return workerApp.fetch(request, env);
 	}
 
+	function isSameOrigin(request: Request): boolean {
+		const requestOrigin = request.headers.get("origin");
+		if (requestOrigin !== null && requestOrigin !== origin) return false;
+		const referer = request.headers.get("referer");
+		if (referer !== null && referer !== origin && !referer.startsWith(`${origin}/`)) return false;
+		return true;
+	}
+
 	const handler = async (request: Request): Promise<Response> => {
 		const url = new URL(request.url);
 		if (url.hostname !== "127.0.0.1" && url.hostname !== "localhost")
@@ -262,6 +282,49 @@ export async function startDesktopRuntime(options: DesktopRuntimeOptions): Promi
 						status: 403,
 					},
 				);
+			if (pathname === "/__local/info") {
+				if (request.method !== "GET") return new Response("Method Not Allowed", { status: 405 });
+				if (!isSameOrigin(request))
+					return new Response("Cross-origin request rejected", { status: 403 });
+				return json({
+					desktop: true,
+					version: DESKTOP_VERSION,
+					dataDir,
+					databasePath,
+					attachmentsDir,
+					backupsDir,
+					logsDir,
+					backup: {
+						automaticRetention: AUTOMATIC_RETENTION,
+						manualRetention: MANUAL_RETENTION,
+						automaticSnapshots: await listAutomaticSnapshots(backupsDir),
+					},
+				});
+			}
+			if (pathname === "/__local/backup") {
+				if (request.method !== "GET" && request.method !== "HEAD")
+					return new Response("Method Not Allowed", { status: 405 });
+				if (!isSameOrigin(request))
+					return new Response("Cross-origin request rejected", { status: 403 });
+				try {
+					const backup = await createFullBackup(db, dataDir);
+					const headers = new Headers({
+						"content-type": "application/zip",
+						"content-disposition": `attachment; filename="${backup.filename}"`,
+						"cache-control": "no-store",
+						"x-surety-backup": backup.filename,
+						"content-length": String(backup.size),
+					});
+					if (request.method === "HEAD") return new Response(null, { headers });
+					return new Response(Bun.file(backup.path), { headers });
+				} catch (error) {
+					console.error("[surety-runtime] backup failed:", error);
+					return json(
+						{ error: error instanceof Error ? error.message : "Backup failed" },
+						{ status: 500 },
+					);
+				}
+			}
 			return new Response("Not Found", { status: 404 });
 		}
 
@@ -320,6 +383,11 @@ export async function startDesktopRuntime(options: DesktopRuntimeOptions): Promi
 				},
 			};
 			await seedCatalog(target, true);
+		}
+		try {
+			await createAutomaticSnapshot(db, dataDir);
+		} catch (error) {
+			console.error("[surety-runtime] automatic snapshot failed:", error);
 		}
 	} catch (error) {
 		await close();
