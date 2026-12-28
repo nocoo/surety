@@ -10,13 +10,13 @@ import {
 	AUTOMATIC_RETENTION,
 	createAutomaticSnapshot,
 	createFullBackup,
-	DESKTOP_VERSION,
 	listAutomaticSnapshots,
 	MANUAL_RETENTION,
 } from "./backup";
 import { SqliteD1 } from "./d1";
 import { createFixtureAuth, FIXTURE_TEAM_DOMAIN } from "./fixture-auth";
 import { LocalR2 } from "./r2";
+import { DESKTOP_VERSION } from "./version";
 
 type WorkerEnv = Parameters<typeof workerApp.fetch>[1];
 

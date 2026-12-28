@@ -3,6 +3,7 @@ import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 
 import { startDesktopRuntime } from "./server";
+import { DESKTOP_VERSION } from "./version";
 
 function defaultDataDir(): string {
 	if (process.platform === "win32")
@@ -109,12 +110,12 @@ process.stdin.on("end", () => {
 });
 process.stdin.on("error", () => {});
 
-log(`Ready on ${runtime.url} (version 2.3.18, data ${runtime.dataDir})`);
+log(`Ready on ${runtime.url} (version ${DESKTOP_VERSION}, data ${runtime.dataDir})`);
 console.log(
 	JSON.stringify({
 		event: "ready",
 		url: runtime.url,
 		port: runtime.port,
-		version: "2.3.18",
+		version: DESKTOP_VERSION,
 	}),
 );

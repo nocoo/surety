@@ -8,9 +8,11 @@ Tauri 2 外壳 + Bun 进程内本地运行时（方案 B）。不需要 Cloudfla
 - `src/d1.ts`：基于 `bun:sqlite` 的 D1 最小组件，供 Drizzle D1 driver 使用。
 - `src/r2.ts`：基于本地文件系统的 R2 最小组件（`put/get/head/delete`），附件写入 `<data-dir>/attachments/policies/<policyId>/`。
 - `src/fixture-auth.ts`：每次启动生成的 RS256 fixture issuer，替代 Cloudflare Access；同时复用 `apps/worker/local/fixtures.ts` 的合成 Demo 目录。
-- `src-tauri/`：Tauri 2 壳。启动 `surety-runtime` sidecar（参数 `--data-dir <app_local_data_dir>/data --web-root <resource_dir>/static --port 0`）。窗口先显示打包的加载页；读取到 stdout 的 `{"event":"ready","url":...}` 后导航到回环地址，20 秒未就绪或 sidecar 异常退出时在窗口内显示中文错误。单实例由 `tauri-plugin-single-instance` 保证，二次启动只聚焦已有窗口。退出时先向 sidecar stdin 写 `shutdown\n` 并等待优雅退出（最多 3 秒），超时才 kill。
+- `src-tauri/`：Tauri 2 壳。启动 `surety-runtime` sidecar（参数 `--data-dir <app_local_data_dir>/data --web-root <resource_dir>/static --port 0`）。窗口先显示打包的加载页；读取到 stdout 的 `{"event":"ready","url":...}` 后导航到回环地址，20 秒未就绪或 sidecar 异常退出时在窗口内显示中文错误。单实例由 `tauri-plugin-single-instance` 保证，二次启动只聚焦已有窗口。系统托盘提供显示主窗口、打开数据目录、打开日志目录和退出。退出时先向 sidecar stdin 写 `shutdown\n` 并等待优雅退出（最多 3 秒），超时才 kill。
 
 `/__local/capability` 与 `/__local/start` 返回 `locked: true, desktop: true`，前端因此隐藏环境切换、Cloudflare Access 退出登录、开发者/CLI、Backy 推送和 hexly.ai 链接，只保留本地数据标识与 JSON 导出；Windows/Linux 搜索快捷键提示为 `Ctrl+K`。API 只通过带每次启动随机 UUID 的 `/__instance/<uuid>/api/*` 暴露，`/api/*` 仅保留公开健康检查 `/api/live`。所有响应带 CSP 与基础安全头；本地模式下的 Backy webhook 和作者头像由同一进程的确定性 fixture 边界应答。桌面模式仅提供本地 Demo/个人数据，不包含 Cloudflare Access 登录或 CLI bearer 登录流程。
+
+桌面设置页额外显示“本地数据与备份”卡片（数据/备份/日志目录、自动快照列表、完整备份下载）；非桌面模式不渲染也不请求这些端点。
 
 数据安全接口（要求本机同源，跨站 `Origin`/`Referer` 返回 403）：
 
@@ -74,6 +76,6 @@ bun test apps/desktop/__tests__
 ## 当前边界
 
 - 安装包未签名（无 Authenticode 证书，SmartScreen 可能提示）；未配置自动更新。
-- 未做托盘菜单、开机自启和内置自动更新。
+- 未做开机自启和内置自动更新；完整备份 zip 的一键恢复/导入尚未实现（恢复需关闭应用后手动用备份内容替换数据目录，详见发布文档或后续版本）。
 - 仅验证了 Windows x64 构建；macOS 需签名/公证，Linux 需 WebKitGTK 依赖。
 - 仅实现 Worker 实际使用的 D1/R2 表面；`D1Database.dump()`、R2 列表/分片读取等未实现。

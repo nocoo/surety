@@ -3,7 +3,8 @@ import { randomUUID } from "node:crypto";
 import { mkdir, readdir, rename, rm, stat } from "node:fs/promises";
 import { join } from "node:path";
 
-export const DESKTOP_VERSION = "2.3.18";
+import { DESKTOP_VERSION } from "./version";
+
 export const AUTOMATIC_RETENTION = 7;
 export const MANUAL_RETENTION = 5;
 
@@ -146,7 +147,7 @@ export async function createFullBackup(
 	const filename = highestSuffix === 0 ? `${base}.zip` : `${base}_${highestSuffix + 1}.zip`;
 	const target = join(backupsDir, filename);
 	const snapshot = join(backupsDir, `.snapshot-${randomUUID()}.sqlite`);
-	const tempZip = join(backupsDir, `.${filename}.${randomUUID()}.tmp`);
+	const tempZip = join(backupsDir, `.${filename}.${randomUUID()}.tmp.zip`);
 	try {
 		await vacuumInto(db, snapshot);
 		const attachments = await collectAttachmentEntries(join(dataDir, "attachments"));
@@ -166,7 +167,7 @@ export async function createFullBackup(
 			"surety.sqlite": Bun.file(snapshot),
 			...attachments,
 		};
-		await Bun.Archive.write(tempZip, files, { format: "zip", compress: "deflate" });
+		await Bun.Archive.write(tempZip, files);
 		await rename(tempZip, target);
 		await pruneManualBackups(backupsDir);
 		const info = await stat(target);
