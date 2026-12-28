@@ -14,7 +14,7 @@ import { useBlocker } from "react-router";
 
 import { apiFetch as fetch, isDesktopEnvironment } from "@/hooks/local-environment";
 
-import { BackySettings, DatabaseSettings } from "./components";
+import { BackySettings, DatabaseSettings, DesktopBackupSettings } from "./components";
 
 interface SettingsData {
 	annualIncome: string;
@@ -290,6 +290,9 @@ export default function SettingsPage() {
 						</div>
 					</div>
 				</div>
+
+				{/* Desktop-only local data and full backup */}
+				{isDesktopEnvironment() && <DesktopBackupSettings />}
 
 				{/* Database Settings (backup/restore) */}
 				<DatabaseSettings />
