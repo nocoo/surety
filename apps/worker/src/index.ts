@@ -27,12 +27,13 @@ const app = new Hono<AppEnv>();
 
 app.use("*", secureHeaders());
 
+app.route("/", liveRoutes);
+
 app.use("/api/*", dbMiddleware);
 app.use("/api/*", accessAuth);
 app.use("/api/*", apiKeyAuth);
 app.use("/api/*", originGuard);
 
-app.route("/", liveRoutes);
 app.route("/", membersRoutes);
 app.route("/", policiesRoutes);
 app.route("/", insurersRoutes);

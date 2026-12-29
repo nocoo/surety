@@ -14,6 +14,7 @@ describe("L2 E2E: /api/live", () => {
     expect(b.status).toBe("ok");
     expect(typeof b.version).toBe("string");
     expect((b.database as { connected: boolean }).connected).toBe(true);
+    expect(b.checks).toEqual({ db: "ok", attachments: "ok" });
   });
 });
 
