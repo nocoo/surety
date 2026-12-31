@@ -15,7 +15,7 @@ import { AlertTriangle, Database, Download, Loader2 } from "@nocoo/basalt/icons"
 import { useState } from "react";
 
 import { Notice } from "@/components/notice";
-import { apiFetch as fetch, apiUrl } from "@/hooks/local-environment";
+import { apiFetch as fetch, apiUrl, isDesktopEnvironment } from "@/hooks/local-environment";
 
 // Table display names for import preview
 const TABLE_LABELS: Record<string, string> = {
@@ -104,6 +104,12 @@ export function DatabaseSettings() {
 					<p className="text-sm text-basalt-muted-foreground">
 						导出所有保单、成员、资产等数据为 JSON 文件，可用于备份或迁移。
 					</p>
+					{isDesktopEnvironment() && (
+						<p className="text-xs text-basalt-muted-foreground">
+							JSON 导出不包含附件，且 JSON
+							导入不能完整恢复全部本地数据；桌面模式请使用“本地数据与备份”中的完整备份。
+						</p>
+					)}
 					<Button
 						variant="outline"
 						size="sm"

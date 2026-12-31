@@ -1,3 +1,8 @@
+import { formatBytes, isImageContentType } from "@future/api/lib/attachment-validation";
+import { getCategoryConfig } from "@future/api/lib/category-config";
+import { formatCurrency } from "@future/api/lib/format";
+import { formatDaysFromToday, getDaysFromToday } from "@future/db/lib/date-utils";
+import type { Attachment } from "@future/db/schema";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -49,11 +54,6 @@ import {
 	Trash2,
 	Users,
 } from "@nocoo/basalt/icons";
-import { formatBytes, isImageContentType } from "@surety/api/lib/attachment-validation";
-import { getCategoryConfig } from "@surety/api/lib/category-config";
-import { formatCurrency } from "@surety/api/lib/format";
-import { formatDaysFromToday, getDaysFromToday } from "@surety/db/lib/date-utils";
-import type { Attachment } from "@surety/db/schema";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 
@@ -266,20 +266,20 @@ export default function PoliciesPage() {
 	// into a single PolicyFilterState object below for the PolicyFilters
 	// component, which is the only place the app reads the filter shape.
 	const [filterInsured, setFilterInsured] = usePersistedState<string>(
-		"surety-filter-insured",
+		"future-filter-insured",
 		"all",
 	);
 	const [filterApplicant, setFilterApplicant] = usePersistedState<string>(
-		"surety-filter-applicant",
+		"future-filter-applicant",
 		"all",
 	);
 	const [filterCategory, setFilterCategory] = usePersistedState<string>(
-		"surety-filter-category",
+		"future-filter-category",
 		"all",
 	);
-	const [filterAsset, setFilterAsset] = usePersistedState<string>("surety-filter-asset", "all");
+	const [filterAsset, setFilterAsset] = usePersistedState<string>("future-filter-asset", "all");
 	const [filterStatus, setFilterStatus] = usePersistedState<string>(
-		"surety-filter-status-v2",
+		"future-filter-status-v2",
 		"all",
 	);
 
@@ -300,19 +300,19 @@ export default function PoliciesPage() {
 	};
 
 	// View mode state (persisted to localStorage)
-	const [viewMode, setViewMode] = usePersistedState<ViewMode>("surety-view-mode", "list");
+	const [viewMode, setViewMode] = usePersistedState<ViewMode>("future-view-mode", "list");
 	const [listDensity, setListDensity] = usePersistedState<ListDensity>(
-		"surety-list-density",
+		"future-list-density",
 		"comfortable",
 	);
 
 	// Sort state (persisted to localStorage)
 	const [sortField, setSortField] = usePersistedState<SortField>(
-		"surety-sort-field",
+		"future-sort-field",
 		"insuredName",
 	);
 	const [sortDirection, setSortDirection] = usePersistedState<SortDirection>(
-		"surety-sort-direction",
+		"future-sort-direction",
 		"asc",
 	);
 

@@ -76,4 +76,8 @@ autoresearch.jsonl
 *.autoresearch.jsonl
 
 # Owned local Demo and disposable E2E state
-.surety-local/
+.future-local/
+
+# Desktop runtime build output and ad-hoc local state
+apps/desktop/dist/
+.future-desktop*/

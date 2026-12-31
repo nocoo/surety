@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 /**
- * Automated release script for surety.
+ * Automated release script for future.
  *
  * Bumps version in root package.json, syncs lockfile, generates CHANGELOG
  * entries from conventional commits, commits, tags, pushes, and creates
@@ -347,7 +347,7 @@ async function main(): Promise<void> {
 	const newVersion = bumpVersion(currentVersion, bumpArg);
 	const lastTag = await getLastTag();
 
-	console.log("📦 surety release");
+	console.log("📦 future release");
 	console.log(`   Current version: ${currentVersion}`);
 	console.log(`   New version:     ${newVersion}`);
 	console.log(`   Bump type:       ${bumpArg}`);

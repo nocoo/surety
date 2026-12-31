@@ -11,7 +11,7 @@ export function buildClient(env: NodeJS.ProcessEnv = process.env): ApiClient {
 	const apiUrl = resolveApiUrl(config, env);
 	const token = resolveToken(config, env);
 	if (!token) {
-		emitError("not logged in — run `surety login`");
+		emitError("not logged in — run `future login`");
 	}
 	return new ApiClient({ apiUrl, token });
 }

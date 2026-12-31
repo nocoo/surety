@@ -4,7 +4,7 @@
  * Supports both member coverage and asset coverage
  */
 
-import type { PolicyCategory } from "@surety/db/types";
+import type { PolicyCategory } from "@future/db/types";
 
 import { CATEGORY_CONFIG, getCategoryConfig } from "./lib/category-config";
 import { formatCurrency } from "./lib/format";

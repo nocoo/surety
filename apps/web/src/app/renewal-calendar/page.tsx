@@ -1,8 +1,9 @@
+import type { RenewalCalendarData } from "@future/api/renewal-calendar";
 import { PageHeader } from "@nocoo/basalt/components/page-header";
 import { SectionRule as SectionDivider } from "@nocoo/basalt/components/section-rule";
-import { fetchRenewalCalendarData, type RenewalCalendarData } from "@surety/api/renewal-calendar";
 import { useEffect, useState } from "react";
 
+import { fetchAPI } from "@/api";
 import { MonthlyCalendar, MonthlyChart, MonthlyDetails, SummaryCards } from "@/components/renewal";
 import { RenewalCalendarSkeleton } from "@/components/skeletons";
 
@@ -12,7 +13,7 @@ export default function RenewalCalendarPage() {
 	const [error, setError] = useState<string | null>(null);
 
 	useEffect(() => {
-		fetchRenewalCalendarData()
+		fetchAPI<RenewalCalendarData>("/api/renewal-calendar")
 			.then((d) => {
 				setData(d);
 				setLoading(false);

@@ -199,10 +199,10 @@ describe("defineCrudCommand", () => {
 	});
 
 	test("uses default buildClient when factory is omitted", async () => {
-		const prev = process.env.SURETY_API_TOKEN;
-		const prevUrl = process.env.SURETY_API_URL;
-		process.env.SURETY_API_TOKEN = "sk_test";
-		process.env.SURETY_API_URL = "https://api.test";
+		const prev = process.env.FUTURE_API_TOKEN;
+		const prevUrl = process.env.FUTURE_API_URL;
+		process.env.FUTURE_API_TOKEN = "sk_test";
+		process.env.FUTURE_API_URL = "https://api.test";
 		try {
 			const originalFetch = globalThis.fetch;
 			globalThis.fetch = mockFetch((url) => {
@@ -220,10 +220,10 @@ describe("defineCrudCommand", () => {
 			expect(lastJson()).toEqual([]);
 			globalThis.fetch = originalFetch;
 		} finally {
-			if (prev === undefined) delete process.env.SURETY_API_TOKEN;
-			else process.env.SURETY_API_TOKEN = prev;
-			if (prevUrl === undefined) delete process.env.SURETY_API_URL;
-			else process.env.SURETY_API_URL = prevUrl;
+			if (prev === undefined) delete process.env.FUTURE_API_TOKEN;
+			else process.env.FUTURE_API_TOKEN = prev;
+			if (prevUrl === undefined) delete process.env.FUTURE_API_URL;
+			else process.env.FUTURE_API_URL = prevUrl;
 		}
 	});
 });

@@ -10,14 +10,14 @@ Worker 源码在 `apps/worker/`，部署到 Cloudflare Workers。单 Worker 同�
 
 | 项目                | 值                                                          |
 | ------------------- | ----------------------------------------------------------- |
-| Worker 名称         | `surety`                                                    |
-| Worker URL          | `https://surety.<your-account>.workers.dev`                 |
+| Worker 名称         | `future`                                                    |
+| Worker URL          | `https://future.<your-account>.workers.dev`                 |
 | Custom Domain (UI)  | `https://surety.hexly.ai` (CF Access 保护)                  |
 | Custom Domain (API) | `https://surety-api.hexly.ai` (Bearer token)                |
 | D1 Database         | binding `DB` → `surety-db` (`<your-database-id>`)           |
-| R2 Bucket           | binding `ATTACHMENTS` → `surety`                            |
+| R2 Bucket           | binding `ATTACHMENTS` → `future`                            |
 | Static Assets       | binding `ASSETS` → `apps/worker/static`                     |
-| npm CLI Package     | `@nocoo/surety` (`apps/cli`, 无独立 build 步骤)             |
+| npm CLI Package     | `@nocoo/future` (`apps/cli`, 无独立 build 步骤)             |
 | Liveness            | `GET /api/live` (no auth, no cache, 返回 version + D1 状态) |
 
 ### 发布、部署与远程迁移
@@ -32,7 +32,7 @@ bun run build                         # 从仓库根目录构建 SPA
 bun run --cwd apps/worker deploy      # 仅在授权部署时执行（wrangler deploy）
 ```
 
-- **CLI 发版**：`@nocoo/surety` 从 `apps/cli` 发布（无单独构建步骤），需在哥的 MacBook 上通过 Chrome 2FA 发布；发布后通过 `https://registry.npmmirror.com` 验证与安装，确保 `apps/cli/package.json` 与根 `package.json` 版本一致。
+- **CLI 发版**：`@nocoo/future` 从 `apps/cli` 发布（无单独构建步骤），需在哥的 MacBook 上通过 Chrome 2FA 发布；发布后通过 `https://registry.npmmirror.com` 验证与安装，确保 `apps/cli/package.json` 与根 `package.json` 版本一致。
 
 ### Schema 推送 (D1)
 
@@ -64,7 +64,7 @@ cd apps/worker && bunx wrangler d1 execute surety-db --remote --file=<sql_file>
 
 ### Auth 配置
 
-- 浏览器走 CF Access（在 CF Dashboard 配置 Google OAuth → 绑定到 surety domain）。Worker 中 `accessAuth` 中间件用 CF JWKS 校验 `Cf-Access-Jwt-Assertion`。
+- 浏览器走 CF Access（在 CF Dashboard 配置 Google OAuth → 绑定到 future domain）。Worker 中 `accessAuth` 中间件用 CF JWKS 校验 `Cf-Access-Jwt-Assertion`。
 - CLI / 脚本走 Bearer token（`api_tokens` 表），`apiKeyAuth` 中间件校验。
 - `/api/live` 公开；当前本地认证快捷路径同时检查 Host 和 `request.cf`，完整验证请使用隔离 runner。
 
@@ -80,9 +80,9 @@ cd apps/worker && bunx wrangler d1 execute surety-db --remote --file=<sql_file>
 # AUTH:  https://surety.hexly.ai       CF Access + CLI 铸 token
 # API:   https://surety-api.hexly.ai   Bearer 数据面（prod Worker）
 
-SURETY_API_URL=https://surety-api.hexly.ai   # 或本地 Worker http://localhost:7016
-SURETY_LOGIN_URL=https://surety.hexly.ai     # 仅 CF Access 域；禁止写成 *.dev.hexly.ai
-SURETY_DEV_API_TOKEN=sk_xxx                  # 从 /api/auth/cli 流程铸造
+FUTURE_API_URL=https://surety-api.hexly.ai   # 或本地 Worker http://localhost:7016
+FUTURE_LOGIN_URL=https://surety.hexly.ai     # 仅 CF Access 域；禁止写成 *.dev.hexly.ai
+FUTURE_DEV_API_TOKEN=sk_xxx                  # 从 /api/auth/cli 流程铸造
 ```
 
 ## CLI
@@ -91,17 +91,17 @@ AI/脚本入口，通过 Bearer token 访问 Worker HTTP API，已替代原 MCP 
 
 | 任务           | 命令                                                                |
 | -------------- | ------------------------------------------------------------------- |
-| Agent 用法摘要 | `surety --skill` 或 `surety skill`（stdout 自包含指南，无需 token） |
+| Agent 用法摘要 | `future --skill` 或 `future skill`（stdout 自包含指南，无需 token） |
 | 本地调试       | `cd apps/cli && bun src/index.ts <cmd>`                             |
 | 跑测试         | `bun run test`（根目录 vitest，覆盖 CLI）                           |
 | 类型检查       | `cd apps/cli && bun run typecheck`                                  |
-| 全局安装       | `bun add -g @nocoo/surety`                                          |
+| 全局安装       | `bun add -g @nocoo/future`                                          |
 
 认证域名模型（易错点）：
 
-- `loginUrl`（默认 `https://surety.hexly.ai`）= CF Access 保护的铸 token 入口，`surety login` 必须打在这个域。
+- `loginUrl`（默认 `https://surety.hexly.ai`）= CF Access 保护的铸 token 入口，`future login` 必须打在这个域。
 - `apiUrl`（默认 `https://surety-api.hexly.ai`）= 数据面，纯 Bearer token。
-- 两者配置/env 完全独立（`SURETY_LOGIN_URL` vs `SURETY_API_URL`）。改动 login 流时务必保持分离。
+- 两者配置/env 完全独立（`FUTURE_LOGIN_URL` vs `FUTURE_API_URL`）。改动 login 流时务必保持分离。
 
 完整命令清单和输出契约见 [apps/cli/README.md](../apps/cli/README.md)。
 

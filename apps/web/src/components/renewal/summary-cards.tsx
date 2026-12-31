@@ -1,5 +1,5 @@
+import type { RenewalSummary } from "@future/api/renewal-calendar";
 import { Calendar, PiggyBank, Shield, Wallet } from "@nocoo/basalt/icons";
-import type { RenewalSummary } from "@surety/api/renewal-calendar";
 
 import { formatCurrency } from "@/lib/chart-config";
 

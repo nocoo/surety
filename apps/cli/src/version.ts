@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 
 import { readVersion } from "@nocoo/base-cli";
 
-/** Root of the `@nocoo/surety` package (contains package.json next to `src/`). */
+/** Root of the `@nocoo/future` package (contains package.json next to `src/`). */
 export function cliPackageRoot(): string {
 	return join(dirname(fileURLToPath(import.meta.url)), "..");
 }

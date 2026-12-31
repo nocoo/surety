@@ -6,7 +6,7 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
-- Upgrade `@nocoo/basalt` to `^3.7.0`, migrate mobile navigation from hand-rolled `Sheet` to `SidebarDrawer`, replace `PersistedSidebarProvider` with `<SidebarProvider storageKey="surety:sidebar-collapsed">`, and adopt structured `SidebarItem` rows.
+- Upgrade `@nocoo/basalt` to `^3.7.0`, migrate mobile navigation from hand-rolled `Sheet` to `SidebarDrawer`, replace `PersistedSidebarProvider` with `<SidebarProvider storageKey="future:sidebar-collapsed">`, and adopt structured `SidebarItem` rows.
 
 ## v2.3.17
 
@@ -79,7 +79,7 @@ All notable changes to this project will be documented in this file.
 
 ### Added
 
-- Add `surety --skill` and `surety skill` to print a self-contained agent-oriented CLI guide on stdout (no auth required).
+- Add `future --skill` and `future skill` to print a self-contained agent-oriented CLI guide on stdout (no auth required).
 
 ## v2.3.8
 
@@ -286,7 +286,7 @@ All notable changes to this project will be documented in this file.
 ### Changed
 
 - **Architecture rewrite** — replaced Next.js 16 (Railway) + Worker D1-proxy with a single Cloudflare Worker stack: Vite + React 19 + React Router 7 SPA served by a Hono Worker (`apps/worker`) talking directly to D1 via binding. Old Next.js app moved to `apps/web_legacy/` for transition reference.
-- **MCP → CLI migration complete** — `packages/mcp` removed; `@nocoo/surety` CLI (`apps/cli`) is the sole AI/script surface, authenticating with Bearer tokens against `surety-api.hexly.ai`.
+- **MCP → CLI migration complete** — `packages/mcp` removed; `@nocoo/future` CLI (`apps/cli`) is the sole AI/script surface, authenticating with Bearer tokens against `surety-api.hexly.ai`.
 - **Quality system upgraded to S** — six-tier pyramid (L1/L2/L3/G1/G2/Worker). L2 rebuilt as Hono test client + in-memory D1 (`apps/worker/__tests__/e2e/`, 23 tests). gitleaks moved to pre-commit. ESLint strict + `*.skip`/`*.only` ban. See [docs/17-quality-to-S.md](docs/17-quality-to-S.md).
 
 ### Removed
@@ -306,7 +306,7 @@ All notable changes to this project will be documented in this file.
 ### Changed
 
 - **Monorepo restructure** — reorganized from single Next.js app to Bun workspace monorepo: `apps/web`, `packages/db`, `packages/api`, `packages/mcp`
-- Framework-agnostic business logic extracted to `@surety/api`, DB layer to `@surety/db`
+- Framework-agnostic business logic extracted to `@future/api`, DB layer to `@future/db`
 - ESLint config moved to repo root to cover all packages
 - CI upgraded to base-ci v2026.1
 
@@ -1111,7 +1111,7 @@ with local-first architecture, privacy-safe design, and comprehensive test cover
 - Migrate unit tests from bun:test to vitest
 - Add vitest config with coverage thresholds
 - Add vitest and @vitest/coverage-v8
-- Unify HTML title to "surety - 家庭保单管理工具"
+- Unify HTML title to "future - 家庭保单管理工具"
 - 54ms steady floor + segment 7 ideas.md update
 - Cli split with cross-shard coverage merge: 59→54ms (-8%)
 - Floor confirmation + ideas.md update: 59ms steady (best of 20)
@@ -1186,7 +1186,7 @@ with local-first architecture, privacy-safe design, and comprehensive test cover
 - Add coverage, renewals, dashboard read-only commands
 - Add policies command with payments/beneficiaries/coverage-items/attachments
 - Add flat entity commands via defineCrudCommand factory
-- Scaffold @nocoo/surety with auth commands
+- Scaffold @nocoo/future with auth commands
 - Accept `?callback` as alias for `?callback_url` on /api/auth/cli
 - Split API onto surety-api.hexly.ai for Bearer clients
 - Show Access user email in sidebar via /api/me
@@ -1212,11 +1212,11 @@ with local-first architecture, privacy-safe design, and comprehensive test cover
 - Run gitleaks at pre-commit for early secret detection
 - Swap broken legacy e2e for worker+cli tests in pre-push
 - Correct README to match real output shape and --data input contract
-- Promote surety CLI from planned to shipped across root docs
+- Promote future CLI from planned to shipped across root docs
 - Add README with install, config, and command reference
 - Align plan with real worker capabilities and shipped cli state
 - Revise CLI replacement plan (align with Worker API, fix phase ordering)
-- Plan CLI replacement for MCP (@nocoo/surety)
+- Plan CLI replacement for MCP (@nocoo/future)
 - Bind custom domains and E2E_SKIP_AUTH var
 - Settings page has no token UI at all
 - Flag UI migration record as historical
@@ -1239,7 +1239,7 @@ with local-first architecture, privacy-safe design, and comprehensive test cover
 - Funnel api errors through emitError for stable JSON stderr contract
 - Propagate bearer token email to context so /api/me works for CLI
 - Separate loginUrl (CF Access) from apiUrl (Bearer)
-- Stub bun:sqlite so wrangler can bundle @surety/db
+- Stub bun:sqlite so wrangler can bundle @future/db
 - Use bun run in root dev/build scripts
 - Add missing is-localhost helper
 - Align bg-card usage to B05 luminance spec
@@ -1285,7 +1285,7 @@ with local-first architecture, privacy-safe design, and comprehensive test cover
 - Add CLI login endpoint and token management API
 - Add bearer token authentication middleware
 - Add api_tokens table and repository
-- Align /api/live to surety health standard
+- Align /api/live to future health standard
 - Add automated release script (#28)
 
 ### Changed

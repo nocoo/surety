@@ -19,7 +19,7 @@ export async function localGateway(options: LaunchOptions) {
 	let queue = Promise.resolve();
 	async function create(mode: Mode) {
 		if (options.automated && mode !== "e2e") throw new Error("Automated E2E is locked");
-		if (mode === "prod" && !process.env.SURETY_DEV_API_TOKEN)
+		if (mode === "prod" && !(process.env.FUTURE_DEV_API_TOKEN ?? process.env.SURETY_DEV_API_TOKEN))
 			throw new Error("Production credentials unavailable; select Demo or E2E");
 		let native: NativeInstance | undefined;
 		if (mode === "demo") {
@@ -118,7 +118,10 @@ export async function localGateway(options: LaunchOptions) {
 		if (session.native) {
 			response = await session.native.request(apiPath + url.search, init);
 		} else {
-			headers.set("authorization", `Bearer ${process.env.SURETY_DEV_API_TOKEN}`);
+			headers.set(
+				"authorization",
+				`Bearer ${process.env.FUTURE_DEV_API_TOKEN ?? process.env.SURETY_DEV_API_TOKEN}`,
+			);
 			headers.delete("origin");
 			response = await fetch(`https://surety-api.hexly.ai${apiPath}${url.search}`, init);
 		}
@@ -159,7 +162,7 @@ export async function localGateway(options: LaunchOptions) {
 		}
 	}
 	const plugin: Plugin = {
-		name: "surety-local-runtime",
+		name: "future-local-runtime",
 		config() {
 			const native = lockedId ? sessions.get(lockedId)?.native : undefined;
 			return native ? { cacheDir: resolve(native.path, "vite") } : undefined;

@@ -22,7 +22,7 @@ import {
 import { type LaunchOptions, localGateway } from "./gateway";
 
 const run = crypto.randomUUID();
-const store = resolve(ROOT, ".surety-local", `verification-${run}`);
+const store = resolve(ROOT, ".future-local", `verification-${run}`);
 const evidence = resolve(ROOT, "test-results", `environments-${run}`);
 await mkdir(evidence, { recursive: true });
 const browser = await chromium.launch();
@@ -108,7 +108,7 @@ for (const built of [false, true]) {
 			await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 			if (!built) {
 				const metadata = Bun.file(
-					resolve(ROOT, ".surety-local/runs", resourceId, "vite/deps/_metadata.json"),
+					resolve(ROOT, ".future-local/runs", resourceId, "vite/deps/_metadata.json"),
 				);
 				await expect.poll(() => metadata.exists()).toBe(true);
 			}
@@ -120,7 +120,7 @@ for (const built of [false, true]) {
 		await proc.exited;
 	}
 	assert.equal(
-		await Bun.file(resolve(ROOT, ".surety-local/runs", resourceId, "owner.json")).exists(),
+		await Bun.file(resolve(ROOT, ".future-local/runs", resourceId, "owner.json")).exists(),
 		false,
 	);
 	console.log(`PASS ${built ? "built" : "dev"} page renders and SIGTERM removes owned resources`);
@@ -159,7 +159,7 @@ try {
 	assert.equal((await native.request("/api/auth/tokens", { headers })).status, 401);
 	const cli = Bun.spawn(["bun", "--no-env-file", "apps/cli/src/index.ts", "members", "ls"], {
 		cwd: ROOT,
-		env: { ...cleanEnvironment(), SURETY_API_URL: native.target, SURETY_API_TOKEN: token },
+		env: { ...cleanEnvironment(), FUTURE_API_URL: native.target, FUTURE_API_TOKEN: token },
 		stdout: "pipe",
 		stderr: "pipe",
 	});
@@ -207,7 +207,7 @@ try {
 	await page.goto(runtime.base);
 	const demo = page.getByRole("radio", { name: "Demo", exact: true });
 	await expect(demo).toBeChecked({ timeout: 60000 });
-	const id = () => page.evaluate(() => sessionStorage.getItem("surety:environment-instance"));
+	const id = () => page.evaluate(() => sessionStorage.getItem("future:environment-instance"));
 	const first = await id();
 	const second = await context.newPage();
 	await second.goto(runtime.base);
@@ -215,7 +215,7 @@ try {
 		timeout: 30000,
 	});
 	const secondId = await second.evaluate(() =>
-		sessionStorage.getItem("surety:environment-instance"),
+		sessionStorage.getItem("future:environment-instance"),
 	);
 	const members = (await (
 		await runtime.request(`/__instance/${first}/api/members`)
@@ -245,7 +245,7 @@ try {
 	await page.getByRole("radio", { name: "E2E", exact: true }).click();
 	assert.equal(await id(), first);
 	await expect(demo).toBeChecked();
-	assert.equal(await page.evaluate(() => localStorage.getItem("surety:environment-mode")), null);
+	assert.equal(await page.evaluate(() => localStorage.getItem("future:environment-mode")), null);
 	pass("default Demo, rich fixtures, media, cancelled draft preserves instance and preference");
 	let pendingWrite: ReturnType<typeof httpRequest> | undefined;
 	const pendingStatus = new Promise<number | undefined>((resolveStatus, reject) => {
@@ -281,7 +281,7 @@ try {
 	assert.notEqual(await id(), e2e);
 	pass("accepted manual E2E, fresh reentry, stale 410 and independent tab");
 	await assert.rejects(resetDemo(store), /Stop the Demo/);
-	await assert.rejects(resetDemo("/tmp/surety-foreign"), /Foreign storage root/);
+	await assert.rejects(resetDemo("/tmp/future-foreign"), /Foreign storage root/);
 	const marker = resolve(store, "demo/owner.json");
 	const owner = await readFile(marker, "utf8");
 	try {
@@ -347,7 +347,7 @@ try {
 		locale: "zh-CN",
 		timezoneId: "Asia/Shanghai",
 	});
-	await capture.addInitScript(() => localStorage.setItem("surety:environment-mode", "prod"));
+	await capture.addInitScript(() => localStorage.setItem("future:environment-mode", "prod"));
 	const mobile = await capture.newPage();
 	await mobile.goto(runtime.base);
 	await expect(mobile.getByRole("radio", { name: "E2E", exact: true })).toBeChecked({
@@ -355,7 +355,7 @@ try {
 	});
 	await expect(mobile.getByRole("radio", { name: "Demo", exact: true })).toBeDisabled();
 	assert.equal(
-		await mobile.evaluate(() => localStorage.getItem("surety:environment-mode")),
+		await mobile.evaluate(() => localStorage.getItem("future:environment-mode")),
 		"prod",
 	);
 	await mobile.screenshot({ path: resolve(evidence, "dashboard-mobile.png"), fullPage: true });
@@ -430,7 +430,7 @@ try {
 		const address = hosted.httpServer.address();
 		assert(address && typeof address !== "string");
 		const context = await browser.newContext();
-		await context.addInitScript(() => localStorage.setItem("surety:environment-mode", "e2e"));
+		await context.addInitScript(() => localStorage.setItem("future:environment-mode", "e2e"));
 		const page = await context.newPage();
 		await page.goto(`http://127.0.0.1:${address.port}`);
 		await expect(page.getByRole("radio", { name: "E2E", exact: true })).toHaveCount(0);

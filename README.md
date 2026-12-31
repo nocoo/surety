@@ -1,7 +1,7 @@
 <p align="center">
-  <img src="assets/brand/icon-rounded.png" width="128" alt="Surety logo" />
+  <img src="assets/brand/icon-rounded.png" width="128" alt="Future logo" />
 </p>
-<h1 align="center">Surety</h1>
+<h1 align="center">Future</h1>
 <p align="center">集中整理家庭保单、保障范围、缴费计划和就诊记录。</p>
 <p align="center">
   <a href="https://surety.hexly.ai">站点</a> ·
@@ -10,7 +10,9 @@
 
 ## 这是什么
 
-Surety 是面向家庭的保单管理工具。将家庭成员、房屋车辆、保险公司与保单关联后，可以按人或资产查看保障，查找保单文件，并跟踪缴费、续保和就诊记录。
+Future 是面向家庭的保障与资产台账工具。将家庭成员、房屋车辆、保险公司与保单关联后，可以按人或资产查看保障，查找保单文件，并跟踪缴费、续保和就诊记录。
+
+> 产品名已由 Surety 改为 Future（版本 3.0.0）。GitHub 仓库地址暂未改名，仍为 `nocoo/surety`；上游站点域名、CLI 默认 API 域名与 D1/R2 绑定名保持不变。旧版 Surety 的数据目录、数据库文件、自动快照与完整备份在首次启动 Future 时自动兼容或迁移，详见 [桌面版数据兼容](apps/desktop/README.md#数据)。
 
 应用由一个 Cloudflare Worker 提供 React 页面和 Hono API，D1 保存结构化数据，R2 保存保单附件。一个实例中的登录用户共享同一组家庭资料；它没有按邮箱隔离不同家庭的数据。浏览器使用 Cloudflare Access 登录，Bun CLI 通过独立的 Bearer API 访问。
 
@@ -32,10 +34,10 @@ JSON 导出包含附件元数据和设置，不含 R2 文件或 API token。当�
 使用 CLI 需要 [Bun](https://bun.sh)：
 
 ```bash
-bun add -g @nocoo/surety
-surety login
-surety members ls
-surety policies ls
+bun add -g @nocoo/future
+future login
+future members ls
+future policies ls
 ```
 
 `login` 打开受 Access 保护的浏览器登录页，通过本机回调保存 token。普通数据命令输出 JSON，默认返回摘要，`--full` 返回完整 API 数据。写入命令接受 `--data`、`--data-file` 或标准输入。
@@ -48,7 +50,7 @@ CLI 默认登录域名为 `surety.hexly.ai`，数据 API 为 `surety-api.hexly.a
 
 ```bash
 git clone https://github.com/nocoo/surety.git
-cd surety
+cd future
 bun install --frozen-lockfile
 bun run build
 ```
@@ -77,7 +79,7 @@ bun run test:e2e:browser
 
 Vitest covers unit tests. The in-process Hono suite is route-unit evidence only. HTTP/browser runners allocate fresh native D1/R2, identities and dynamic ports; browser runs require Playwright Chromium. `bun run test:environments` verifies switching and saves disposable rich-catalog captures.
 
-保持这两个端口空闲。HTTP / 浏览器测试在 `.surety-local/runs/<uuid>` 中创建隔离的本地 D1/R2 状态，只写入合成测试数据，无需生产凭据。不要将这些目录用于日常数据。
+保持这两个端口空闲。HTTP / 浏览器测试在 `.future-local/runs/<uuid>` 中创建隔离的本地 D1/R2 状态，只写入合成测试数据，无需生产凭据。不要将这些目录用于日常数据。
 
 ## 技术栈
 

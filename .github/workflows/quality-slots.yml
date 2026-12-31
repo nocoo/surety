@@ -251,7 +251,7 @@ jobs:
           path: apps/worker/static
       - run: bun run test:e2e:browser
         env:
-          SURETY_SKIP_BUILD: "true"
+          FUTURE_SKIP_BUILD: "true"
       - name: Record tested SHA
         id: record-sha
         if: always()

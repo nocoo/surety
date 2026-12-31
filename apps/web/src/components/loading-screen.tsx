@@ -9,7 +9,7 @@ export default function LoadingScreen() {
 				<div className="flex h-72 w-72 items-center justify-center rounded-full bg-basalt-secondary ring-1 ring-basalt-border overflow-hidden p-6">
 					<img
 						src="/logo-256.png"
-						alt="Surety"
+						alt="Future"
 						width={112}
 						height={112}
 						className="h-28 w-28 object-contain"

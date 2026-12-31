@@ -12,9 +12,9 @@ import { AlertCircle, Bell, Save, Shield } from "@nocoo/basalt/icons";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useBlocker } from "react-router";
 
-import { apiFetch as fetch } from "@/hooks/local-environment";
+import { apiFetch as fetch, isDesktopEnvironment } from "@/hooks/local-environment";
 
-import { BackySettings, DatabaseSettings } from "./components";
+import { BackySettings, DatabaseSettings, DesktopBackupSettings } from "./components";
 
 interface SettingsData {
 	annualIncome: string;
@@ -107,13 +107,13 @@ export default function SettingsPage() {
 		};
 		window.addEventListener("beforeunload", onBeforeUnload);
 		const discard = (event: Event) => event.preventDefault();
-		window.addEventListener("surety:discard-drafts", discard);
+		window.addEventListener("future:discard-drafts", discard);
 		const acceptDiscard = () => window.removeEventListener("beforeunload", onBeforeUnload);
-		window.addEventListener("surety:accepted-discard", acceptDiscard);
+		window.addEventListener("future:accepted-discard", acceptDiscard);
 		return () => {
 			window.removeEventListener("beforeunload", onBeforeUnload);
-			window.removeEventListener("surety:discard-drafts", discard);
-			window.removeEventListener("surety:accepted-discard", acceptDiscard);
+			window.removeEventListener("future:discard-drafts", discard);
+			window.removeEventListener("future:accepted-discard", acceptDiscard);
 		};
 	}, [dirty]);
 
@@ -291,11 +291,14 @@ export default function SettingsPage() {
 					</div>
 				</div>
 
+				{/* Desktop-only local data and full backup */}
+				{isDesktopEnvironment() && <DesktopBackupSettings />}
+
 				{/* Database Settings (backup/restore) */}
 				<DatabaseSettings />
 
 				{/* Backy Remote Backup */}
-				<BackySettings />
+				{!isDesktopEnvironment() && <BackySettings />}
 			</div>
 
 			<div className="flex flex-col items-end gap-2">

@@ -7,7 +7,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 
-import { deriveDisplayStatus } from "@surety/db/types";
+import { deriveDisplayStatus } from "@future/db/types";
 
 import { buildTimeline } from "../components/policy-detail/timeline-column";
 import type { PolicyDetail } from "../lib/types/policy";

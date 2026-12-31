@@ -1,4 +1,4 @@
-import type { PolicyStatus } from "@surety/db/types";
+import type { PolicyStatus } from "@future/db/types";
 
 export type { PolicyStatus };
 

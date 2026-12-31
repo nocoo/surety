@@ -16,7 +16,7 @@ ignorePatterns = [
   "**/dist/**",
   "**/coverage/**",
   "**/.cloudflare/**",
-  ".surety-local/**",
+  ".future-local/**",
   "**/build/**",
   "apps/worker/static/**",
   "apps/web/dist/**",
@@ -35,7 +35,7 @@ ignorePatterns = [
   "**/dist/**",
   "**/coverage/**",
   "**/.cloudflare/**",
-  ".surety-local/**",
+  ".future-local/**",
   "**/build/**",
   "apps/worker/static/**",
   "apps/web/dist/**",
@@ -96,6 +96,7 @@ pathIgnorePatterns = [
   "**/l2-http/**",
   "**/*.http.test.ts",
   "**/playwright/**",
+  "apps/desktop/__tests__/**",
 ]
 coverageSkipTestFiles = true
 coverageReporter = ["text", "lcov"]

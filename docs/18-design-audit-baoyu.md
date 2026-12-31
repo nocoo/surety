@@ -1,4 +1,4 @@
-# Surety 设计提升机会审计（baoyu-design）
+# Future 设计提升机会审计（baoyu-design）
 
 日期：2026-06-09
 范围：`apps/web/src/**`（前端 UI / IA / 设计系统）、`apps/worker/src/routes/**`（影响 UI 反馈层的接口契约）。
@@ -6,7 +6,7 @@
 
 ## 总体结论
 
-Surety 的设计基础是**克制、扎实、不做作的**。Vermilion + 3-tier 灰阶的 token 体系、"floating island"内容容器、24 色 chart palette、统一的 Sheet/Dialog 模式、`getCategoryConfig` 险种语义化色彩，都说明这不是一个被 AI 套模板拼出来的 dashboard。
+Future 的设计基础是**克制、扎实、不做作的**。Vermilion + 3-tier 灰阶的 token 体系、"floating island"内容容器、24 色 chart palette、统一的 Sheet/Dialog 模式、`getCategoryConfig` 险种语义化色彩，都说明这不是一个被 AI 套模板拼出来的 dashboard。
 
 但距离"专业、有温度、令人信任的家庭风险管理工具"还有一段路。问题集中在四条线：
 

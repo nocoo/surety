@@ -4,14 +4,25 @@ export interface LocalEnvironment {
 	mode: LocalMode;
 	locked: boolean;
 	visible: boolean;
+	/** True when served by the desktop runtime (Tauri sidecar); absent in browser-hosted modes. */
+	desktop?: boolean;
 }
-const preferenceKey = "surety:environment-mode";
-const sessionKey = "surety:environment-instance";
+interface LocalCapabilityResponse {
+	local?: boolean;
+	locked?: boolean;
+	desktop?: boolean;
+}
+const preferenceKey = "future:environment-mode";
+const sessionKey = "future:environment-instance";
 export let localEnvironment: LocalEnvironment | null = null;
 const originalFetch = globalThis.fetch.bind(globalThis);
 function stored(storage: "localStorage" | "sessionStorage", key: string) {
 	try {
-		return window[storage].getItem(key);
+		const current = window[storage].getItem(key);
+		if (current !== null) return current;
+		// Read keys written by the pre-rename Surety app.
+		const legacy = key.startsWith("future:") ? `surety:${key.slice("future:".length)}` : null;
+		return legacy === null ? null : window[storage].getItem(legacy);
 	} catch {
 		return null;
 	}
@@ -20,9 +31,10 @@ export async function initializeEnvironment() {
 	const capability = await originalFetch("/__local/capability");
 	if (!capability.ok || !capability.headers.get("content-type")?.includes("application/json"))
 		return;
-	const config = await capability.json();
+	const config = (await capability.json()) as LocalCapabilityResponse;
 	if (config.local !== true) return;
-	const transfer = new URLSearchParams(window.location.search).get("__surety_instance");
+	const query = new URLSearchParams(window.location.search);
+	const transfer = query.get("__future_instance") ?? query.get("__surety_instance");
 	const body = config.locked
 		? {}
 		: {
@@ -35,7 +47,8 @@ export async function initializeEnvironment() {
 		body: JSON.stringify(body),
 	});
 	if (!res.ok) throw new Error(await res.text());
-	localEnvironment = await res.json();
+	const session = (await res.json()) as LocalEnvironment;
+	localEnvironment = config.desktop === true ? { ...session, desktop: true } : session;
 	if (transfer && !config.locked) window.history.replaceState(null, "", window.location.pathname);
 	if (localEnvironment && !localEnvironment.locked) {
 		try {
@@ -44,6 +57,9 @@ export async function initializeEnvironment() {
 			// Ignore unavailable sessionStorage.
 		}
 	}
+}
+export function isDesktopEnvironment(): boolean {
+	return localEnvironment?.desktop === true;
 }
 export function apiUrl(url: string) {
 	return localEnvironment && url.startsWith("/api/")
@@ -55,7 +71,7 @@ export function apiFetch(input: RequestInfo | URL, init?: RequestInit) {
 }
 export async function switchEnvironment(mode: LocalMode) {
 	if (!localEnvironment || localEnvironment.locked) return;
-	const guard = new Event("surety:discard-drafts", { cancelable: true });
+	const guard = new Event("future:discard-drafts", { cancelable: true });
 	window.dispatchEvent(guard);
 	const openDialog = document.querySelector('[role="dialog"]');
 	if (
@@ -76,6 +92,6 @@ export async function switchEnvironment(mode: LocalMode) {
 	} catch {
 		// Ignore unavailable Web Storage.
 	}
-	window.dispatchEvent(new Event("surety:accepted-discard"));
-	window.location.replace(`/?__surety_instance=${accepted.id}`);
+	window.dispatchEvent(new Event("future:accepted-discard"));
+	window.location.replace(`/?__future_instance=${accepted.id}`);
 }
