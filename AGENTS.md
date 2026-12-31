@@ -23,7 +23,7 @@ Docs: [README](README.md) · [Design](docs/01-design-overview.md) · [Dev](docs/
 - **DB & drivers**: Name columns explicitly in cross-DB imports (never trust `.dump`). Verify Drizzle contracts (D1 vs `bun-sqlite`; `sqlite-proxy` `get`=row).
 - **CLI auth quirks**: `logout` output does not prove token revocation; `FUTURE_CLI_DEV` switches only the config file (`config.dev.json`), not the API URL.
 - **Infra & build safety**: Add safety test guards before removing old infra; finish preview consumers before another lane rebuilds `apps/worker/static`.
-- **Releases & deploy**: `main` CI deploys Worker via `cf@1.0.0` (`D1`–`D5`, [pipeline.yml](.github/workflows/pipeline.yml), reusing `cf-output` at `apps/worker/.cloudflare/output`; dispatch `deploy=true`).
+- **Releases & deploy**: `main` CI deploys Worker via `cf@1.0.0` (`D1`–`D5`, [pipeline.yml](.github/workflows/pipeline.yml), reusing `cf-output` at `apps/worker/.cloudflare/output`; dispatch `deploy=true`). Deploy runs only in the canonical `nocoo/surety` repository; forks (e.g. the desktop release fork) run quality gates only.
 - **Manual ops**: `bun run release`, manual deploys, `@nocoo/future` publish need authorization; ensure schema is ready ([Ops](docs/21-agent-operations.md)).
 
 ## Quality Exceptions
