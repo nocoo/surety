@@ -62,7 +62,7 @@ Tauri `productName` 为 `Future`，安装包文件名因此为 `Future_<version>
 - 普通分支 / PR 构建（非 `desktop-v*` tag）：若仓库未配置 `TAURI_SIGNING_PRIVATE_KEY`，`Prepare updater signing key` 步骤会用 `tauri signer generate` 生成一次性临时密钥并写入 `RUNNER_TEMP`，仅用于让启用了 `createUpdaterArtifacts` 的 `tauri build` 成功产出；该模式**不会生成或上传 `latest.json`**，临时签名不会被发布。
 - Release tag 构建（`desktop-v*`）：必须具备仓库 secret `TAURI_SIGNING_PRIVATE_KEY`（私钥文件内容；若密钥设置了密码还需 `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`），缺失时工作流明确失败。构建后用正式私钥产生的 `.sig` 生成 `latest.json`，随安装包发布到 GitHub Release。
 - tag 构建 / 发布还需要 `contents: write` 权限（release job 已声明）与仓库 Actions 启用；`GH_TOKEN` 使用内置 `github.token`。若单个 tag 触发重复构建，`gh release upload --clobber` 覆盖同名资产。
-- **非 tag 分支构建已在 GitHub runner 实际跑通**（2026-12-28，run `52241277166`，分支 `feat/desktop-integration`，commit `abe9a68`）：Prepare updater signing key（一次性临时 key）、构建、NSIS 打包、runtime E2E、静默安装冒烟、artifact 上传全部成功。**tag 正式签名/Release 发布路径尚未实跑**（需要在仓库配置正式 secret 后推送 `desktop-v*` tag），本地验证情况见下方"验证状态"。
+- **非 tag 分支构建与 tag 正式签名/Release 发布均已在 GitHub runner 实跑通过**：非 tag 分支 run `52241277166`（2026-12-28，`feat/desktop-integration`，commit `abe9a68`）完成一次性临时 key、构建、NSIS 打包、runtime E2E、静默安装冒烟与 artifact 上传；tag 发布已覆盖 `desktop-v2.3.19`–`desktop-v2.3.21`（Surety）与 `desktop-v3.0.0`（Future，run `52878187565`，使用仓库正式 `TAURI_SIGNING_PRIVATE_KEY`，产出 `Future_3.0.0_x64-setup.exe`、`.sha256`、`latest.json` 并发布为 Latest Release）。
 
 ## 编译后运行时 E2E
 
@@ -152,6 +152,5 @@ CI 在每次桌面工作流构建后自动执行该脚本；本地可按上述�
 
 尚未执行：
 
-- GitHub Actions tag 正式签名/Release 发布流程（非 tag 分支构建已实际成功；tag 的 `latest.json` 上传/Release job/正式签名尚未实跑）。
-- 真实 updater 的 `createUpdaterArtifacts` 产物命名/签名文件、tag 发布 `latest.json` 流程、应用检查更新并下载安装新版本的完整链路。
-- 签名后的安装包验证（Authenticode 证书尚未配置）。
+- 应用内真实 updater 检查更新并下载安装新版本的完整链路（仅验证过"已是最新版本/检查失败"分支）。
+- 签名后的安装包验证（Authenticode 证书尚未配置）；当前 `.sig` 为 Tauri updater 签名，不是 Windows Authenticode 签名，SmartScreen 仍可能提示未知发布者。
