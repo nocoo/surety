@@ -239,12 +239,12 @@ async function main(): Promise<void> {
 			);
 		});
 		assert(runtime, "runtime not started");
-
+		const initial = runtime;
 		let sessionId = "";
 		await step("demo seed visible through API", async () => {
-			const start = await fetch(`${runtime!.url}/__local/start`, {
+			const start = await fetch(`${initial.url}/__local/start`, {
 				method: "POST",
-				headers: { origin: runtime!.url, "content-type": "application/json" },
+				headers: { origin: initial.url, "content-type": "application/json" },
 				body: "{}",
 			});
 			assert(start.status === 200, `start status ${start.status}`);
@@ -254,7 +254,7 @@ async function main(): Promise<void> {
 				"session mismatch",
 			);
 			sessionId = session.id;
-			const members = await fetch(`${runtime!.url}/__instance/${sessionId}/api/members`).then(
+			const members = await fetch(`${initial.url}/__instance/${sessionId}/api/members`).then(
 				(res) => res.json() as Promise<unknown[]>,
 			);
 			assert(members.length === 4, `expected 4 demo members, got ${members.length}`);
@@ -263,7 +263,7 @@ async function main(): Promise<void> {
 		let backupsDir = "";
 		let backupDataDir = "";
 		await step("/__local/info and daily automatic snapshot", async () => {
-			const res = await fetch(`${runtime!.url}/__local/info`);
+			const res = await fetch(`${initial.url}/__local/info`);
 			assert(res.status === 200, `info status ${res.status}`);
 			const info = (await res.json()) as {
 				desktop?: boolean;
@@ -291,8 +291,8 @@ async function main(): Promise<void> {
 		let backupBytes: Uint8Array<ArrayBuffer> = new Uint8Array();
 		let backupFilename = "";
 		await step("/__local/backup returns a complete zip", async () => {
-			const res = await fetch(`${runtime!.url}/__local/backup`, {
-				headers: { origin: runtime!.url, referer: `${runtime!.url}/settings` },
+			const res = await fetch(`${initial.url}/__local/backup`, {
+				headers: { origin: initial.url, referer: `${initial.url}/settings` },
 			});
 			assert(res.status === 200, `backup status ${res.status}`);
 			assert(
@@ -315,12 +315,13 @@ async function main(): Promise<void> {
 			const files = await new Bun.Archive(buffer).files();
 			assert(files.has("manifest.json"), "manifest.json missing");
 			assert(files.has("future.sqlite"), "future.sqlite missing");
-			const manifest = JSON.parse(await files.get("manifest.json")!.text()) as Record<
-				string,
-				unknown
-			>;
+			const manifestEntry = files.get("manifest.json");
+			assert(manifestEntry, "manifest.json missing");
+			const manifest = JSON.parse(await manifestEntry.text()) as Record<string, unknown>;
 			assert(manifest.app === "future" && manifest.formatVersion === 1, "manifest mismatch");
-			const sqlite = new Uint8Array(await files.get("future.sqlite")!.arrayBuffer());
+			const sqliteEntry = files.get("future.sqlite");
+			assert(sqliteEntry, "future.sqlite missing");
+			const sqlite = new Uint8Array(await sqliteEntry.arrayBuffer());
 			assert(sqlite.byteLength > 0, "sqlite snapshot empty");
 			assert(
 				new TextDecoder().decode(sqlite.subarray(0, 15)) === "SQLite format 3",
@@ -330,16 +331,18 @@ async function main(): Promise<void> {
 			for (const suffix of [".png", ".pdf"] as const) {
 				const key = keys.find((name) => name.startsWith("attachments/") && name.endsWith(suffix));
 				assert(key, `backup has no ${suffix} attachment`);
-				const entry = await files.get(key)!.arrayBuffer();
-				assert(entry.byteLength > 0, `backup attachment empty: ${key}`);
+				const entry = files.get(key);
+				assert(entry, `backup attachment missing: ${key}`);
+				const entryBytes = await entry.arrayBuffer();
+				assert(entryBytes.byteLength > 0, `backup attachment empty: ${key}`);
 			}
 			backupBytes = buffer;
 		});
 
 		await step("mutation before restore", async () => {
-			const created = await fetch(`${runtime!.url}/__instance/${sessionId}/api/members`, {
+			const created = await fetch(`${initial.url}/__instance/${sessionId}/api/members`, {
 				method: "POST",
-				headers: { origin: runtime!.url, "content-type": "application/json" },
+				headers: { origin: initial.url, "content-type": "application/json" },
 				body: JSON.stringify({
 					name: "E2E Extra",
 					relation: "Child",
@@ -349,36 +352,36 @@ async function main(): Promise<void> {
 				}),
 			});
 			assert(created.status === 201, `create member status ${created.status}`);
-			const members = await fetch(`${runtime!.url}/__instance/${sessionId}/api/members`).then(
+			const members = await fetch(`${initial.url}/__instance/${sessionId}/api/members`).then(
 				(res) => res.json() as Promise<unknown[]>,
 			);
 			assert(members.length === 5, `expected 5 members after mutation, got ${members.length}`);
 		});
 
 		await step("invalid restore is rejected without exiting", async () => {
-			const rejected = await fetch(`${runtime!.url}/__local/restore`, {
+			const rejected = await fetch(`${initial.url}/__local/restore`, {
 				method: "POST",
-				headers: { origin: runtime!.url, "content-type": "application/zip" },
+				headers: { origin: initial.url, "content-type": "application/zip" },
 				body: new Uint8Array([1, 2, 3, 4]),
 			});
 			assert(rejected.status === 400, `invalid restore status ${rejected.status}`);
-			assert(runtime!.proc.exitCode === null, "runtime exited after rejected restore");
+			assert(initial.proc.exitCode === null, "runtime exited after rejected restore");
 		});
 
 		await step("cross-origin restore is rejected", async () => {
-			const rejected = await fetch(`${runtime!.url}/__local/restore`, {
+			const rejected = await fetch(`${initial.url}/__local/restore`, {
 				method: "POST",
 				headers: { origin: "http://evil.example", "content-type": "application/zip" },
 				body: backupBytes,
 			});
 			assert(rejected.status === 403, `cross-origin restore status ${rejected.status}`);
-			assert(runtime!.proc.exitCode === null, "runtime exited after cross-origin restore");
+			assert(initial.proc.exitCode === null, "runtime exited after cross-origin restore");
 		});
 
 		await step("valid restore returns 42 and exits with code 42", async () => {
-			const response = await fetch(`${runtime!.url}/__local/restore`, {
+			const response = await fetch(`${initial.url}/__local/restore`, {
 				method: "POST",
-				headers: { origin: runtime!.url, "content-type": "application/zip" },
+				headers: { origin: initial.url, "content-type": "application/zip" },
 				body: backupBytes,
 			});
 			assert(response.status === 200, `restore status ${response.status}`);
@@ -391,8 +394,8 @@ async function main(): Promise<void> {
 				body.ok === true && body.restartRequired === true && body.exitCode === 42,
 				"restore response mismatch",
 			);
-			const code = await waitExit(runtime!, 15_000);
-			assert(code === 42, `expected runtime exit code 42, got ${code}\n${runtime!.stderr()}`);
+			const code = await waitExit(initial, 15_000);
+			assert(code === 42, `expected runtime exit code 42, got ${code}\n${initial.stderr()}`);
 			runtime = undefined;
 		});
 
@@ -440,10 +443,12 @@ async function main(): Promise<void> {
 		});
 
 		await step("graceful stdin shutdown exits 0", async () => {
-			runtime!.stdin.write("shutdown\n");
-			await runtime!.stdin.flush();
-			const code = await waitExit(runtime!, 10_000);
-			assert(code === 0, `expected graceful exit code 0, got ${code}\n${runtime!.stderr()}`);
+			const running = runtime;
+			assert(running, "runtime not started");
+			running.stdin.write("shutdown\n");
+			await running.stdin.flush();
+			const code = await waitExit(running, 10_000);
+			assert(code === 0, `expected graceful exit code 0, got ${code}\n${running.stderr()}`);
 			runtime = undefined;
 		});
 

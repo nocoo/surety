@@ -120,6 +120,7 @@ async function verifySqlite(path: string): Promise<void> {
 		if (error instanceof Error && /完整性|缺少数据表/.test(error.message)) throw error;
 		throw new Error(
 			`备份数据库无法读取: ${error instanceof Error ? error.message : String(error)}`,
+			{ cause: error },
 		);
 	} finally {
 		db?.close();
@@ -143,6 +144,7 @@ export async function stageRestore(dataDir: string, zipPath: string): Promise<St
 		} catch (error) {
 			throw new Error(
 				`无法读取备份压缩包: ${error instanceof Error ? error.message : String(error)}`,
+				{ cause: error },
 			);
 		}
 		if (files.size > MAX_RESTORE_ENTRIES) throw new Error("备份条目数量超过限制");
@@ -293,6 +295,7 @@ export async function applyPendingRestore(
 		await rm(preDir, { recursive: true, force: true }).catch(() => {});
 		throw new Error(
 			`应用备份失败，已尝试恢复原数据: ${error instanceof Error ? error.message : String(error)}`,
+			{ cause: error },
 		);
 	}
 }
