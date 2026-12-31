@@ -49,7 +49,7 @@
 		"@types/node": "26.6.12",
 		"@types/react": "19.3.4",
 		"@types/react-dom": "19.3.0",
-		"cf": "1.1.0",
+		"cf": "1.4.0",
 		"drizzle-kit": "^0.31.11",
 		"tailwindcss": "4.3.5"
 	},
