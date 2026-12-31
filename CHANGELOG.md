@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## v2.3.19
+
+### Changed
+
+- Harden `/api/live` per `system1-live` (B2): mount `/api/live` before `dbMiddleware`/`accessAuth`/`apiKeyAuth`/`originGuard`, enforce explicit `!DB`/`!ATTACHMENTS` binding checks and `SELECT 1 AS ok` within a shared 2,000 ms `withDeadline` timeout, return HTTP `503` `status: "down"` with `checks: { db, attachments }` and `console.error` (removing raw `err.message` leaks), and set `Content-Type: application/json; charset=utf-8`, `Cache-Control: no-store`, `X-Robots-Tag: noindex`, `X-Content-Type-Options: nosniff`.
+- Upgrade `@nocoo/basalt` to `^3.10.0` and migrate bare HTML controls and spacing to Basalt primitives.
+
 ## v2.3.18
 
 ### Changed

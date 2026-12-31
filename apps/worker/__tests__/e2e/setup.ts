@@ -82,7 +82,7 @@ export function buildTestApp(): TestEnv {
 
   const fakeD1 = {
     prepare: (_sql: string) => ({
-      first: async () => ({ probe: 1 }),
+      first: async () => ({ ok: 1 }),
     }),
   };
 
