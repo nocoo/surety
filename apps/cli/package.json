@@ -1,6 +1,6 @@
 {
 	"name": "@nocoo/future",
-	"version": "2.3.18",
+	"version": "3.0.0",
 	"description": "Future CLI — AI-facing command line interface for managing household insurance policies",
 	"type": "module",
 	"bin": {
