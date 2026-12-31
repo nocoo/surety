@@ -133,8 +133,8 @@ CI 在每次桌面工作流构建后自动执行该脚本；本地可按上述�
 
 以下能力**尚未实现或配置**：
 
-- **Authenticode 代码签名 / 时间戳**：安装包与 `future-desktop.exe` 当前未签名，Windows SmartScreen 可能提示"未知发布者"。Tauri 2 支持在 `bundle.windows` 配置证书指纹/时间戳 URL，或在打包后使用 `signtool` 等工具签名；需购买/申请代码签名证书并把证书与密码放入 GitHub Actions secrets（例如 `WINDOWS_CERTIFICATE`、`WINDOWS_CERTIFICATE_PASSWORD`），再在打包后签名并重新生成校验文件。当前 workflow 不含此步骤。
-- **Authenticode 签名未验证**：没有可信证书，不能声称 SmartScreen 告警已解决；首次实际配置证书后应按 Authenticode 验证（`Get-AuthenticodeSignature`）并对签名后的安装包重新执行静默安装冒烟与 SHA256 生成。
+- **Authenticode 代码签名（已接入，未配置证书）**：workflow 支持通过仓库 secrets `WINDOWS_CERTIFICATE`（PFX 文件内容的 Base64）与 `WINDOWS_CERTIFICATE_PASSWORD` 启用签名：`Prepare Authenticode signing (optional)` 把证书写到 `RUNNER_TEMP`，生成只含 `bundle.windows.signCommand` 的临时 `--config` 传给 `bun run build:desktop`，由 `scripts/sign-windows.ps1` 调用 `signtool`（SHA-256 + DigiCert 时间戳）在打包阶段签名 `future-desktop.exe` 与 NSIS 安装包（因此 updater `.sig` 与 `.sha256` 覆盖的是已签名产物）；`Verify Authenticode signatures` 步骤要求 `Get-AuthenticodeSignature` 为 `Valid`。**当前仓库未配置该证书**，已发布的 3.0.0 安装包仍是未签名的，SmartScreen 可能提示"未知发布者"。要到这一步需要购买/申请可公开信任的 OV/EV 代码签名证书（自签名证书不能消除 SmartScreen，仅可在本地验证机制）。
+- **Authenticode 签名机制本地验证（自签名证书）**：`scripts/sign-windows.ps1` 已用临时自签名证书对 3.0.0 安装包与 `future-desktop.exe` 副本成功签名（`SignatureType=Authenticode`；因根不受信任 `Status=UnknownError`，符合预期），临时证书已从证书存储删除。配置真实证书后仍需在 CI 跑一次 tag 构建并核对 `Status=Valid`。
 - **证书/密钥轮换与公证**：macOS 未构建；macOS 需要 Developer ID 签名与公证，Linux 需要额外 WebKitGTK 依赖与打包目标。
 - **卸载数据策略**：NSIS 卸载器支持 `/DELETEAPPDATA` 删除 `%LOCALAPPDATA%\ai.hexly.future` 与 `%APPDATA%\ai.hexly.future`；默认不勾选，交互卸载时由用户选择。当前冒烟脚本不验证该分支。
 - **CI 环境差异**：本地验证所在环境已有 WebView2、Rust 缓存与网络；GitHub runner 首次构建需下载 Cargo crates、NSIS 及 WebView2 相关工具，耗时可能明显更长（workflow 给了 45 分钟上限）。
@@ -149,8 +149,12 @@ CI 在每次桌面工作流构建后自动执行该脚本；本地可按上述�
 - `bun scripts/generate-update-manifest.ts`：本地用临时安装包文件名/签名文件验证生成 `latest.json`；版本不一致、占位签名等失败样例返回非 0。
 - YAML 解析 `.github/workflows/desktop-release.yml` 与 PowerShell AST 解析 `scripts/desktop-install-smoke.ps1`。
 - `scripts/desktop-install-smoke.ps1` 在安装包与临时目录条件下执行静默安装 → 校验文件 → 卸载；CI 中自动运行。
+- `scripts/sign-windows.ps1` + 自签名证书：对安装包与 `future-desktop.exe` 副本执行 `signtool` 签名并校验 `SignatureType=Authenticode`（根不受信任时 `Status=UnknownError` 属预期）。
+
+已在本地实际验证：
+
+- 应用内 updater 完整链路（2026-12-31）：安装 `Surety 2.3.21`（desktop-v2.3.21 Release）→ 托盘"检查更新…" → 从 GitHub Release `latest.json` 发现 `v3.0.0` → 确认后下载并安装 `Future_3.0.0_x64-setup.exe` → 自动启动 `future-desktop.exe`（`ProductVersion 3.0.0`，日志 `[future-runtime] Ready ... (version 3.0.0)`）。旧 `Surety 2.3.21` 与当前版本使用同一 updater 公钥与更新端点。
 
 尚未执行：
 
-- 应用内真实 updater 检查更新并下载安装新版本的完整链路（仅验证过"已是最新版本/检查失败"分支）。
-- 签名后的安装包验证（Authenticode 证书尚未配置）；当前 `.sig` 为 Tauri updater 签名，不是 Windows Authenticode 签名，SmartScreen 仍可能提示未知发布者。
+- 配置受信任的 Authenticode 证书后，在 CI 重新构建/发布并验证签名安装包（`Get-AuthenticodeSignature` 为 `Valid`），再复跑静默安装冒烟与 SHA-256 核对。

@@ -118,8 +118,59 @@ jobs:
           $password >> $env:GITHUB_ENV
           $passwordDelimiter >> $env:GITHUB_ENV
 
+      - name: Prepare Authenticode signing (optional)
+        id: authenticode
+        shell: pwsh
+        env:
+          CODESIGN_PFX_BASE64: ${{ secrets.WINDOWS_CERTIFICATE }}
+          CODESIGN_PFX_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
+        run: |
+          $configPath = Join-Path $env:RUNNER_TEMP "future-codesign.conf.json"
+          if ([string]::IsNullOrWhiteSpace($env:CODESIGN_PFX_BASE64)) {
+            "configured=false" >> $env:GITHUB_OUTPUT
+            Write-Host "WINDOWS_CERTIFICATE secret not set; skipping Authenticode signing (installer stays unsigned)."
+            exit 0
+          }
+          $pfxPath = Join-Path $env:RUNNER_TEMP "future-codesign.pfx"
+          [IO.File]::WriteAllBytes($pfxPath, [Convert]::FromBase64String(($env:CODESIGN_PFX_BASE64 -replace '\s+', '')))
+          $signScript = (Resolve-Path -LiteralPath "scripts/sign-windows.ps1").Path
+          $signCommand = "powershell -NoProfile -ExecutionPolicy Bypass -File `"$signScript`" %1"
+          @{ bundle = @{ windows = @{ signCommand = $signCommand } } } |
+            ConvertTo-Json -Depth 6 |
+            Set-Content -LiteralPath $configPath -Encoding utf8
+          "FUTURE_CODESIGN_PFX=$pfxPath" >> $env:GITHUB_ENV
+          $delimiter = "CODESIGN_PASSWORD_EOF_" + [Guid]::NewGuid().ToString("N")
+          "FUTURE_CODESIGN_PFX_PASSWORD<<$delimiter" >> $env:GITHUB_ENV
+          ([string]$env:CODESIGN_PFX_PASSWORD) >> $env:GITHUB_ENV
+          $delimiter >> $env:GITHUB_ENV
+          "configured=true" >> $env:GITHUB_OUTPUT
+          "config=$configPath" >> $env:GITHUB_OUTPUT
+          Write-Host "Authenticode signing enabled with WINDOWS_CERTIFICATE."
+
       - name: Build desktop runtime and NSIS installer
-        run: bun run build:desktop
+        shell: pwsh
+        run: |
+          if ("${{ steps.authenticode.outputs.configured }}" -eq "true") {
+            bun run build:desktop -- --config "${{ steps.authenticode.outputs.config }}"
+          } else {
+            bun run build:desktop
+          }
+
+      - name: Verify Authenticode signatures
+        if: steps.authenticode.outputs.configured == 'true'
+        shell: pwsh
+        run: |
+          $version = (Get-Content -Raw package.json | ConvertFrom-Json).version
+          $targets = @(
+            "apps/desktop/src-tauri/target/release/future-desktop.exe",
+            "apps/desktop/src-tauri/target/release/bundle/nsis/Future_${version}_x64-setup.exe"
+          )
+          foreach ($target in $targets) {
+            if (-not (Test-Path -LiteralPath $target -PathType Leaf)) { throw "Signed file missing: $target" }
+            $signature = Get-AuthenticodeSignature -LiteralPath $target
+            if ($signature.Status -ne "Valid") { throw "Authenticode signature is not trusted for ${target}: $($signature.Status) $($signature.StatusMessage)" }
+            Write-Host "Verified Authenticode: $target ($($signature.SignerCertificate.Subject))"
+          }
 
       - name: Desktop runtime backup/restore E2E (compiled sidecar)
         run: bun scripts/desktop-runtime-e2e.ts
