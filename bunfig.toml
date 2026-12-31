@@ -96,6 +96,7 @@ pathIgnorePatterns = [
   "**/l2-http/**",
   "**/*.http.test.ts",
   "**/playwright/**",
+  "apps/desktop/__tests__/**",
 ]
 coverageSkipTestFiles = true
 coverageReporter = ["text", "lcov"]

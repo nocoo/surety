@@ -79,7 +79,7 @@ jobs:
           }
 
       - name: Test desktop runtime
-        run: bun test apps/desktop/__tests__
+        run: bun test apps/desktop/__tests__ --path-ignore-patterns __none__
 
       - name: Prepare updater signing key
         id: updater_signing

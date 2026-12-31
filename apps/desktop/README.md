@@ -76,7 +76,7 @@ bun run --cwd apps/desktop start -- --data-dir ./.future-desktop-dev --port 7012
 ## 测试
 
 ```bash
-bun test apps/desktop/__tests__
+bun test apps/desktop/__tests__ --path-ignore-patterns __none__
 ```
 
 覆盖 SPA 静态/回退、锁定会话、Demo 数据读写、同源校验、作者 profile fixture 边界、multipart 附件上传下载、重启后数据与附件持久化及不重复灌入、完整备份恢复与退出码 42 流程。
