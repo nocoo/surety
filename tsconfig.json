@@ -4,6 +4,8 @@
 		"lib": ["dom", "dom.iterable", "esnext"],
 		"allowJs": true,
 		"jsx": "react-jsx",
+		"types": ["bun", "node", "workers-types"],
+		"typeRoots": ["./node_modules/@types", "./apps/worker/node_modules/@cloudflare"],
 		"paths": {
 			"@future/db": ["./packages/db/src/index.ts"],
 			"@future/db/*": ["./packages/db/src/*"],
@@ -11,6 +13,12 @@
 			"@future/api/*": ["./packages/api/src/*"]
 		}
 	},
-	"include": ["apps/**/*.ts", "apps/**/*.tsx", "packages/**/*.ts", "scripts/**/*.ts"],
+	"include": [
+		"apps/**/*.ts",
+		"apps/**/*.tsx",
+		"packages/**/*.ts",
+		"scripts/**/*.ts",
+		"types/**/*.d.ts"
+	],
 	"exclude": ["node_modules", "**/node_modules", "apps/worker", "apps/web"]
 }
