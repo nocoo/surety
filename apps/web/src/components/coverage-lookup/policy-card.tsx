@@ -1,9 +1,9 @@
-import { Badge, Button } from "@nocoo/basalt";
-import { LinkButton } from "@nocoo/basalt/components/button";
-import { ChevronDown, ChevronRight, ExternalLink, FileText, Phone } from "@nocoo/basalt/icons";
 import type { PolicyCoverageCard } from "@future/api/coverage-lookup";
 import { getCategoryConfig } from "@future/api/lib/category-config";
 import { formatCurrency } from "@future/api/lib/format";
+import { Badge, Button } from "@nocoo/basalt";
+import { LinkButton } from "@nocoo/basalt/components/button";
+import { ChevronDown, ChevronRight, ExternalLink, FileText, Phone } from "@nocoo/basalt/icons";
 import { useState } from "react";
 
 import { BADGE_PROPS_MAP } from "@/lib/constants/policy";

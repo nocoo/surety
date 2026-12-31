@@ -1,7 +1,7 @@
-import { Button } from "@nocoo/basalt";
-import { Download, Eye, FileText, ImageIcon, Trash2 } from "@nocoo/basalt/icons";
 import { formatBytes, isImageContentType } from "@future/api/lib/attachment-validation";
 import type { Attachment } from "@future/db/schema";
+import { Button } from "@nocoo/basalt";
+import { Download, Eye, FileText, ImageIcon, Trash2 } from "@nocoo/basalt/icons";
 
 import { apiUrl } from "@/hooks/local-environment";
 

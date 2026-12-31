@@ -1,6 +1,6 @@
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@nocoo/basalt";
 import { isImageContentType } from "@future/api/lib/attachment-validation";
 import type { Attachment } from "@future/db/schema";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@nocoo/basalt";
 
 import { apiUrl } from "@/hooks/local-environment";
 

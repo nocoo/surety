@@ -57,8 +57,7 @@
 		var detail = byId("detail");
 		if (status) status.textContent = "正在准备…";
 		if (detail) {
-			detail.textContent =
-				"正在初始化本地数据，可能需要几秒钟；所有数据只保存在这台电脑上。";
+			detail.textContent = "正在初始化本地数据，可能需要几秒钟；所有数据只保存在这台电脑上。";
 		}
 		try {
 			await window.__TAURI__.core.invoke("complete_setup", { seed: seed });
@@ -77,7 +76,10 @@
 
 	function wireChoice(id, seed) {
 		var button = byId(id);
-		if (button) button.addEventListener("click", function () { choose(seed); });
+		if (button)
+			button.addEventListener("click", function () {
+				choose(seed);
+			});
 	}
 
 	async function detectSetup() {

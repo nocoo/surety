@@ -70,7 +70,8 @@ async function command(args: string[], cwd: string, env: Record<string, string>)
 }
 
 export async function startNative(mode: "demo" | "e2e", store = STORE) {
-	if (store !== STORE && !store.startsWith(`${STORE}${sep}`)) throw new Error("Foreign storage root");
+	if (store !== STORE && !store.startsWith(`${STORE}${sep}`))
+		throw new Error("Foreign storage root");
 	const id = randomUUID();
 	const path = resolve(store, mode === "demo" ? "demo" : `runs/${id}`);
 	await mkdir(resolve(store, "runs"), { recursive: true });

@@ -1,13 +1,13 @@
-import { Button, Switch } from "@nocoo/basalt";
-import { PageHeader } from "@nocoo/basalt/components/page-header";
-import { SegmentControl } from "@nocoo/basalt/components/segment-control";
-import { Building2, Check, Copy, Phone, Users } from "@nocoo/basalt/icons";
 import {
 	type CategoryGroup,
 	type CoverageLookupData,
 	groupPoliciesByCategory,
 	type SelectionType,
 } from "@future/api/coverage-lookup";
+import { Button, Switch } from "@nocoo/basalt";
+import { PageHeader } from "@nocoo/basalt/components/page-header";
+import { SegmentControl } from "@nocoo/basalt/components/segment-control";
+import { Building2, Check, Copy, Phone, Users } from "@nocoo/basalt/icons";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 

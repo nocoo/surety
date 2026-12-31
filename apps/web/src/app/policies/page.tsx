@@ -1,3 +1,8 @@
+import { formatBytes, isImageContentType } from "@future/api/lib/attachment-validation";
+import { getCategoryConfig } from "@future/api/lib/category-config";
+import { formatCurrency } from "@future/api/lib/format";
+import { formatDaysFromToday, getDaysFromToday } from "@future/db/lib/date-utils";
+import type { Attachment } from "@future/db/schema";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -49,11 +54,6 @@ import {
 	Trash2,
 	Users,
 } from "@nocoo/basalt/icons";
-import { formatBytes, isImageContentType } from "@future/api/lib/attachment-validation";
-import { getCategoryConfig } from "@future/api/lib/category-config";
-import { formatCurrency } from "@future/api/lib/format";
-import { formatDaysFromToday, getDaysFromToday } from "@future/db/lib/date-utils";
-import type { Attachment } from "@future/db/schema";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 

@@ -1,3 +1,4 @@
+import { APP_VERSION } from "@future/api/lib/version";
 import {
 	Avatar,
 	AvatarFallback,
@@ -28,7 +29,6 @@ import {
 	UserRound,
 	Users,
 } from "@nocoo/basalt/icons";
-import { APP_VERSION } from "@future/api/lib/version";
 import { Link, useLocation } from "react-router";
 
 import { isDesktopEnvironment } from "@/hooks/local-environment";

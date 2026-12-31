@@ -1,3 +1,6 @@
+import { formatCurrencyFull } from "@future/api/lib/format";
+import { todayStr } from "@future/db/lib/date-utils";
+import { isObsoletedByTermination } from "@future/db/types";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -33,9 +36,6 @@ import {
 	Wand2,
 	X,
 } from "@nocoo/basalt/icons";
-import { formatCurrencyFull } from "@future/api/lib/format";
-import { todayStr } from "@future/db/lib/date-utils";
-import { isObsoletedByTermination } from "@future/db/types";
 import { useState } from "react";
 
 import { apiFetch as fetch } from "@/hooks/local-environment";
