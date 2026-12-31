@@ -1,10 +1,10 @@
 {
-	"name": "@nocoo/surety",
-	"version": "2.3.19",
-	"description": "Surety CLI — AI-facing command line interface for managing household insurance policies",
+	"name": "@nocoo/future",
+	"version": "3.0.0",
+	"description": "Future CLI — AI-facing command line interface for managing household insurance policies",
 	"type": "module",
 	"bin": {
-		"surety": "./src/index.ts"
+		"future": "./src/index.ts"
 	},
 	"files": [
 		"src",
@@ -22,7 +22,7 @@
 	},
 	"keywords": [
 		"cli",
-		"surety",
+		"future",
 		"insurance"
 	],
 	"author": "nocoo",

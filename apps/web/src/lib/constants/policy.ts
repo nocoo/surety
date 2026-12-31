@@ -1,4 +1,4 @@
-import type { PolicyStatus } from "@surety/db/types";
+import type { PolicyStatus } from "@future/db/types";
 
 export const statusConfig: Record<
 	PolicyStatus,
@@ -106,7 +106,7 @@ export function statusStripeClass(status: PolicyStatus): string {
  *
  * Display surfaces (badges, chips, table cells, group headers) should
  * route through `getCategoryConfig(category).label` from
- * `@surety/api/lib/category-config`, which is the single source of
+ * `@future/api/lib/category-config`, which is the single source of
  * truth pairing the label with its Badge variant. This map exists
  * only as a static enumeration of the supported categories — used by
  * the policy-sheet form's category Select to render the option list.

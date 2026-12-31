@@ -1,5 +1,5 @@
-import { createDbFromD1 } from "@surety/db";
-import { createAllRepos } from "@surety/db/repositories";
+import { createDbFromD1 } from "@future/db";
+import { createAllRepos } from "@future/db/repositories";
 import type { Context, Next } from "hono";
 
 import type { AppEnv } from "../lib/types";

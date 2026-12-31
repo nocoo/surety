@@ -16,8 +16,8 @@ function runCli(args: string[]) {
 		encoding: "utf-8",
 		env: {
 			...process.env,
-			HOME: "/tmp/surety-cli-skill-test-home",
-			SURETY_API_TOKEN: "",
+			HOME: "/tmp/future-cli-skill-test-home",
+			FUTURE_API_TOKEN: "",
 		},
 	});
 }
@@ -30,7 +30,7 @@ describe("buildAgentSkillDocument", () => {
 		expect(doc).toContain(SKILL_SECTION_MARKERS.medicalVisits);
 		expect(doc).toContain(SKILL_SECTION_MARKERS.output);
 		expect(doc).toContain(SKILL_SECTION_MARKERS.envToken);
-		expect(doc).toContain("surety login");
+		expect(doc).toContain("future login");
 		expect(doc).toContain("apps/cli/README.md");
 		expect(doc).toContain("docs/21-agent-operations.md");
 		expect(doc).toContain("--data");
@@ -42,7 +42,7 @@ describe("buildAgentSkillDocument", () => {
 	});
 });
 
-describe("surety --skill", () => {
+describe("future --skill", () => {
 	test("exits 0 and prints the agent guide without auth", () => {
 		const result = runCli(["--skill"]);
 		expect(result.status).toBe(0);
@@ -51,7 +51,7 @@ describe("surety --skill", () => {
 		expect(result.stdout).toContain(SKILL_SECTION_MARKERS.medicalVisits);
 	});
 
-	test("surety skill subcommand matches --skill output", () => {
+	test("future skill subcommand matches --skill output", () => {
 		const flag = runCli(["--skill"]);
 		const sub = runCli(["skill"]);
 		expect(sub.status).toBe(0);

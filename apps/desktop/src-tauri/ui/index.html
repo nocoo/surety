@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Future</title>
+		<link rel="stylesheet" href="loading.css" />
+		<script src="loading.js" defer></script>
+	</head>
+	<body>
+		<main class="shell">
+			<div class="mark" aria-hidden="true">
+				<svg viewBox="0 0 96 96" role="presentation">
+					<rect width="96" height="96" rx="28" fill="#dce9dc" />
+					<path
+						d="M48 18c8 6 16 8 24 8v20c0 16-9.5 26.5-24 32-14.5-5.5-24-16-24-32V26c8 0 16-2 24-8Z"
+						fill="#37634c"
+					/>
+					<path
+						d="m37.5 48.5 7.5 7.5 14-15"
+						fill="none"
+						stroke="#fff"
+						stroke-width="5"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+					/>
+				</svg>
+			</div>
+			<h1>Future</h1>
+			<p class="tagline">家庭保障与资产台账</p>
+			<div id="spinner" class="spinner" aria-hidden="true"></div>
+			<p id="status" class="status" role="status" aria-live="polite">正在启动 Future…</p>
+			<p id="detail" class="detail">
+				首次启动会初始化本地数据，可能需要几秒钟；所有数据只保存在这台电脑上。
+			</p>
+			<section id="setup" class="setup" aria-labelledby="setup-title" hidden>
+				<h2 id="setup-title">欢迎使用 Future</h2>
+				<p class="setup-lead">
+					所有数据只保存在这台电脑上。选择如何开始，之后都可以在设置中导出或恢复备份。
+				</p>
+				<div class="setup-choices">
+					<button id="setup-blank" class="choice" type="button">
+						<span class="choice-title">从空白开始</span>
+						<span class="choice-desc"
+							>创建空白的本地资料库，自己添加家庭成员、保单与就诊记录。</span
+						>
+					</button>
+					<button id="setup-demo" class="choice choice-demo" type="button">
+						<span class="choice-title">载入示例数据</span>
+						<span class="choice-desc">
+							载入 4 位合成家庭成员、10 份示例保单，可随时删除或重新安装。
+						</span>
+					</button>
+				</div>
+				<p id="setup-error" class="setup-error" role="alert" hidden></p>
+			</section>
+		</main>
+	</body>
+</html>

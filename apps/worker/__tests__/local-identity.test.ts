@@ -12,7 +12,7 @@ test("fixture identities use signature, audience, issuer and expiry verification
 	const env = {
 		ENVIRONMENT: "local",
 		LOCAL_ACCESS_JWKS: JSON.stringify({ keys: [jwk] }),
-		CF_ACCESS_TEAM_DOMAIN: "surety-fixture.invalid",
+		CF_ACCESS_TEAM_DOMAIN: "future-fixture.invalid",
 		CF_ACCESS_AUD: "run-a",
 	};
 	const app = new Hono<AppEnv>();
@@ -21,10 +21,10 @@ test("fixture identities use signature, audience, issuer and expiry verification
 		c.json({ email: c.get("accessEmail"), session: c.get("sessionAuthenticated") }),
 	);
 	for (const [audience, issuer, expiry, expected] of [
-		["run-a", "https://surety-fixture.invalid", "1h", 200],
-		["run-b", "https://surety-fixture.invalid", "1h", 403],
+		["run-a", "https://future-fixture.invalid", "1h", 200],
+		["run-b", "https://future-fixture.invalid", "1h", 403],
 		["run-a", "https://foreign.invalid", "1h", 403],
-		["run-a", "https://surety-fixture.invalid", "-1h", 403],
+		["run-a", "https://future-fixture.invalid", "-1h", 403],
 	] as const) {
 		const jwt = await new SignJWT({ email: "demo@example.invalid" })
 			.setProtectedHeader({ alg: "RS256" })

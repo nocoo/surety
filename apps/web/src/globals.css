@@ -3,7 +3,7 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Surety-specific avatar colors. Surfaces and semantic colors come from Basalt. */
+/* Future-specific avatar colors. Surfaces and semantic colors come from Basalt. */
 @theme inline {
 	--color-avatar-1: hsl(var(--avatar-1));
 	--color-avatar-2: hsl(var(--avatar-2));

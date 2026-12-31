@@ -1,0 +1,42 @@
+{
+	"$schema": "https://schema.tauri.app/config/2",
+	"productName": "Future",
+	"version": "3.0.0",
+	"identifier": "ai.hexly.future",
+	"build": {
+		"frontendDist": "./ui"
+	},
+	"app": {
+		"withGlobalTauri": true,
+		"windows": [],
+		"security": {
+			"csp": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' ipc: http://ipc.localhost; object-src 'none'; base-uri 'none'; frame-src 'none'"
+		}
+	},
+	"bundle": {
+		"active": true,
+		"targets": ["nsis"],
+		"createUpdaterArtifacts": true,
+		"icon": [
+			"icons/32x32.png",
+			"icons/128x128.png",
+			"icons/128x128@2x.png",
+			"icons/icon.icns",
+			"icons/icon.ico"
+		],
+		"externalBin": ["binaries/future-runtime"],
+		"resources": {
+			"../../worker/static/": "static/"
+		}
+	},
+	"plugins": {
+		"updater": {
+			"pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEQ1QzBBMTREMzA5NzNGMkQKUldRdFA1Y3dUYUhBMWI5MU9CQnNtWmEwZUhHNFh6Qm43NEtEMzdXc3VtYUk2WDFxa2d0Y3cxL1QK",
+			"endpoints": ["https://github.com/wuwuzhazha/surety/releases/latest/download/latest.json"],
+			"windows": {
+				"installMode": "passive"
+			},
+			"requireSignedVersion": true
+		}
+	}
+}

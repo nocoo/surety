@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate Surety UI, browser, touch, and social assets from role-specific masters."""
+"""Generate Future UI, browser, touch, and social assets from role-specific masters."""
 
 from pathlib import Path
 

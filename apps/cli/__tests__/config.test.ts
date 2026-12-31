@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 
 import type { ConfigManager } from "@nocoo/base-cli";
 
-import type { SuretyConfig } from "../src/config";
+import type { FutureConfig } from "../src/config";
 import {
 	DEFAULT_API_URL,
 	DEFAULT_LOGIN_URL,
@@ -12,12 +12,12 @@ import {
 	resolveToken,
 } from "../src/config";
 
-function stubConfig(data: SuretyConfig): ConfigManager<SuretyConfig> {
+function stubConfig(data: FutureConfig): ConfigManager<FutureConfig> {
 	return {
 		read: () => data,
-		get: (key: keyof SuretyConfig) => data[key as string],
+		get: (key: keyof FutureConfig) => data[key as string],
 		// rest is unused by the helpers under test
-	} as unknown as ConfigManager<SuretyConfig>;
+	} as unknown as ConfigManager<FutureConfig>;
 }
 
 function env(obj: Record<string, string>): NodeJS.ProcessEnv {
@@ -25,11 +25,11 @@ function env(obj: Record<string, string>): NodeJS.ProcessEnv {
 }
 
 describe("isDevMode", () => {
-	test("true when SURETY_CLI_DEV=1", () => {
-		expect(isDevMode(env({ SURETY_CLI_DEV: "1" }))).toBe(true);
+	test("true when FUTURE_CLI_DEV=1", () => {
+		expect(isDevMode(env({ FUTURE_CLI_DEV: "1" }))).toBe(true);
 	});
-	test("true when SURETY_CLI_DEV=true", () => {
-		expect(isDevMode(env({ SURETY_CLI_DEV: "true" }))).toBe(true);
+	test("true when FUTURE_CLI_DEV=true", () => {
+		expect(isDevMode(env({ FUTURE_CLI_DEV: "true" }))).toBe(true);
 	});
 	test("false by default", () => {
 		expect(isDevMode(env({}))).toBe(false);
@@ -37,9 +37,9 @@ describe("isDevMode", () => {
 });
 
 describe("resolveApiUrl", () => {
-	test("env SURETY_API_URL wins over config", () => {
+	test("env FUTURE_API_URL wins over config", () => {
 		const cfg = stubConfig({ apiUrl: "https://config.example" });
-		expect(resolveApiUrl(cfg, env({ SURETY_API_URL: "https://env.example" }))).toBe(
+		expect(resolveApiUrl(cfg, env({ FUTURE_API_URL: "https://env.example" }))).toBe(
 			"https://env.example",
 		);
 	});
@@ -54,9 +54,9 @@ describe("resolveApiUrl", () => {
 });
 
 describe("resolveLoginUrl", () => {
-	test("env SURETY_LOGIN_URL wins over config", () => {
+	test("env FUTURE_LOGIN_URL wins over config", () => {
 		const cfg = stubConfig({ loginUrl: "https://config-login.example" });
-		expect(resolveLoginUrl(cfg, env({ SURETY_LOGIN_URL: "https://env-login.example" }))).toBe(
+		expect(resolveLoginUrl(cfg, env({ FUTURE_LOGIN_URL: "https://env-login.example" }))).toBe(
 			"https://env-login.example",
 		);
 	});
@@ -72,9 +72,9 @@ describe("resolveLoginUrl", () => {
 });
 
 describe("resolveToken", () => {
-	test("env SURETY_API_TOKEN wins over config", () => {
+	test("env FUTURE_API_TOKEN wins over config", () => {
 		const cfg = stubConfig({ token: "from-config" });
-		expect(resolveToken(cfg, env({ SURETY_API_TOKEN: "from-env" }))).toBe("from-env");
+		expect(resolveToken(cfg, env({ FUTURE_API_TOKEN: "from-env" }))).toBe("from-env");
 	});
 	test("falls back to config", () => {
 		const cfg = stubConfig({ token: "from-config" });

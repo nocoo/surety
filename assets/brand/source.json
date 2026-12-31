@@ -1,5 +1,5 @@
 {
-	"study": "surety/2026-09-07-01",
+	"study": "future/2026-09-07-01",
 	"finishing": "01",
 	"model": "gpt-image-2",
 	"method": "generated-redesign",
@@ -11,7 +11,7 @@
 	},
 	"sourceRevisionBefore": "daa78704b19f9924d63f8d5324dc99bdade72bfd",
 	"previous": {
-		"original": "/logos/originals/surety.png",
+		"original": "/logos/originals/future.png",
 		"sourceUrl": "https://github.com/nocoo/surety/blob/aad7b0298935b71642e8d25abb125c0cb9cc0d22/logo.png",
 		"sha256": "13b22815f3d07d56ee294f005db9638809e0329fedce51887dd55cba75b01dc6",
 		"width": 2048,
@@ -39,8 +39,8 @@
 	"acceptance": {
 		"decisionSource": "owner-delegated batch acceptance",
 		"ownerReviewedExactBytes": false,
-		"scope": "Surety, Owl, Ellie, Giraffe, and Steed redesign batch"
+		"scope": "Future, Owl, Ellie, Giraffe, and Steed redesign batch"
 	},
-	"review": "https://hexly.ai/logos/surety",
-	"archive": "https://github.com/nocoo/hexly.ai/tree/main/artwork/logo-family/surety/2026-09-07-01"
+	"review": "https://hexly.ai/logos/future",
+	"archive": "https://github.com/nocoo/hexly.ai/tree/main/artwork/logo-family/future/2026-09-07-01"
 }

@@ -1,6 +1,6 @@
 import { describe, expect, spyOn, test } from "bun:test";
 
-import { APP_VERSION } from "@surety/api/lib/version";
+import { APP_VERSION } from "@future/api/lib/version";
 
 import type { Bindings } from "../src/lib/types";
 import { handleLive } from "../src/routes/live";

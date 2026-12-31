@@ -1,10 +1,20 @@
 import { writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 
-import type { NativeInstance } from "./native";
+import familyProtectionPdf from "./media/family-protection.pdf" with { type: "file" };
+import familyProtectionPng from "./media/family-protection.png" with { type: "file" };
 
 export const ANCHOR = "2026-09-28";
-export async function seedCatalog(instance: NativeInstance, persistent: boolean) {
+export const FIXTURE_VERSION = "2026-09-28.2";
+
+export interface SeedTarget {
+	path: string;
+	fixtureVersion: string;
+	request(pathname: string, init?: RequestInit): Promise<Response>;
+	seedSql(sql: string): Promise<void>;
+}
+
+export async function seedCatalog(instance: SeedTarget, persistent: boolean) {
 	const marker = resolve(instance.path, "catalog.json");
 	if (persistent && (await Bun.file(marker).exists())) return;
 	const existing = await instance.request("/api/members");
@@ -139,9 +149,12 @@ export async function seedCatalog(instance: NativeInstance, persistent: boolean)
 			terminationReason: "合成历史状态场景",
 		});
 	}
-	for (const name of ["family-protection.png", "family-protection.pdf"]) {
+	for (const [name, mediaPath] of [
+		["family-protection.png", familyProtectionPng],
+		["family-protection.pdf", familyProtectionPdf],
+	] as const) {
 		const form = new FormData();
-		form.append("file", Bun.file(resolve(import.meta.dirname, "media", name)), name);
+		form.append("file", Bun.file(mediaPath), name);
 		const upload = await instance.request(`/api/policies/${policies[0]?.id}/attachments`, {
 			method: "POST",
 			body: form,

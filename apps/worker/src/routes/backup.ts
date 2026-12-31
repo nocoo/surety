@@ -4,7 +4,7 @@ import {
 	buildBackupFilename,
 	restoreBackup,
 	validateBackup,
-} from "@surety/db/backup";
+} from "@future/db/backup";
 import { Hono } from "hono";
 
 import type { AppEnv } from "../lib/types";

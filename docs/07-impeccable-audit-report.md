@@ -1,4 +1,4 @@
-# Surety Impeccable Audit 报告
+# Future Impeccable Audit 报告
 
 日期：2026-03-07  
 范围：`src/app`、`src/components`、`src/lib` 中与前端界面、交互、主题、响应式和可访问性相关的实现。  
@@ -6,7 +6,7 @@
 
 ## 总体结论
 
-Surety 当前的界面整体克制、专业，主应用并不属于典型的“AI 套模板 Dashboard”。信息架构、术语和数据组织都明显贴合家庭保单管理场景，设计基础设施（主题 token、图表配置、基础 UI primitive）也已经建立。
+Future 当前的界面整体克制、专业，主应用并不属于典型的“AI 套模板 Dashboard”。信息架构、术语和数据组织都明显贴合家庭保单管理场景，设计基础设施（主题 token、图表配置、基础 UI primitive）也已经建立。
 
 但距离“impeccable”还有一段距离。主要短板不在视觉审美，而在以下几个方面：
 

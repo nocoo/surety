@@ -5,9 +5,12 @@ import useSWR from "swr";
 import { fetchAPI } from "@/api";
 import { EmptyState } from "@/components/empty-state";
 import { DashboardSkeleton } from "@/components/skeletons";
+import { isDesktopEnvironment } from "@/hooks/local-environment";
 import type { DashboardData } from "@/lib/dashboard-vm";
+import { shouldShowDesktopEmptyState } from "@/lib/desktop-empty";
 
 import { DashboardContent } from "./dashboard-content";
+import { DesktopEmptyDashboard } from "./desktop-empty-dashboard";
 
 export default function Dashboard() {
 	const { data, error, isLoading, mutate } = useSWR("/api/dashboard", fetchAPI<DashboardData>);
@@ -30,5 +33,8 @@ export default function Dashboard() {
 		);
 	}
 
+	if (shouldShowDesktopEmptyState(isDesktopEnvironment(), data.stats)) {
+		return <DesktopEmptyDashboard />;
+	}
 	return <DashboardContent data={data} />;
 }

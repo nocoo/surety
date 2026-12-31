@@ -1,17 +1,17 @@
+import {
+	type CategoryGroup,
+	type CoverageLookupData,
+	groupPoliciesByCategory,
+	type SelectionType,
+} from "@future/api/coverage-lookup";
 import { Button, Switch } from "@nocoo/basalt";
 import { PageHeader } from "@nocoo/basalt/components/page-header";
 import { SegmentControl } from "@nocoo/basalt/components/segment-control";
 import { Building2, Check, Copy, Phone, Users } from "@nocoo/basalt/icons";
-import {
-	type CategoryGroup,
-	type CoverageLookupData,
-	fetchCoverageLookupData,
-	groupPoliciesByCategory,
-	type SelectionType,
-} from "@surety/api/coverage-lookup";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 
+import { fetchAPI } from "@/api";
 import { AssetSelector, CategorySection, MemberSelector } from "@/components/coverage-lookup";
 import { CoverageLookupSkeleton } from "@/components/skeletons";
 
@@ -49,7 +49,9 @@ export default function CoverageLookupPage() {
 	const loadData = useCallback(async (type: SelectionType, id?: number) => {
 		try {
 			setLoading(true);
-			const result = await fetchCoverageLookupData(type, id);
+			const params = new URLSearchParams({ type });
+			if (id !== undefined) params.set("id", String(id));
+			const result = await fetchAPI<CoverageLookupData>(`/api/coverage-lookup?${params}`);
 			setData(result);
 			// Set initial selected ID if not specified
 			if (id === undefined) {

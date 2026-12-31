@@ -16,9 +16,9 @@ import { CLI_PACKAGE_VERSION } from "./version.js";
 
 const main = defineCommand({
 	meta: {
-		name: "surety",
+		name: "future",
 		version: CLI_PACKAGE_VERSION,
-		description: "Surety CLI — AI-facing interface for household policies",
+		description: "Future CLI — AI-facing interface for household policies",
 	},
 	args: {
 		skill: {

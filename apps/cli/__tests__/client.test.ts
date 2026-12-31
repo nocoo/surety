@@ -22,7 +22,7 @@ class ExitCalled extends Error {
 let stderrOut = "";
 
 beforeEach(() => {
-	fixture.home = realpathSync(mkdtempSync(join(tmpdir(), "surety-client-")));
+	fixture.home = realpathSync(mkdtempSync(join(tmpdir(), "future-client-")));
 	homedirSpy = spyOn(os, "homedir").mockImplementation(() => {
 		if (!fixture.home) throw new Error("Missing owned CLI test fixture");
 		return fixture.home;
@@ -51,27 +51,27 @@ afterEach(() => {
 describe("buildClient", () => {
 	test("returns ApiClient when token is present in env", () => {
 		const client = buildClient({
-			SURETY_API_TOKEN: "tok_test",
-			SURETY_API_URL: "https://example.test",
+			FUTURE_API_TOKEN: "tok_test",
+			FUTURE_API_URL: "https://example.test",
 		} as unknown as NodeJS.ProcessEnv);
 		expect(client).toBeDefined();
 	});
 
 	test("reads a synthetic token only from the owned config fixture", () => {
 		const directory = getConfigDir();
-		expect(directory).toBe(join(fixture.home, ".config", "surety"));
+		expect(directory).toBe(join(fixture.home, ".config", "future"));
 		mkdirSync(directory, { recursive: true });
 		writeFileSync(
 			join(directory, "config.dev.json"),
 			JSON.stringify({ token: "fixture-token", apiUrl: "https://example.test" }),
 		);
-		expect(buildClient({ SURETY_CLI_DEV: "1" } as NodeJS.ProcessEnv)).toBeDefined();
+		expect(buildClient({ FUTURE_CLI_DEV: "1" } as NodeJS.ProcessEnv)).toBeDefined();
 	});
 
 	test("exits with JSON error envelope when no token configured", () => {
 		expect(() =>
 			buildClient({
-				SURETY_CLI_DEV: "1",
+				FUTURE_CLI_DEV: "1",
 			} as unknown as NodeJS.ProcessEnv),
 		).toThrow(ExitCalled);
 		const parsed = JSON.parse(stderrOut) as {

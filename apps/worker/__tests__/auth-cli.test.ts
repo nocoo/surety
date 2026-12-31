@@ -8,7 +8,7 @@
 
 import { beforeEach, describe, expect, test, vi } from "bun:test";
 
-import type { AllRepos } from "@surety/db/repositories";
+import type { AllRepos } from "@future/db/repositories";
 import { Hono } from "hono";
 
 import type { AppEnv } from "../src/lib/types";
@@ -261,7 +261,7 @@ describe("GET /api/auth/cli", () => {
 	});
 
 	test("accepts request with Sec-Fetch-Site=same-origin (UI-initiated link)", async () => {
-		// A user clicking a link from the surety UI itself produces same-origin.
+		// A user clicking a link from the future UI itself produces same-origin.
 		const app = makeApp({
 			accessEmail: "alice@example.com",
 			accessAuthenticated: true,

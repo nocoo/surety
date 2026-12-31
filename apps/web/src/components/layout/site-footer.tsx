@@ -10,7 +10,7 @@ interface SiteFooterProps {
 }
 
 export function SiteFooter({
-	projectName = "surety",
+	projectName = "future",
 	projectUrl = "https://github.com/nocoo/surety",
 }: SiteFooterProps) {
 	return (

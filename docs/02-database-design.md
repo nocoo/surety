@@ -7,7 +7,7 @@
 ### 架构
 
 ```
-Production:  Hono Worker → @surety/db (D1 binding driver) → D1
+Production:  Hono Worker → @future/db (D1 binding driver) → D1
 Unit Test:   bun:sqlite :memory: (无网络)
 L2 E2E:      Hono test client + bun:sqlite :memory: (apps/worker/__tests__/e2e/)
 L3 UI E2E:   wrangler dev --env dev --local (本地 D1)

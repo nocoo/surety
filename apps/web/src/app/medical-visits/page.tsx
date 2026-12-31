@@ -317,7 +317,7 @@ export default function MedicalVisitsPage() {
 	const [selectedMemberId, setSelectedMemberId] = useState<string>("all");
 	const [temporalFilter, setTemporalFilter] = useState<TemporalFilter>("all");
 	const [viewMode, setViewMode] = usePersistedState<"table" | "timeline">(
-		"surety-medical-view",
+		"future-medical-view",
 		"table",
 	);
 	// Bust temporal memos at local midnight / tab wake so chips & sections

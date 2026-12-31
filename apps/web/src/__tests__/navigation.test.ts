@@ -15,6 +15,13 @@ describe("isItemActive", () => {
 	});
 });
 
+describe("desktop navigation", () => {
+	it("marks the developer CLI group as desktop-hidden", () => {
+		const dev = NAV_GROUPS.find((group) => group.label === "开发者");
+		expect(dev?.desktopHidden).toBe(true);
+	});
+});
+
 describe("shouldGroupBeOpenOnMount", () => {
 	it("opens the group containing the current route", () => {
 		const dev = NAV_GROUPS.find((g) => g.label === "开发者");

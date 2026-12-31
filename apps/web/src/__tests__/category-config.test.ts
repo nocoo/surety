@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 
-import { getCategoryConfig } from "@surety/api/lib/category-config";
+import { getCategoryConfig } from "@future/api/lib/category-config";
 
 import { categoryLabels } from "@/lib/constants/policy";
 

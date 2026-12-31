@@ -1,3 +1,4 @@
+import { getCategoryConfig } from "@future/api/lib/category-config";
 import {
 	Badge,
 	Button,
@@ -18,7 +19,6 @@ import {
 	SelectValue,
 } from "@nocoo/basalt/components/select";
 import { ListFilter } from "@nocoo/basalt/icons";
-import { getCategoryConfig } from "@surety/api/lib/category-config";
 import { useState } from "react";
 
 import { statusConfig } from "@/lib/constants/policy";

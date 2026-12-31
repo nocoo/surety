@@ -26,9 +26,12 @@ jobs:
   deploy:
     name: Deploy Worker
     needs: [quality]
+    # Forks (e.g. desktop release fork) run quality only; deploying production needs the canonical repo secrets.
     if: >-
-      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
-      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.deploy == true)
+      github.repository == 'nocoo/surety' && (
+        (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+        (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.deploy == true)
+      )
     uses: nocoo/base-ci/.github/workflows/deploy-worker.yml@38ddab065c72a86abb85ebf9d88404fc95e257aa # v2026.29
     with:
       deploy-cli: cf

@@ -1,24 +1,24 @@
 /**
- * Agent-oriented CLI guide printed by `surety --skill` / `surety skill`.
+ * Agent-oriented CLI guide printed by `future --skill` / `future skill`.
  * Keep sections discrete so tests can assert required topics stay present.
  */
 
-export const SKILL_HEADING = "# Surety CLI — Agent Guide";
+export const SKILL_HEADING = "# Future CLI — Agent Guide";
 
 const SECTIONS = {
-	overview: `## What Surety is
+	overview: `## What Future is
 
-Surety is a self-hosted family insurance and records app: one shared household instance (not per-user tenants) for members, insurers, assets, hospitals, doctors, medical visits, and policies. The \`surety\` CLI is the machine-facing interface: HTTP to the Worker API, JSON on stdout.`,
+Future is a self-hosted family insurance and records app: one shared household instance (not per-user tenants) for members, insurers, assets, hospitals, doctors, medical visits, and policies. The \`future\` CLI is the machine-facing interface: HTTP to the Worker API, JSON on stdout.`,
 
 	auth: `## Authentication and configuration
 
 | Task | Command |
 |------|---------|
-| Sign in (browser / CF Access) | \`surety login\` |
-| Request local sign-out | \`surety logout\` — merge-written config may leave \`token\` on disk; not server-side revocation |
-| Show identity | \`surety whoami\` |
+| Sign in (browser / CF Access) | \`future login\` |
+| Request local sign-out | \`future logout\` — merge-written config may leave \`token\` on disk; not server-side revocation |
+| Show identity | \`future whoami\` |
 
-Config file: \`~/.config/surety/config.json\` (or \`config.dev.json\` when \`SURETY_CLI_DEV=1\`).
+Config file: \`~/.config/future/config.json\` (or \`config.dev.json\` when \`FUTURE_CLI_DEV=1\`).
 
 | Key | Role |
 |-----|------|
@@ -27,7 +27,7 @@ Config file: \`~/.config/surety/config.json\` (or \`config.dev.json\` when \`SUR
 | \`token\` | Bearer API token |
 | \`email\` | Authenticated email |
 
-Environment overrides (highest priority): \`SURETY_API_TOKEN\`, \`SURETY_API_URL\`, \`SURETY_LOGIN_URL\`.`,
+Environment overrides (highest priority): \`FUTURE_API_TOKEN\`, \`FUTURE_API_URL\`, \`FUTURE_LOGIN_URL\`.`,
 
 	output: `## Output contract
 
@@ -42,21 +42,21 @@ Flat resources share: \`ls\` | \`get <id>\` | \`add\` | \`update <id>\` | \`rm <
 
 | Command | API base |
 |---------|----------|
-| \`surety members …\` | \`/api/members\` |
-| \`surety insurers …\` | \`/api/insurers\` |
-| \`surety assets …\` | \`/api/assets\` |
-| \`surety hospitals …\` | \`/api/hospitals\` |
-| \`surety doctors …\` | \`/api/doctors\` |
-| \`surety medical-visits …\` | \`/api/medical-visits\` |
-| \`surety policies …\` | \`/api/policies\` (see nested sub-resources below) |
+| \`future members …\` | \`/api/members\` |
+| \`future insurers …\` | \`/api/insurers\` |
+| \`future assets …\` | \`/api/assets\` |
+| \`future hospitals …\` | \`/api/hospitals\` |
+| \`future doctors …\` | \`/api/doctors\` |
+| \`future medical-visits …\` | \`/api/medical-visits\` |
+| \`future policies …\` | \`/api/policies\` (see nested sub-resources below) |
 
 Read-only aggregates:
 
 | Command | Purpose |
 |---------|---------|
-| \`surety coverage --type member|asset --id <n>\` | Coverage lookup |
-| \`surety renewals\` | Renewal calendar |
-| \`surety dashboard\` | Dashboard summary |`,
+| \`future coverage --type member|asset --id <n>\` | Coverage lookup |
+| \`future renewals\` | Renewal calendar |
+| \`future dashboard\` | Dashboard summary |`,
 
 	jsonInput: `## JSON for \`add\` / \`update\`
 
@@ -70,7 +70,7 @@ Positional JSON blobs are not accepted. Use \`--full\` on \`get\` / \`ls\` when 
 
 	policies: `## Policies (nested)
 
-\`surety policies ls|get|add|update|rm\` plus sub-resources: \`payments\`, \`beneficiaries\` (read-only), \`coverage-items\`, \`attachments\`. Run \`surety policies --help\` for the full tree.`,
+\`future policies ls|get|add|update|rm\` plus sub-resources: \`payments\`, \`beneficiaries\` (read-only), \`coverage-items\`, \`attachments\`. Run \`future policies --help\` for the full tree.`,
 
 	safety: `## Safety
 
@@ -80,7 +80,7 @@ Positional JSON blobs are not accepted. Use \`--full\` on \`get\` / \`ls\` when 
 
 	pointers: `## More documentation
 
-- \`surety --help\` and \`surety <command> --help\`
+- \`future --help\` and \`future <command> --help\`
 - Repository: \`apps/cli/README.md\`
 - Agent operations: \`docs/21-agent-operations.md\``,
 } as const;
@@ -90,7 +90,7 @@ export const SKILL_SECTION_MARKERS = {
 	auth: "## Authentication and configuration",
 	medicalVisits: "medical-visits",
 	output: "## Output contract",
-	envToken: "SURETY_API_TOKEN",
+	envToken: "FUTURE_API_TOKEN",
 } as const;
 
 export function buildAgentSkillDocument(): string {

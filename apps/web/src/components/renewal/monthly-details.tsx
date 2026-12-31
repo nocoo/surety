@@ -1,8 +1,8 @@
+import { getCategoryConfig, getNameInitial } from "@future/api/lib/category-config";
+import type { MonthlyRenewal, RenewalItem } from "@future/api/renewal-calendar";
 import { Avatar, AvatarFallback, Badge, Button } from "@nocoo/basalt";
 import { Link } from "@nocoo/basalt/components/link";
 import { ChevronDown, ChevronRight } from "@nocoo/basalt/icons";
-import { getCategoryConfig, getNameInitial } from "@surety/api/lib/category-config";
-import type { MonthlyRenewal, RenewalItem } from "@surety/api/renewal-calendar";
 import { useState } from "react";
 
 import { formatCurrency } from "@/lib/chart-config";

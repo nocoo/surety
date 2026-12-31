@@ -1,4 +1,4 @@
-import type { SelectionType } from "@surety/api/coverage-lookup";
+import type { SelectionType } from "@future/api/coverage-lookup";
 
 export interface CoverageDeepLink {
 	type: SelectionType;

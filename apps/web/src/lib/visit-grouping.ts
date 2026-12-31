@@ -7,7 +7,7 @@
  * (legacy non-ISO, future visits, undefined) showed up in production.
  */
 
-import { formatLocalDate, parseLocalDate } from "@surety/db/lib/date-utils";
+import { formatLocalDate, parseLocalDate } from "@future/db/lib/date-utils";
 
 export interface VisitForGrouping {
 	id: number;

@@ -326,9 +326,9 @@ def hook_env_for(name: str) -> dict[str, str]:
         return {"PATH": os.pathsep.join(path_parts) if path_parts else "/usr/bin:/bin"}
     if name == "timeout":
         return {
-            "SURETY_L1_GATE_SELF_TEST": "1",
-            "SURETY_L1_TIMEOUT": "0.2",
-            "SURETY_L1_GATE_SELF_TEST_SLEEP": "2",
+            "FUTURE_L1_GATE_SELF_TEST": "1",
+            "FUTURE_L1_TIMEOUT": "0.2",
+            "FUTURE_L1_GATE_SELF_TEST_SLEEP": "2",
         }
     return {}
 
@@ -375,7 +375,7 @@ def main() -> int:
         check=True,
     )
     print("pre-commit helper self-test passed", flush=True)
-    owned = Path(tempfile.mkdtemp(prefix="surety-l1-gate-suite-"))
+    owned = Path(tempfile.mkdtemp(prefix="future-l1-gate-suite-"))
     results: list[Result | None] = [None] * len(SCENARIOS)
     work_queue: queue.Queue[tuple[int, Scenario]] = queue.Queue()
     for index, scenario in enumerate(SCENARIOS):

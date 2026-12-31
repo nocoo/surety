@@ -3,8 +3,8 @@
 	"compilerOptions": {
 		"lib": ["esnext", "dom"],
 		"paths": {
-			"@surety/db": ["../db/src/index.ts"],
-			"@surety/db/*": ["../db/src/*"]
+			"@future/db": ["../db/src/index.ts"],
+			"@future/db/*": ["../db/src/*"]
 		}
 	},
 	"include": ["src/**/*.ts"]

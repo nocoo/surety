@@ -5,7 +5,7 @@
 
 import { describe, expect, test } from "bun:test";
 
-import type { AllRepos } from "@surety/db/repositories";
+import type { AllRepos } from "@future/db/repositories";
 import { Hono } from "hono";
 
 import type { AppEnv } from "../src/lib/types";

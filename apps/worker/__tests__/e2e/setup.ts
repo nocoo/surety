@@ -6,8 +6,8 @@
  * native authentication and binding behavior are covered by the HTTP runner.
  */
 import { Hono } from "hono";
-import { createTestDb, resetTestDb } from "@surety/db";
-import { createAllRepos } from "@surety/db/repositories";
+import { createTestDb, resetTestDb } from "@future/db";
+import { createAllRepos } from "@future/db/repositories";
 
 import liveRoutes from "../../src/routes/live";
 import membersRoutes from "../../src/routes/members";

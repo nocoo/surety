@@ -110,8 +110,8 @@ app.post("/api/settings/backy/push", async (c) => {
 	if (!webhookUrl || !apiKey)
 		return c.json({ error: "Backy webhook URL and API key must be configured first" }, 400);
 
-	const { buildBackup, buildBackupFilename } = await import("@surety/db/backup");
-	const { APP_VERSION } = await import("@surety/api/lib/version");
+	const { buildBackup, buildBackupFilename } = await import("@future/db/backup");
+	const { APP_VERSION } = await import("@future/api/lib/version");
 
 	const start = Date.now();
 	const backup = await buildBackup(db);
