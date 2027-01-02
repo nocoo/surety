@@ -86,7 +86,7 @@ export function MonthlyCalendar({ data }: MonthlyCalendarProps) {
 
 	return (
 		<div className="rounded-basalt-card bg-basalt-secondary ring-1 ring-basalt-border/80 shadow-basalt-card p-3 sm:p-4">
-			<div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-6">
+			<div className="grid grid-cols-1 min-w-0 gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-6">
 				{data.map((month) => (
 					<MonthCalendar
 						key={month.month}
@@ -112,7 +112,9 @@ function MonthCalendar({ month, onPickDay }: MonthCalendarProps) {
 	const accent = monthAccentClasses(month.count);
 
 	return (
-		<article className={cn("rounded-basalt-md bg-basalt-card p-3 border-l-2", accent.border)}>
+		<article
+			className={cn("min-w-0 rounded-basalt-md bg-basalt-card p-3 border-l-2", accent.border)}
+		>
 			<header className="mb-2 flex items-baseline justify-between gap-2">
 				<h3 className={cn("font-display text-sm font-semibold tabular-nums", accent.title)}>
 					{month.monthLabel}
@@ -126,7 +128,7 @@ function MonthCalendar({ month, onPickDay }: MonthCalendarProps) {
 				)}
 			</header>
 
-			<div className="grid grid-cols-7 gap-x-1 text-center text-basalt-xs text-basalt-muted-foreground">
+			<div className="grid min-w-0 grid-cols-7 gap-x-1 text-center text-basalt-xs text-basalt-muted-foreground">
 				{WEEKDAY_LABELS.map((d) => (
 					<span key={d} className="leading-none">
 						{d}
@@ -134,7 +136,7 @@ function MonthCalendar({ month, onPickDay }: MonthCalendarProps) {
 				))}
 			</div>
 
-			<div className="mt-1 grid grid-cols-7 gap-1">
+			<div className="mt-1 grid min-w-0 grid-cols-7 gap-1">
 				{cells.map((cell, i) => (
 					<DayCell
 						key={i}
@@ -247,7 +249,7 @@ function DayCell({
 			title={`${tooltip}\n合计 ${formatCurrency(total)}`}
 			aria-label={ariaLabel}
 			className={cn(
-				"relative aspect-square flex items-center justify-center rounded-basalt-xs tabular-nums text-basalt-xs",
+				"basalt-focus relative aspect-square flex items-center justify-center rounded-basalt-xs tabular-nums text-basalt-xs",
 				"bg-basalt-primary/15 text-basalt-foreground font-medium",
 				"hover:bg-basalt-primary/25 transition-colors",
 			)}
@@ -329,7 +331,7 @@ function DayEventsDialog({ active, onClose }: DayEventsDialogProps) {
 											});
 											onClose();
 										}}
-										className="h-auto w-full justify-between gap-3 py-3 text-left font-normal"
+										className="h-auto w-full shrink justify-between gap-3 py-3 whitespace-normal text-left font-normal"
 									>
 										<div className="min-w-0 space-y-1">
 											<div className="flex items-center gap-2 flex-wrap">

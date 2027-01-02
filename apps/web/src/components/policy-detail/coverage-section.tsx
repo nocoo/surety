@@ -106,7 +106,7 @@ function CoverageForm({
 				/>
 			</div>
 
-			<div className="grid grid-cols-2 gap-3">
+			<div className="grid grid-cols-1 min-w-0 gap-3 sm:grid-cols-2">
 				<div className="space-y-2">
 					<Label className="text-xs">年度限额</Label>
 					<Input
@@ -129,7 +129,7 @@ function CoverageForm({
 				</div>
 			</div>
 
-			<div className="grid grid-cols-2 gap-3">
+			<div className="grid grid-cols-1 min-w-0 gap-3 sm:grid-cols-2">
 				<div className="space-y-2">
 					<Label className="text-xs">免赔额</Label>
 					<Input
@@ -286,7 +286,7 @@ export function CoverageSection({ policyId, items, onItemsChange }: CoverageSect
 				<h3 className="text-sm font-medium text-basalt-muted-foreground">
 					<Shield className="mr-1.5 inline size-4 align-text-bottom" />
 					保障明细
-					{items.length > 0 && <Badge className="ml-2 text-xs">{items.length}</Badge>}
+					{items.length > 0 && <Badge className="ml-2">{items.length}</Badge>}
 				</h3>
 				{!addingForm && editingId === null && (
 					<Button type="button" variant="ghost" size="sm" onClick={startAdd}>
@@ -319,7 +319,7 @@ export function CoverageSection({ policyId, items, onItemsChange }: CoverageSect
 										<span className="text-sm font-semibold">
 											{item.name}
 											{(item.isOptional === true || item.isOptional === 1) && (
-												<Badge variant="outline" className="ml-2 text-xs">
+												<Badge variant="outline" className="ml-2">
 													可选
 												</Badge>
 											)}

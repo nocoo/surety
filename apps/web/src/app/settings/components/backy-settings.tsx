@@ -213,7 +213,7 @@ export function BackySettings() {
 	const backyConfigured = backySettings?.hasApiKey && backySettings.webhookUrl;
 
 	return (
-		<div className="rounded-basalt-card bg-basalt-secondary ring-1 ring-basalt-border/80 shadow-basalt-card p-6">
+		<div className="min-w-0 rounded-basalt-card bg-basalt-secondary ring-1 ring-basalt-border/80 shadow-basalt-card p-6">
 			<div className="flex items-center gap-3 mb-4">
 				<div className="flex h-10 w-10 items-center justify-center rounded-basalt-md bg-basalt-tag-violet">
 					<Cloud className="h-5 w-5 text-basalt-tag-violet-foreground" strokeWidth={1.5} />
@@ -262,7 +262,7 @@ export function BackySettings() {
 				)}
 
 				{/* Action buttons */}
-				<div className="flex items-center gap-2">
+				<div className="flex flex-wrap items-center gap-2">
 					<Button
 						variant="outline"
 						size="sm"
@@ -328,7 +328,7 @@ export function BackySettings() {
 											文件: {backyPushResult.request.fileName} (
 											{formatFileSize(backyPushResult.request.fileSizeBytes)})
 										</p>
-										<div className="grid grid-cols-3 gap-x-4 gap-y-1">
+										<div className="grid grid-cols-2 min-w-0 gap-x-4 gap-y-1 sm:grid-cols-3">
 											{Object.entries(backyPushResult.request.backupStats).map(([key, count]) => (
 												<span key={key}>
 													{TABLE_LABELS[key] || key}: {count}
@@ -378,7 +378,7 @@ export function BackySettings() {
 						</div>
 
 						{backyHistory && backyHistory.recent_backups.length > 0 ? (
-							<div className="grid gap-2 sm:grid-cols-2">
+							<div className="grid grid-cols-1 min-w-0 gap-2 sm:grid-cols-2">
 								{backyHistory.recent_backups.map((entry) => (
 									<div
 										key={entry.id}

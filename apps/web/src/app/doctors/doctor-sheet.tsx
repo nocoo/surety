@@ -3,6 +3,7 @@ import {
 	Input,
 	Label,
 	Sheet,
+	SheetBody,
 	SheetContent,
 	SheetDescription,
 	SheetFooter,
@@ -156,8 +157,8 @@ function DoctorForm({
 				<SheetDescription>{isEditing ? "修改医生信息" : "添加新的医生"}</SheetDescription>
 			</SheetHeader>
 
-			<form onSubmit={onSubmit} className="flex-1 space-y-6 overflow-y-auto px-4 py-6">
-				<div className="space-y-4">
+			<form onSubmit={onSubmit} className="flex min-h-0 flex-1 flex-col gap-basalt-layout">
+				<SheetBody className="space-y-4">
 					<div className="space-y-2">
 						<Label htmlFor="name">医生姓名</Label>
 						<Input
@@ -246,15 +247,15 @@ function DoctorForm({
 							rows={3}
 						/>
 					</div>
-				</div>
 
-				{error && (
-					<div className="rounded-basalt-md bg-basalt-danger/10 px-3 py-2 text-sm text-basalt-danger">
-						{error}
-					</div>
-				)}
+					{error && (
+						<div className="rounded-basalt-md bg-basalt-danger/10 px-3 py-2 text-sm text-basalt-danger">
+							{error}
+						</div>
+					)}
+				</SheetBody>
 
-				<SheetFooter className="flex-row justify-end gap-2 border-t pt-4">
+				<SheetFooter className="flex-row justify-end border-t border-basalt-border pt-4">
 					<Button type="button" variant="ghost" onClick={onClose} disabled={isSubmitting}>
 						取消
 					</Button>
@@ -276,9 +277,9 @@ export function DoctorSheet({
 }: DoctorSheetProps) {
 	return (
 		<Sheet open={open} onOpenChange={onOpenChange}>
-			<SheetContent className="flex w-full flex-col sm:max-w-md">
+			<SheetContent className="w-full sm:max-w-md">
 				<DoctorForm
-					key={open ? (doctor?.id ?? "new") : "closed"}
+					key={doctor?.id ?? "new"}
 					doctor={doctor}
 					hospitals={hospitals}
 					onClose={() => onOpenChange(false)}

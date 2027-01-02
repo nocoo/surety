@@ -85,6 +85,7 @@ interface SidebarProps {
 	ariaLabel: string;
 	/** Desktop shows collapse toggle; mobile drawer stays expanded without resize. */
 	variant?: "desktop" | "mobile";
+	className?: string;
 	onNavigate?: () => void;
 	/** Mobile drawer: closes the drawer from the brand row. */
 	onDismiss?: () => void;
@@ -189,9 +190,15 @@ function SuretySidebarBody({
 	);
 }
 
-export function Sidebar({ ariaLabel, variant = "desktop", onNavigate, onDismiss }: SidebarProps) {
+export function Sidebar({
+	ariaLabel,
+	variant = "desktop",
+	className,
+	onNavigate,
+	onDismiss,
+}: SidebarProps) {
 	return (
-		<BasaltSidebar aria-label={ariaLabel} resizable={false}>
+		<BasaltSidebar aria-label={ariaLabel} resizable={false} {...(className ? { className } : {})}>
 			<SuretySidebarBody
 				variant={variant}
 				{...(onNavigate ? { onNavigate } : {})}

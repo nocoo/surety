@@ -271,9 +271,7 @@ export default function MembersPage() {
 												</TableCell>
 												<TableCell className="text-center">
 													{member.hasSocialInsurance === true ? (
-														<Badge tone="success" className="text-xs">
-															有
-														</Badge>
+														<Badge tone="success">有</Badge>
 													) : member.hasSocialInsurance === false ? (
 														<span className="text-basalt-muted-foreground text-xs">无</span>
 													) : (

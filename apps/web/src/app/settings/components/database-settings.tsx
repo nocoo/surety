@@ -88,7 +88,7 @@ export function DatabaseSettings() {
 	};
 
 	return (
-		<div className="rounded-basalt-card bg-basalt-secondary ring-1 ring-basalt-border/80 shadow-basalt-card p-6">
+		<div className="min-w-0 rounded-basalt-card bg-basalt-secondary ring-1 ring-basalt-border/80 shadow-basalt-card p-6">
 			<div className="flex items-center gap-3 mb-4">
 				<div className="flex h-10 w-10 items-center justify-center rounded-basalt-md bg-basalt-info/10">
 					<Database className="h-5 w-5 text-basalt-info" strokeWidth={1.5} />
@@ -145,7 +145,7 @@ export function DatabaseSettings() {
 					{importResult && (
 						<Notice variant="success">
 							<p className="font-medium mb-1">导入成功</p>
-							<div className="text-xs grid grid-cols-3 gap-x-4 gap-y-1">
+							<div className="text-xs grid grid-cols-2 min-w-0 gap-x-4 gap-y-1 sm:grid-cols-3">
 								{Object.entries(importResult).map(([key, count]) => (
 									<span key={key}>
 										{TABLE_LABELS[key] || key}: {count}
@@ -170,7 +170,7 @@ export function DatabaseSettings() {
 					{importFile && (
 						<div className="rounded-basalt-md border bg-basalt-muted/50 p-3 text-sm">
 							<p className="font-medium mb-2">文件: {importFile.name}</p>
-							<div className="grid grid-cols-3 gap-x-4 gap-y-1 text-basalt-muted-foreground">
+							<div className="grid grid-cols-2 min-w-0 gap-x-4 gap-y-1 text-basalt-muted-foreground sm:grid-cols-3">
 								{Object.entries(importFile.data).map(([key, rows]) => (
 									<span key={key}>
 										{TABLE_LABELS[key] || key}: {Array.isArray(rows) ? rows.length : 0}

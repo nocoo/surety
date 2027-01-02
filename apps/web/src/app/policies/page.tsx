@@ -143,7 +143,6 @@ function PolicyMobileCard({
 				<Button
 					variant="ghost"
 					size="icon-sm"
-					className="shrink-0"
 					onClick={() => onCopyPolicyNumber(policy)}
 					aria-label={copied ? "已复制保单号" : "复制保单号"}
 				>
@@ -155,7 +154,7 @@ function PolicyMobileCard({
 				</Button>
 			</div>
 
-			<div className="mt-4 grid grid-cols-2 gap-3 text-sm">
+			<div className="mt-4 grid grid-cols-2 min-w-0 gap-3 text-sm">
 				<div>
 					<div className="text-basalt-muted-foreground">被保人</div>
 					<div className="mt-1 flex items-center gap-2">
@@ -656,7 +655,7 @@ export default function PoliciesPage() {
 						 * (comfortable / compact) takes over.
 						 */}
 						{listDensity === "cards" ? (
-							<div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+							<div className="grid grid-cols-1 min-w-0 gap-3 sm:grid-cols-2 xl:grid-cols-3">
 								{filteredPolicies.map((policy) => (
 									<PolicyMobileCard
 										key={policy.id}

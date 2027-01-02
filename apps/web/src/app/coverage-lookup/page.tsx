@@ -248,12 +248,12 @@ export default function CoverageLookupPage() {
 					aria-label="紧急联系电话"
 					className="rounded-basalt-card border border-basalt-primary/30 bg-basalt-primary/5 p-4 sm:p-5"
 				>
-					<header className="mb-3 flex items-center gap-2">
+					<header className="mb-3 flex flex-wrap items-center gap-2">
 						<Phone className="h-5 w-5 text-basalt-primary" />
 						<h2 className="text-base font-semibold">紧急联系电话</h2>
 						<span className="text-xs text-basalt-muted-foreground">· 保险公司客服，可直接拨打</span>
 					</header>
-					<ul className="grid gap-2 sm:grid-cols-2">
+					<ul className="grid grid-cols-1 min-w-0 gap-2 sm:grid-cols-2">
 						{emergencyContacts.map((c) => (
 							<li key={`${c.insurerName}-${c.phone}`}>
 								<a

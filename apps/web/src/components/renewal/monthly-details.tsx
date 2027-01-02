@@ -67,7 +67,7 @@ function MonthSection({ month }: { month: MonthlyRenewal }) {
 					variant="ghost"
 					onClick={() => !isEmpty && setExpanded(!expanded)}
 					aria-expanded={!isEmpty ? expanded : undefined}
-					className="h-auto w-full justify-between text-left font-normal"
+					className="h-auto w-full shrink flex-wrap justify-between gap-2 whitespace-normal text-left font-normal"
 					disabled={isEmpty}
 				>
 					<div className="flex items-center gap-2">
@@ -85,7 +85,7 @@ function MonthSection({ month }: { month: MonthlyRenewal }) {
 							<span className="text-xs text-basalt-muted-foreground">({month.count} 次)</span>
 						)}
 					</div>
-					<div className="flex items-center gap-4 text-sm">
+					<div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-1 text-sm">
 						{isEmpty ? (
 							<span className="text-basalt-muted-foreground">无续保</span>
 						) : (

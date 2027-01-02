@@ -3,6 +3,7 @@ import {
 	Input,
 	Label,
 	Sheet,
+	SheetBody,
 	SheetContent,
 	SheetDescription,
 	SheetFooter,
@@ -107,8 +108,8 @@ function InsurerForm({
 				<SheetDescription>{isEditing ? "修改保险公司信息" : "添加新的保险公司"}</SheetDescription>
 			</SheetHeader>
 
-			<form onSubmit={onSubmit} className="flex-1 space-y-6 overflow-y-auto px-4 py-6">
-				<div className="space-y-4">
+			<form onSubmit={onSubmit} className="flex min-h-0 flex-1 flex-col gap-basalt-layout">
+				<SheetBody className="space-y-4">
 					<div className="space-y-2">
 						<Label htmlFor="name">公司名称</Label>
 						<Input
@@ -144,15 +145,15 @@ function InsurerForm({
 							onChange={(e) => handleChange("website", e.target.value)}
 						/>
 					</div>
-				</div>
 
-				{error && (
-					<div className="rounded-basalt-md bg-basalt-danger/10 px-3 py-2 text-sm text-basalt-danger">
-						{error}
-					</div>
-				)}
+					{error && (
+						<div className="rounded-basalt-md bg-basalt-danger/10 px-3 py-2 text-sm text-basalt-danger">
+							{error}
+						</div>
+					)}
+				</SheetBody>
 
-				<SheetFooter className="flex-row justify-end gap-2 pt-4 border-t">
+				<SheetFooter className="flex-row justify-end border-t border-basalt-border pt-4">
 					<Button type="button" variant="ghost" onClick={onClose} disabled={isSubmitting}>
 						取消
 					</Button>
@@ -168,7 +169,7 @@ function InsurerForm({
 export function InsurerSheet({ open, onOpenChange, insurer, onSuccess }: InsurerSheetProps) {
 	return (
 		<Sheet open={open} onOpenChange={onOpenChange}>
-			<SheetContent className="flex w-full flex-col sm:max-w-md">
+			<SheetContent className="w-full sm:max-w-md">
 				<InsurerForm
 					key={insurer?.id ?? "new"}
 					insurer={insurer}

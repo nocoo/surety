@@ -23,7 +23,7 @@ function StatCard({ label, value, subValue, icon: Icon, variant = "default" }: S
 	};
 
 	return (
-		<div className="rounded-basalt-card bg-basalt-secondary ring-1 ring-basalt-border/80 shadow-basalt-card p-6">
+		<div className="min-w-0 rounded-basalt-card bg-basalt-secondary ring-1 ring-basalt-border/80 shadow-basalt-card p-6">
 			<div className="flex items-center justify-between">
 				<span className="text-sm text-basalt-muted-foreground">{label}</span>
 				<div className="rounded-basalt-md bg-basalt-background p-2">
@@ -40,7 +40,7 @@ function StatCard({ label, value, subValue, icon: Icon, variant = "default" }: S
 
 export function SummaryCards({ summary }: SummaryCardsProps) {
 	return (
-		<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+		<div className="grid grid-cols-1 min-w-0 gap-4 sm:grid-cols-2 lg:grid-cols-4">
 			<StatCard
 				label="未来一年续保总额"
 				value={formatCurrency(summary.totalPremium)}

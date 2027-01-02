@@ -25,7 +25,7 @@ export function PolicyCard({ policy }: PolicyCardProps) {
 					onClick={() => setExpanded(!expanded)}
 					aria-expanded={expanded}
 					aria-controls={detailsId}
-					className="h-auto w-full justify-between text-left font-normal"
+					className="h-auto w-full shrink justify-between whitespace-normal text-left font-normal"
 				>
 					<div className="flex items-center gap-3 min-w-0">
 						<div className="shrink-0">
@@ -85,7 +85,7 @@ export function PolicyCard({ policy }: PolicyCardProps) {
 					)}
 
 					{/* Policy details */}
-					<div className="grid grid-cols-2 gap-3 text-sm">
+					<div className="grid grid-cols-2 min-w-0 gap-3 text-sm">
 						<div>
 							<p className="text-basalt-muted-foreground text-xs">年保费</p>
 							<p className="font-medium">{policy.premiumFormatted}</p>

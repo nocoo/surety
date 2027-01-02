@@ -57,7 +57,7 @@ function StatCard({ label, value, iconName, sub, index }: StatCardData & { index
 	const Icon = ICON_MAP[iconName];
 	return (
 		<div
-			className="rounded-basalt-card bg-basalt-secondary ring-1 ring-basalt-border/80 shadow-basalt-card p-6 animate-fade-up"
+			className="min-w-0 rounded-basalt-card bg-basalt-secondary ring-1 ring-basalt-border/80 shadow-basalt-card p-6 animate-fade-up"
 			style={{ animationDelay: `${index * 80}ms` }}
 		>
 			<div className="flex items-center justify-between">
@@ -145,7 +145,7 @@ export function DashboardContent({ data }: { data: DashboardData }) {
 			<DashboardHeader stats={data.stats} />
 
 			<SectionDivider title="家庭概览">
-				<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+				<div className="grid grid-cols-1 min-w-0 gap-4 sm:grid-cols-2 lg:grid-cols-4">
 					{statCards.map((stat, i) => (
 						<StatCard key={stat.label} {...stat} index={i} />
 					))}
@@ -153,8 +153,8 @@ export function DashboardContent({ data }: { data: DashboardData }) {
 			</SectionDivider>
 
 			<SectionDivider title="保障状态">
-				<div className="grid gap-6 lg:grid-cols-5">
-					<div className="lg:col-span-3">
+				<div className="grid grid-cols-1 min-w-0 gap-6 lg:grid-cols-5">
+					<div className="min-w-0 lg:col-span-3">
 						<CoverageHealthCard
 							// Fallback to totalPremium when the backend hasn't yet
 							// shipped the protectionPremium/savingsPremium split
@@ -163,7 +163,7 @@ export function DashboardContent({ data }: { data: DashboardData }) {
 							savingsPremium={data.stats.savingsPremium ?? 0}
 						/>
 					</div>
-					<div className="lg:col-span-2">
+					<div className="min-w-0 lg:col-span-2">
 						<ActionItemsCard
 							renewal={data.charts.renewalTimeline}
 							expiry={data.charts.expiryTimeline}
@@ -174,7 +174,7 @@ export function DashboardContent({ data }: { data: DashboardData }) {
 
 			<SectionDivider title="分布详情">
 				<div className="space-y-6">
-					<div className="grid gap-6 lg:grid-cols-2">
+					<div className="grid grid-cols-1 min-w-0 gap-6 lg:grid-cols-2">
 						<DonutChart data={premiumByCategoryData} title="保费构成" icon={PieChart} />
 						<StackedValueChart
 							data={data.charts.memberPremiumByCategory.data}
@@ -185,7 +185,7 @@ export function DashboardContent({ data }: { data: DashboardData }) {
 						/>
 					</div>
 
-					<div className="grid gap-6 lg:grid-cols-2">
+					<div className="grid grid-cols-1 min-w-0 gap-6 lg:grid-cols-2">
 						<DonutChart data={coverageData} title="保障额度构成" icon={Shield} />
 						<StackedValueChart
 							data={data.charts.memberCoverageByCategory.data}
@@ -196,7 +196,7 @@ export function DashboardContent({ data }: { data: DashboardData }) {
 						/>
 					</div>
 
-					<div className="grid gap-6 lg:grid-cols-2">
+					<div className="grid grid-cols-1 min-w-0 gap-6 lg:grid-cols-2">
 						<HorizontalBarChart
 							data={categoryCountData}
 							title="险种构成"
@@ -212,7 +212,7 @@ export function DashboardContent({ data }: { data: DashboardData }) {
 						/>
 					</div>
 
-					<div className="grid gap-6 lg:grid-cols-2">
+					<div className="grid grid-cols-1 min-w-0 gap-6 lg:grid-cols-2">
 						<StackedTimelineChart
 							data={data.charts.renewalTimeline.data}
 							categories={data.charts.renewalTimeline.categories}
@@ -229,7 +229,7 @@ export function DashboardContent({ data }: { data: DashboardData }) {
 						/>
 					</div>
 
-					<div className="grid gap-6 lg:grid-cols-2">
+					<div className="grid grid-cols-1 min-w-0 gap-6 lg:grid-cols-2">
 						<InsurerChart
 							data={data.charts.policyByInsurer}
 							title="保险公司分布"

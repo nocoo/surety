@@ -275,7 +275,7 @@ function VisitCard({
 				</div>
 			</header>
 
-			<dl className="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[6rem_1fr]">
+			<dl className="mt-3 grid grid-cols-1 min-w-0 gap-x-6 gap-y-2 text-sm sm:grid-cols-[6rem_1fr]">
 				{visit.visitReason && (
 					<>
 						<dt className="text-basalt-muted-foreground">就诊原因</dt>

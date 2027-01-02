@@ -3,6 +3,7 @@ import {
 	Input,
 	Label,
 	Sheet,
+	SheetBody,
 	SheetContent,
 	SheetDescription,
 	SheetFooter,
@@ -358,9 +359,9 @@ function VisitForm({
 				<SheetDescription>{isEditing ? "修改就诊记录信息" : "添加新的就诊记录"}</SheetDescription>
 			</SheetHeader>
 
-			<form onSubmit={onSubmit} className="flex-1 space-y-6 overflow-y-auto px-4 py-6">
-				<div className="space-y-4">
-					<div className="grid grid-cols-2 gap-4">
+			<form onSubmit={onSubmit} className="flex min-h-0 flex-1 flex-col gap-basalt-layout">
+				<SheetBody className="space-y-4">
+					<div className="grid grid-cols-1 min-w-0 gap-4 sm:grid-cols-2">
 						<div className="space-y-2">
 							<Label htmlFor="memberId">就诊人</Label>
 							<Select
@@ -411,7 +412,7 @@ function VisitForm({
 						/>
 					</div>
 
-					<div className="grid grid-cols-2 gap-4">
+					<div className="grid grid-cols-1 min-w-0 gap-4 sm:grid-cols-2">
 						<div className="space-y-2">
 							<Label htmlFor="visitTimeStart">开始时间</Label>
 							<Input
@@ -462,7 +463,7 @@ function VisitForm({
 						</Select>
 					</div>
 
-					<div className="grid grid-cols-2 gap-4">
+					<div className="grid grid-cols-1 min-w-0 gap-4 sm:grid-cols-2">
 						<div className="space-y-2">
 							<Label htmlFor="doctorId">医生（可选）</Label>
 							<Select
@@ -520,7 +521,7 @@ function VisitForm({
 						/>
 					</div>
 
-					<div className="grid grid-cols-3 gap-3">
+					<div className="grid grid-cols-1 min-w-0 gap-3 sm:grid-cols-3">
 						<div className="space-y-2">
 							<Label htmlFor="totalCost">总费用</Label>
 							<Input
@@ -587,15 +588,15 @@ function VisitForm({
 							rows={2}
 						/>
 					</div>
-				</div>
 
-				{error && (
-					<div className="rounded-basalt-md bg-basalt-danger/10 px-3 py-2 text-sm text-basalt-danger">
-						{error}
-					</div>
-				)}
+					{error && (
+						<div className="rounded-basalt-md bg-basalt-danger/10 px-3 py-2 text-sm text-basalt-danger">
+							{error}
+						</div>
+					)}
+				</SheetBody>
 
-				<SheetFooter className="flex-row justify-end gap-2 border-t pt-4">
+				<SheetFooter className="flex-row justify-end border-t border-basalt-border pt-4">
 					<Button type="button" variant="ghost" onClick={onClose} disabled={isSubmitting}>
 						取消
 					</Button>
@@ -619,9 +620,9 @@ export function VisitSheet({
 }: VisitSheetProps) {
 	return (
 		<Sheet open={open} onOpenChange={onOpenChange}>
-			<SheetContent className="flex w-full flex-col sm:max-w-md">
+			<SheetContent className="w-full sm:max-w-md">
 				<VisitForm
-					key={open ? (visit?.id ?? "new") : "closed"}
+					key={visit?.id ?? "new"}
 					visit={visit}
 					members={members}
 					hospitals={hospitals}
