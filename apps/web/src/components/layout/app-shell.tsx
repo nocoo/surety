@@ -9,8 +9,6 @@ import { ThemeToggle } from "@nocoo/basalt/components/theme-toggle";
 import { useEffect, useId, useRef } from "react";
 import { useLocation } from "react-router";
 
-import { useIsMobile } from "@/hooks/use-mobile";
-
 import { CommandPaletteProvider } from "./command-palette";
 import { EnvironmentSelector } from "./environment-selector";
 import { MobileNavProvider, useMobileNav } from "./mobile-nav-context";
@@ -43,7 +41,6 @@ function getBreadcrumbs(pathname: string) {
 }
 
 function AppFrameInner({ children }: AppFrameProps) {
-	const isMobile = useIsMobile();
 	const { mobileOpen, setMobileOpen } = useMobileNav();
 	const { pathname } = useLocation();
 	const breadcrumbs = getBreadcrumbs(pathname);
@@ -61,42 +58,38 @@ function AppFrameInner({ children }: AppFrameProps) {
 			<BasaltAppShell>
 				<AppSkipLink href="#main-content">跳至主要内容</AppSkipLink>
 
-				{!isMobile && (
-					<SidebarProvider storageKey="surety:sidebar-collapsed">
-						<Sidebar ariaLabel="主导航" />
-					</SidebarProvider>
-				)}
+				<SidebarProvider storageKey="surety:sidebar-collapsed">
+					<Sidebar ariaLabel="主导航" className="hidden md:flex" />
+				</SidebarProvider>
 
-				{isMobile && (
-					<SidebarDrawer
-						id={drawerId}
-						open={mobileOpen}
-						onOpenChange={setMobileOpen}
-						returnFocusRef={menuButton}
-						title="导航菜单"
-						description="浏览 Surety 的主要页面"
-					>
-						<Sidebar
-							ariaLabel="主导航抽屉"
-							variant="mobile"
-							onNavigate={() => setMobileOpen(false)}
-							onDismiss={() => setMobileOpen(false)}
-						/>
-					</SidebarDrawer>
-				)}
+				<SidebarDrawer
+					id={drawerId}
+					open={mobileOpen}
+					onOpenChange={setMobileOpen}
+					returnFocusRef={menuButton}
+					title="导航菜单"
+					description="浏览 Surety 的主要页面"
+				>
+					<Sidebar
+						ariaLabel="主导航抽屉"
+						variant="mobile"
+						onNavigate={() => setMobileOpen(false)}
+						onDismiss={() => setMobileOpen(false)}
+					/>
+				</SidebarDrawer>
 
 				<BasaltAppMain>
 					<AppHeader
+						titleAs="span"
 						leading={
-							isMobile ? (
-								<AppHeaderMenuButton
-									ref={menuButton}
-									label="打开导航菜单"
-									aria-controls={drawerId}
-									aria-expanded={mobileOpen}
-									onClick={() => setMobileOpen(true)}
-								/>
-							) : null
+							<AppHeaderMenuButton
+								ref={menuButton}
+								className="md:hidden"
+								label="打开导航菜单"
+								aria-controls={drawerId}
+								aria-expanded={mobileOpen}
+								onClick={() => setMobileOpen(true)}
+							/>
 						}
 						breadcrumbs={[{ label: "首页", href: "/" }, ...breadcrumbs]}
 						breadcrumbsLabel="面包屑导航"
@@ -115,9 +108,7 @@ function AppFrameInner({ children }: AppFrameProps) {
 						}
 					/>
 
-					<div className="flex min-h-0 min-w-0 flex-1 flex-col px-basalt-space-lg pb-basalt-space-lg md:px-basalt-layout-sm md:pb-basalt-layout-sm">
-						<ContentIsland>{children}</ContentIsland>
-					</div>
+					<ContentIsland>{children}</ContentIsland>
 				</BasaltAppMain>
 			</BasaltAppShell>
 		</CommandPaletteProvider>

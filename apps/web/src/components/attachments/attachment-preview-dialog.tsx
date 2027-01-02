@@ -23,7 +23,7 @@ export function AttachmentPreviewDialog({
 
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
-			<DialogContent className="max-w-[90vw] sm:max-w-[90vw] h-[90vh]">
+			<DialogContent className="sm:w-11/12 h-[calc(100dvh-4rem)]">
 				<DialogHeader>
 					<DialogTitle className="truncate">{attachment.filename}</DialogTitle>
 				</DialogHeader>

@@ -189,8 +189,8 @@ export function TerminationDialog({
 				<DialogHeader>
 					<DialogTitle>{title}</DialogTitle>
 				</DialogHeader>
-				<div className="grid gap-3">
-					<div className="grid gap-2">
+				<div className="grid grid-cols-1 min-w-0 gap-3">
+					<div className="grid grid-cols-1 min-w-0 gap-2">
 						<Label htmlFor="terminated-at">终止日期</Label>
 						<Input
 							id="terminated-at"
@@ -201,7 +201,7 @@ export function TerminationDialog({
 							onChange={(e) => setTerminatedAt(e.target.value)}
 						/>
 					</div>
-					<div className="grid gap-2">
+					<div className="grid grid-cols-1 min-w-0 gap-2">
 						<Label htmlFor="termination-reason">原因（可选）</Label>
 						<Textarea
 							id="termination-reason"

@@ -3,6 +3,7 @@ import {
 	Input,
 	Label,
 	Sheet,
+	SheetBody,
 	SheetContent,
 	SheetDescription,
 	SheetFooter,
@@ -175,26 +176,26 @@ function PolicyForm({
 				<SheetDescription>录入新的保单信息</SheetDescription>
 			</SheetHeader>
 
-			<form onSubmit={onSubmit} className="flex-1 space-y-6 overflow-y-auto px-4 py-6">
-				{submitError && (
-					<div
-						className="rounded-basalt-md border border-basalt-danger/20 bg-basalt-danger/10 px-3 py-2 text-sm text-basalt-danger"
-						role="alert"
-					>
-						{submitError}
-					</div>
-				)}
+			<form onSubmit={onSubmit} className="flex min-h-0 flex-1 flex-col gap-basalt-layout">
+				<SheetBody className="space-y-4">
+					{submitError && (
+						<div
+							className="rounded-basalt-md border border-basalt-danger/20 bg-basalt-danger/10 px-3 py-2 text-sm text-basalt-danger"
+							role="alert"
+						>
+							{submitError}
+						</div>
+					)}
 
-				{prerequisiteError && (
-					<div
-						className="rounded-basalt-md border border-basalt-danger/20 bg-basalt-danger/10 px-3 py-2 text-sm text-basalt-danger"
-						role="alert"
-					>
-						{prerequisiteError}
-					</div>
-				)}
+					{prerequisiteError && (
+						<div
+							className="rounded-basalt-md border border-basalt-danger/20 bg-basalt-danger/10 px-3 py-2 text-sm text-basalt-danger"
+							role="alert"
+						>
+							{prerequisiteError}
+						</div>
+					)}
 
-				<div className="space-y-4">
 					{/* Product Info */}
 					<div className="space-y-2">
 						<Label htmlFor="productName">产品名称 *</Label>
@@ -229,7 +230,7 @@ function PolicyForm({
 						/>
 					</div>
 
-					<div className="grid grid-cols-2 gap-4">
+					<div className="grid grid-cols-1 min-w-0 gap-4 sm:grid-cols-2">
 						<div className="space-y-2">
 							<Label>保险类型 *</Label>
 							<Select
@@ -282,7 +283,7 @@ function PolicyForm({
 						</Select>
 					</div>
 
-					<div className="grid grid-cols-2 gap-4">
+					<div className="grid grid-cols-1 min-w-0 gap-4 sm:grid-cols-2">
 						<div className="space-y-2">
 							<Label>被保类型</Label>
 							<Select
@@ -353,7 +354,7 @@ function PolicyForm({
 						/>
 					</div>
 
-					<div className="grid grid-cols-2 gap-4">
+					<div className="grid grid-cols-1 min-w-0 gap-4 sm:grid-cols-2">
 						<div className="space-y-2">
 							<Label htmlFor="sumAssured">保额</Label>
 							<Input
@@ -381,7 +382,7 @@ function PolicyForm({
 						</div>
 					</div>
 
-					<div className="grid grid-cols-2 gap-4">
+					<div className="grid grid-cols-1 min-w-0 gap-4 sm:grid-cols-2">
 						<div className="space-y-2">
 							<Label>缴费频率</Label>
 							<Select
@@ -427,9 +428,9 @@ function PolicyForm({
 							onChange={(e) => handleChange("channel", e.target.value)}
 						/>
 					</div>
-				</div>
+				</SheetBody>
 
-				<SheetFooter className="flex-row justify-end gap-2 pt-4 border-t">
+				<SheetFooter className="flex-row justify-end border-t border-basalt-border pt-4">
 					<Button type="button" variant="ghost" onClick={onClose} disabled={isSubmitting}>
 						取消
 					</Button>
@@ -448,14 +449,8 @@ function PolicyForm({
 export function PolicySheet({ open, onOpenChange, onSuccess }: PolicySheetProps) {
 	return (
 		<Sheet open={open} onOpenChange={onOpenChange}>
-			<SheetContent className="flex w-full flex-col sm:max-w-md">
-				{open && (
-					<PolicyForm
-						key={open ? "open" : "closed"}
-						onClose={() => onOpenChange(false)}
-						{...(onSuccess && { onSuccess })}
-					/>
-				)}
+			<SheetContent className="w-full sm:max-w-md">
+				<PolicyForm onClose={() => onOpenChange(false)} {...(onSuccess && { onSuccess })} />
 			</SheetContent>
 		</Sheet>
 	);

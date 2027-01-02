@@ -95,7 +95,7 @@ export function DonutChart({ data, title, icon, emptyMessage = "暂无数据" }:
 				</div>
 
 				{shouldShowLegend && (
-					<div className="grid gap-2 sm:grid-cols-2">
+					<div className="grid grid-cols-1 min-w-0 gap-2 sm:grid-cols-2">
 						{data.map((entry, index) => (
 							<div key={entry.name} className="flex items-center justify-between gap-3 text-xs">
 								<div className="flex min-w-0 items-center gap-2">

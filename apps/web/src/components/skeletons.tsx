@@ -133,7 +133,7 @@ export function DashboardSkeleton() {
 			{/* 家庭概览 — 4 stat cards */}
 			<div className="space-y-4">
 				<SectionDividerSkeleton titleWidth="!w-20" />
-				<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+				<div className="grid grid-cols-1 min-w-0 gap-4 sm:grid-cols-2 lg:grid-cols-4">
 					{Array.from({ length: 4 }).map((_, i) => (
 						<StatCardSkeleton key={i} />
 					))}
@@ -143,8 +143,8 @@ export function DashboardSkeleton() {
 			{/* 保障状态 — health card (3/5) + action items (2/5) */}
 			<div className="space-y-4">
 				<SectionDividerSkeleton titleWidth="!w-20" />
-				<div className="grid gap-6 lg:grid-cols-5">
-					<div className="lg:col-span-3 rounded-basalt-card bg-basalt-secondary ring-1 ring-basalt-border/80 shadow-basalt-card p-6">
+				<div className="grid grid-cols-1 min-w-0 gap-6 lg:grid-cols-5">
+					<div className="min-w-0 lg:col-span-3 rounded-basalt-card bg-basalt-secondary ring-1 ring-basalt-border/80 shadow-basalt-card p-6">
 						<div className="flex items-center gap-3">
 							<Skeleton className="h-10 !w-10 rounded-basalt-md" />
 							<div className="flex-1">
@@ -156,7 +156,7 @@ export function DashboardSkeleton() {
 						<Skeleton className="mt-2 h-4 !w-3/4" />
 						<Skeleton className="mt-6 h-9 !w-32" />
 					</div>
-					<div className="lg:col-span-2 rounded-basalt-card bg-basalt-secondary ring-1 ring-basalt-border/80 shadow-basalt-card p-6">
+					<div className="min-w-0 lg:col-span-2 rounded-basalt-card bg-basalt-secondary ring-1 ring-basalt-border/80 shadow-basalt-card p-6">
 						<div className="mb-4 flex items-center gap-3">
 							<Skeleton className="h-10 !w-10 rounded-basalt-md" />
 							<div>
@@ -181,7 +181,7 @@ export function DashboardSkeleton() {
 			<div className="space-y-4">
 				<SectionDividerSkeleton titleWidth="!w-20" />
 				{Array.from({ length: 5 }).map((_, i) => (
-					<div key={i} className="grid gap-6 lg:grid-cols-2">
+					<div key={i} className="grid grid-cols-1 min-w-0 gap-6 lg:grid-cols-2">
 						<ChartCardSkeleton />
 						<ChartCardSkeleton />
 					</div>
@@ -253,7 +253,7 @@ export function RenewalCalendarSkeleton() {
 			<PageHeaderSkeleton titleWidth="!w-24" subtitleWidth="!w-48" />
 
 			{/* Summary cards (matches SummaryCards: 4-up grid, label + icon + value). */}
-			<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+			<div className="grid grid-cols-1 min-w-0 gap-4 sm:grid-cols-2 lg:grid-cols-4">
 				{Array.from({ length: 4 }).map((_, i) => (
 					<StatCardSkeleton key={i} withSub={false} />
 				))}
@@ -262,7 +262,7 @@ export function RenewalCalendarSkeleton() {
 			{/* 日历视图 — 12-month grid */}
 			<div className="space-y-4">
 				<SectionDividerSkeleton titleWidth="!w-16" />
-				<div className="grid gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">
+				<div className="grid grid-cols-1 min-w-0 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
 					{Array.from({ length: 12 }).map((_, i) => (
 						<div
 							key={i}
@@ -334,7 +334,7 @@ export function CoverageLookupSkeleton() {
 			</div>
 
 			{/* Subject selector cards (members or assets) */}
-			<div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+			<div className="grid grid-cols-1 min-w-0 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
 				{Array.from({ length: 4 }).map((_, i) => (
 					<div
 						key={i}
@@ -390,7 +390,7 @@ export function PolicyDetailSkeleton() {
 			{/* Back button */}
 			<Skeleton className="h-7 !w-28 rounded-basalt-md" />
 
-			<div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+			<div className="grid grid-cols-1 min-w-0 gap-6 lg:grid-cols-3">
 				{/* col 1 — Meta (longest) */}
 				<div className="rounded-basalt-card bg-basalt-secondary ring-1 ring-basalt-border/80 shadow-basalt-card p-5 space-y-5">
 					<div className="space-y-2">

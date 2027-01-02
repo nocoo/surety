@@ -1026,12 +1026,7 @@ function NotesSection({
 			</div>
 			{isEditing ? (
 				<div>
-					<Textarea
-						value={notes}
-						onChange={(e) => setNotes(e.target.value)}
-						rows={3}
-						className="text-sm"
-					/>
+					<Textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} />
 					{error && <p className="text-xs text-basalt-danger mt-2">{error}</p>}
 				</div>
 			) : policy.notes ? (
@@ -1210,7 +1205,7 @@ export function MetaColumn({
 			<div className="space-y-2">
 				<div className="flex items-center gap-2">
 					<ShieldCheck className="size-5 text-basalt-primary shrink-0" />
-					<h2 className="text-lg font-semibold leading-tight">{policy.productName}</h2>
+					<h1 className="text-lg font-semibold leading-tight">{policy.productName}</h1>
 				</div>
 				<div className="flex flex-wrap items-center gap-2">
 					{statusBadges.map((b) => (

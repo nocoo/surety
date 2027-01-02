@@ -80,7 +80,7 @@ export function AssetSelector({ assets, selectedAssetId, onSelectAsset }: AssetS
 							size="tile"
 							aria-pressed={isSelected}
 							onClick={() => onSelectAsset(asset.id)}
-							className="h-auto shrink-0 min-w-36 font-normal"
+							className="h-auto min-w-36 font-normal"
 						>
 							<div
 								className={cn(

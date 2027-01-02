@@ -147,8 +147,8 @@ export default function PolicyDetailPage() {
 			 * would otherwise compress dense forms (date inputs, currency
 			 * fields) into unreadable strips.
 			 */}
-			<div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-				<div className="rounded-basalt-card bg-basalt-secondary ring-1 ring-basalt-border/80 shadow-basalt-card p-5">
+			<div className="grid grid-cols-1 min-w-0 gap-6 lg:grid-cols-3">
+				<div className="min-w-0 rounded-basalt-card bg-basalt-secondary ring-1 ring-basalt-border/80 shadow-basalt-card p-5">
 					<MetaColumn
 						policy={policy}
 						beneficiaries={beneficiaries}
@@ -162,7 +162,7 @@ export default function PolicyDetailPage() {
 					/>
 				</div>
 
-				<div className="rounded-basalt-card bg-basalt-secondary ring-1 ring-basalt-border/80 shadow-basalt-card p-5">
+				<div className="min-w-0 rounded-basalt-card bg-basalt-secondary ring-1 ring-basalt-border/80 shadow-basalt-card p-5">
 					<CoverageSection
 						policyId={policy.id}
 						items={coverageItems}
@@ -173,7 +173,7 @@ export default function PolicyDetailPage() {
 					/>
 				</div>
 
-				<div className="space-y-6">
+				<div className="min-w-0 space-y-6">
 					<div className="rounded-basalt-card bg-basalt-secondary ring-1 ring-basalt-border/80 shadow-basalt-card p-5">
 						<TimelineColumn policy={policy} />
 					</div>

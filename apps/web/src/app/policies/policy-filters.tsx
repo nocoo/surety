@@ -3,6 +3,7 @@ import {
 	Button,
 	Label,
 	Sheet,
+	SheetBody,
 	SheetClose,
 	SheetContent,
 	SheetFooter,
@@ -129,7 +130,7 @@ export function PolicyFilters({ filters, onChange, options }: PolicyFiltersProps
 			))}
 
 			{activeCount > 0 && (
-				<Button variant="ghost" size="sm" onClick={clearAll} className="text-xs">
+				<Button variant="ghost" size="sm" onClick={clearAll}>
 					清除全部
 				</Button>
 			)}
@@ -140,7 +141,7 @@ export function PolicyFilters({ filters, onChange, options }: PolicyFiltersProps
 						<SheetTitle>筛选保单</SheetTitle>
 					</SheetHeader>
 
-					<div className="grid gap-4 px-4 py-2">
+					<SheetBody className="grid grid-cols-1 min-w-0 gap-4">
 						<FilterField label="投保人">
 							<Select
 								value={draft.applicant}
@@ -237,7 +238,7 @@ export function PolicyFilters({ filters, onChange, options }: PolicyFiltersProps
 								</SelectContent>
 							</Select>
 						</FilterField>
-					</div>
+					</SheetBody>
 
 					<SheetFooter>
 						<Button variant="ghost" onClick={() => setDraft(EMPTY_FILTERS)}>

@@ -3,6 +3,7 @@ import {
 	Input,
 	Label,
 	Sheet,
+	SheetBody,
 	SheetContent,
 	SheetDescription,
 	SheetFooter,
@@ -161,17 +162,17 @@ function AssetForm({
 				<SheetDescription>{isEditing ? "修改资产信息" : "添加新的资产"}</SheetDescription>
 			</SheetHeader>
 
-			<form onSubmit={onSubmit} className="flex-1 space-y-6 overflow-y-auto px-4 py-6">
-				{submitError && (
-					<div
-						className="rounded-basalt-md border border-basalt-danger/20 bg-basalt-danger/10 px-3 py-2 text-sm text-basalt-danger"
-						role="alert"
-					>
-						{submitError}
-					</div>
-				)}
+			<form onSubmit={onSubmit} className="flex min-h-0 flex-1 flex-col gap-basalt-layout">
+				<SheetBody className="space-y-4">
+					{submitError && (
+						<div
+							className="rounded-basalt-md border border-basalt-danger/20 bg-basalt-danger/10 px-3 py-2 text-sm text-basalt-danger"
+							role="alert"
+						>
+							{submitError}
+						</div>
+					)}
 
-				<div className="space-y-4">
 					<div className="space-y-2">
 						<Label>资产类型</Label>
 						<SegmentControl
@@ -237,16 +238,16 @@ function AssetForm({
 							onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
 								handleChange("details", e.target.value)
 							}
-							className="font-mono text-sm"
+							className="font-mono"
 							rows={4}
 						/>
 						<p className="text-xs text-basalt-muted-foreground">
 							可选，用于记录额外信息如面积、品牌等
 						</p>
 					</div>
-				</div>
+				</SheetBody>
 
-				<SheetFooter className="flex-row justify-end gap-2 pt-4 border-t">
+				<SheetFooter className="flex-row justify-end border-t border-basalt-border pt-4">
 					<Button type="button" variant="ghost" onClick={onClose} disabled={isSubmitting}>
 						取消
 					</Button>
@@ -262,7 +263,7 @@ function AssetForm({
 export function AssetSheet({ open, onOpenChange, asset, onSuccess }: AssetSheetProps) {
 	return (
 		<Sheet open={open} onOpenChange={onOpenChange}>
-			<SheetContent className="flex w-full flex-col sm:max-w-md">
+			<SheetContent className="w-full sm:max-w-md">
 				<AssetForm
 					key={asset?.id ?? "new"}
 					asset={asset}

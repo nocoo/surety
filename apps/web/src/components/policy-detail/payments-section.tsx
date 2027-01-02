@@ -187,7 +187,7 @@ function PaymentForm({
 
 	return (
 		<div className="space-y-3 rounded-basalt-md border border-basalt-border bg-basalt-background p-3">
-			<div className="grid grid-cols-2 gap-3">
+			<div className="grid grid-cols-1 min-w-0 gap-3 sm:grid-cols-2">
 				<div className="space-y-2">
 					<Label className="text-xs">期数 *</Label>
 					<Input
@@ -211,7 +211,7 @@ function PaymentForm({
 				</div>
 			</div>
 
-			<div className="grid grid-cols-2 gap-3">
+			<div className="grid grid-cols-1 min-w-0 gap-3 sm:grid-cols-2">
 				<div className="space-y-2">
 					<Label className="text-xs">金额 *</Label>
 					<Input
@@ -476,7 +476,7 @@ export function PaymentsSection({
 				<h3 className="text-sm font-medium text-basalt-muted-foreground">
 					<Banknote className="mr-2 inline size-4 align-text-bottom" />
 					缴费记录
-					{liveRows.length > 0 && <Badge className="ml-2 text-xs">{liveRows.length}</Badge>}
+					{liveRows.length > 0 && <Badge className="ml-2">{liveRows.length}</Badge>}
 				</h3>
 				<div className="flex gap-2">
 					{!isTerminated && paymentFrequency !== "Single" && (

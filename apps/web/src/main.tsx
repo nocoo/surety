@@ -1,4 +1,4 @@
-import { LinkProvider, ThemeProvider } from "@nocoo/basalt";
+import { LinkProvider, ThemeProvider, Toaster } from "@nocoo/basalt";
 import { AccentProvider } from "@nocoo/basalt/providers/accent";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
@@ -35,6 +35,16 @@ try {
 	// Ignore unavailable localStorage.
 }
 
+function isExternalHref(href: string): boolean {
+	return (
+		href.startsWith("http://") ||
+		href.startsWith("https://") ||
+		href.startsWith("//") ||
+		href.startsWith("mailto:") ||
+		href.startsWith("tel:")
+	);
+}
+
 function BasaltLinkAdapter({
 	href,
 	className,
@@ -45,6 +55,13 @@ function BasaltLinkAdapter({
 	className?: string;
 	children?: React.ReactNode;
 }) {
+	if (isExternalHref(href)) {
+		return (
+			<a href={href} className={className} {...props}>
+				{children}
+			</a>
+		);
+	}
 	return (
 		<RouterLink to={href} className={className} {...props}>
 			{children}
@@ -60,6 +77,7 @@ createRoot(root).render(
 				paletteOverrides={{ primary: { light: "15 85% 52%", dark: "15 65% 48%" } }}
 			>
 				<LinkProvider render={BasaltLinkAdapter}>
+					<Toaster />
 					<RouterProvider router={router} />
 				</LinkProvider>
 			</AccentProvider>

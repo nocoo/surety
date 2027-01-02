@@ -81,7 +81,7 @@ export function MemberSelector({ members, selectedMemberId, onSelectMember }: Me
 							size="tile"
 							aria-pressed={isSelected}
 							onClick={() => onSelectMember(member.id)}
-							className="h-auto shrink-0 min-w-30 font-normal"
+							className="h-auto min-w-30 font-normal"
 						>
 							<Avatar className="size-basalt-10">
 								<AvatarFallback className={cn(bgClass, "text-white")}>

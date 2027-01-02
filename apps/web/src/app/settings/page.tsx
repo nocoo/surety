@@ -208,9 +208,9 @@ export default function SettingsPage() {
 				</Banner>
 			)}
 
-			<div className="grid gap-6 lg:grid-cols-2">
+			<div className="grid grid-cols-1 min-w-0 gap-6 lg:grid-cols-2">
 				{/* Family Finance Settings */}
-				<div className="rounded-basalt-card bg-basalt-secondary ring-1 ring-basalt-border/80 shadow-basalt-card p-6">
+				<div className="min-w-0 rounded-basalt-card bg-basalt-secondary ring-1 ring-basalt-border/80 shadow-basalt-card p-6">
 					<div className="flex items-center gap-3 mb-4">
 						<div className="flex h-10 w-10 items-center justify-center rounded-basalt-md bg-basalt-primary/10">
 							<Shield className="h-5 w-5 text-basalt-primary" strokeWidth={1.5} />
@@ -242,7 +242,7 @@ export default function SettingsPage() {
 								value={settings.currency}
 								onValueChange={(value) => handleChange("currency", value)}
 							>
-								<SelectTrigger className="w-50">
+								<SelectTrigger className="w-full max-w-50">
 									<SelectValue />
 								</SelectTrigger>
 								<SelectContent>
@@ -256,7 +256,7 @@ export default function SettingsPage() {
 				</div>
 
 				{/* Reminder Settings */}
-				<div className="rounded-basalt-card bg-basalt-secondary ring-1 ring-basalt-border/80 shadow-basalt-card p-6">
+				<div className="min-w-0 rounded-basalt-card bg-basalt-secondary ring-1 ring-basalt-border/80 shadow-basalt-card p-6">
 					<div className="flex items-center gap-3 mb-4">
 						<div className="flex h-10 w-10 items-center justify-center rounded-basalt-md bg-basalt-warning/10">
 							<Bell className="h-5 w-5 text-basalt-warning" strokeWidth={1.5} />
@@ -274,7 +274,7 @@ export default function SettingsPage() {
 								value={settings.reminderDays}
 								onValueChange={(value) => handleChange("reminderDays", value)}
 							>
-								<SelectTrigger className="w-50">
+								<SelectTrigger className="w-full max-w-50">
 									<SelectValue />
 								</SelectTrigger>
 								<SelectContent>

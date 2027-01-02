@@ -3,6 +3,7 @@ import {
 	Input,
 	Label,
 	Sheet,
+	SheetBody,
 	SheetContent,
 	SheetDescription,
 	SheetFooter,
@@ -133,8 +134,8 @@ function HospitalForm({
 				<SheetDescription>{isEditing ? "修改医院信息" : "添加新的医院"}</SheetDescription>
 			</SheetHeader>
 
-			<form onSubmit={onSubmit} className="flex-1 space-y-6 overflow-y-auto px-4 py-6">
-				<div className="space-y-4">
+			<form onSubmit={onSubmit} className="flex min-h-0 flex-1 flex-col gap-basalt-layout">
+				<SheetBody className="space-y-4">
 					<div className="space-y-2">
 						<Label htmlFor="name">医院名称</Label>
 						<Input
@@ -162,7 +163,7 @@ function HospitalForm({
 						</Select>
 					</div>
 
-					<div className="flex items-center justify-between">
+					<div className="flex items-center justify-between gap-2">
 						<div className="space-y-1">
 							<Label htmlFor="isPublic">公立医院</Label>
 							<p className="text-xs text-basalt-muted-foreground">公立医院通常医保报销比例更高</p>
@@ -205,15 +206,15 @@ function HospitalForm({
 							rows={3}
 						/>
 					</div>
-				</div>
 
-				{error && (
-					<div className="rounded-basalt-md bg-basalt-danger/10 px-3 py-2 text-sm text-basalt-danger">
-						{error}
-					</div>
-				)}
+					{error && (
+						<div className="rounded-basalt-md bg-basalt-danger/10 px-3 py-2 text-sm text-basalt-danger">
+							{error}
+						</div>
+					)}
+				</SheetBody>
 
-				<SheetFooter className="flex-row justify-end gap-2 border-t pt-4">
+				<SheetFooter className="flex-row justify-end border-t border-basalt-border pt-4">
 					<Button type="button" variant="ghost" onClick={onClose} disabled={isSubmitting}>
 						取消
 					</Button>
@@ -229,9 +230,9 @@ function HospitalForm({
 export function HospitalSheet({ open, onOpenChange, hospital, onSuccess }: HospitalSheetProps) {
 	return (
 		<Sheet open={open} onOpenChange={onOpenChange}>
-			<SheetContent className="flex w-full flex-col sm:max-w-md">
+			<SheetContent className="w-full sm:max-w-md">
 				<HospitalForm
-					key={open ? (hospital?.id ?? "new") : "closed"}
+					key={hospital?.id ?? "new"}
 					hospital={hospital}
 					onClose={() => onOpenChange(false)}
 					onSuccess={onSuccess}

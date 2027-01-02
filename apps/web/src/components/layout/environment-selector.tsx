@@ -8,7 +8,7 @@ export function EnvironmentSelector() {
 	const [error, setError] = useState("");
 	if (!localEnvironment?.visible) return null;
 	return (
-		<div className="flex items-center gap-2">
+		<div className="hidden min-[380px]:flex items-center gap-2">
 			<SegmentControl
 				aria-label="运行环境"
 				value={localEnvironment.mode}
