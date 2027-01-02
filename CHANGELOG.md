@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## v2.3.20
+
+### Changed
+
+- Upgrade `@nocoo/basalt` to `^3.10.5`, configure mobile Safari root immersion (`viewport-fit=cover`, light/dark `theme-color`, L0 `html` background, `min-height: 100%`), mount a single global `<Toaster />`, and preserve external links as native `<a>` tags in `LinkProvider`.
+- Migrate `AppShell` to CSS `hidden md:flex` desktop `Sidebar` + persistent `<SidebarDrawer>` + direct `<ContentIsland>` child of `<AppMain>`, pass `titleAs="span"` on `AppHeader`, adopt `<SheetBody>` across all 8 sheets, add explicit `grid-cols-1` + `min-w-0` across all responsive/bare grids, and remove redundant primitive overrides.
+- Bump dependencies (`cf` `1.4.0`, `@vitejs/plugin-react` `6.4.0`, `vite` `8.4.6`, `ws` override `8.23.4`).
+
 ## v2.3.19
 
 ### Changed
